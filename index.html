@@ -70,6 +70,22 @@
       color: #ef4444;
       font-weight: 700;
     }
+    .quran-word {
+      display: inline;
+      padding: 1px 3px;
+      margin: 0 1px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.12s ease, color 0.12s ease, box-shadow 0.12s ease;
+    }
+    .quran-word.active-quran-word {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.34), rgba(245, 158, 11, 0.32));
+      color: #fef08a;
+      box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.8), 0 0 12px rgba(16, 185, 129, 0.35);
+    }
+    .quran-word.active-quran-word .allah-red {
+      color: #ff6b6b;
+    }
     .ayah-span {
       display: inline;
       padding: 2px 1px;
@@ -80,8 +96,7 @@
       transition: background-color 0.15s ease;
     }
     .ayah-span.active-ayah {
-      background-color: rgba(16, 185, 129, 0.16);
-      outline: 1px solid rgba(52, 211, 153, 0.65);
+      background-color: rgba(16, 185, 129, 0.08);
     }
     .ayah-stop-num {
       display: inline-flex;
@@ -162,7 +177,7 @@
           <span id="mini-next-prayer-time" class="text-zinc-400 text-[11px]">(12:54)</span>
         </div>
         <div class="flex items-center gap-2">
-          <span id="mini-countdown" class="font-mono font-bold text-emerald-400">01:58:00</span>
+          <span id="mini-countdown" class="font-mono font-bold text-emerald-400">00:42:00</span>
           <span class="text-zinc-600 text-[10px]">›</span>
         </div>
       </div>
@@ -284,13 +299,17 @@
             <h2 class="text-sm font-bold text-white">Aylık Kategori & Harcama Kıyaslaması</h2>
             <p class="text-[11px] text-zinc-400">Geçmiş aylar ve mevcut dönem dağılımı</p>
           </div>
-          <select id="analytics-month-select" onchange="renderAnalyticsView()" class="bg-zinc-950 border border-zinc-800 rounded-xl px-2.5 py-1.5 text-xs text-zinc-200"></select>
+          <select id="analytics-month-select" onchange="selectedAnalyticsCategory=null; renderAnalyticsView()" class="bg-zinc-950 border border-zinc-800 rounded-xl px-2.5 py-1.5 text-xs text-zinc-200"></select>
         </div>
         <div id="analytics-monthly-comparison" class="grid grid-cols-2 gap-2 mb-4"></div>
-        <h3 class="text-xs font-bold text-zinc-400 uppercase tracking-wider mb-2.5">Kategori Bazlı Dağılım</h3>
-        <div id="analytics-category-bars" class="space-y-3"></div>
+        <div class="flex items-center justify-between mb-2.5">
+          <h3 class="text-xs font-bold text-zinc-400 uppercase tracking-wider">Kategori Bazlı Dağılım</h3>
+          <span class="text-[10px] text-emerald-400">Detay için kategoriye dokun</span>
+        </div>
+        <div id="analytics-category-bars" class="space-y-2.5"></div>
       </div>
 
+      <!-- İLK KELİMEYE GÖRE KİŞİ & KURUM BAZLI HARCAMALAR -->
       <div class="bg-card border border-borderDark rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between gap-2">
           <div>
@@ -345,7 +364,7 @@
 
           <div class="mt-4 bg-zinc-950 border border-zinc-800/90 rounded-2xl p-3.5 text-center">
             <div class="text-xs text-zinc-400"><span id="main-next-prayer-name" class="text-emerald-400 font-bold">Öğle</span> Vaktine Kalan Süre</div>
-            <div id="main-countdown" class="text-3xl font-mono font-extrabold text-white tracking-wider my-1">01:58:00</div>
+            <div id="main-countdown" class="text-3xl font-mono font-extrabold text-white tracking-wider my-1">00:42:00</div>
             <div class="flex items-center justify-center gap-2 mt-2">
               <button onclick="playAlertTone()" class="px-3 py-1 rounded-lg bg-zinc-900 border border-zinc-800 text-[11px] text-zinc-300 hover:bg-zinc-800">🔔 Uyarı Sesi Test</button>
               <button onclick="requestNotificationPermission()" class="px-3 py-1 rounded-lg bg-zinc-900 border border-zinc-800 text-[11px] text-zinc-300 hover:bg-zinc-800">📲 Bildirim İzni</button>
@@ -425,7 +444,7 @@
         </div>
       </div>
 
-      <!-- 3D. KUR'AN-I KERİM (KLASİK MUSHAF SAYFA FORMU) -->
+      <!-- 3D. KUR'AN-I KERİM (KLASİK MUSHAF SAYFA FORMU + KELİME TAKİP) -->
       <div id="psub-quran" class="hidden space-y-3">
         <div class="bg-card border border-borderDark rounded-2xl p-3 space-y-3">
           <div class="flex items-center justify-between gap-2">
@@ -463,8 +482,8 @@
             <audio id="quran-audio-player" controls class="w-full h-8 hidden"></audio>
 
             <div class="flex items-center justify-between pt-1.5 border-t border-zinc-900 text-[11px]">
-              <span id="active-ayah-cursor-info" class="text-amber-400 font-semibold">➤ İmleç: Ayet 1</span>
-              <div class="flex items-center gap-3">
+              <span id="active-ayah-cursor-info" class="text-amber-400 font-semibold truncate pr-2">➤ İmleç: Ayet 1</span>
+              <div class="flex items-center gap-3 shrink-0">
                 <label class="inline-flex items-center gap-1.5 text-zinc-300 cursor-pointer">
                   <input type="checkbox" id="quran-meal-toggle" onchange="toggleQuranMeal()" class="rounded accent-emerald-500" />
                   <span>Meal</span>
@@ -484,8 +503,8 @@
               </div>
               <div id="mushaf-turkish-text" class="hidden mt-5 pt-4 border-t border-zinc-800 text-xs leading-relaxed text-zinc-300 space-y-2"></div>
               <div class="mushaf-footer-meta">
-                <span id="mushaf-page-num-display">552</span>
-                <span id="mushaf-side-label" class="mushaf-side-tag">يَا أَيُّهَا</span>
+                <span id="mushaf-page-num-display">1</span>
+                <span id="mushaf-side-label" class="mushaf-side-tag">بِسْمِ اللّٰهِ</span>
               </div>
             </div>
           </div>
@@ -714,10 +733,15 @@
 
     let activePaymentFilter = 'ALL';
     let currentTxType = 'expense';
+    let selectedAnalyticsCategory = null;
     let hijriOffset = parseInt(localStorage.getItem('fa_hijri_offset') || '0');
     let mushafCurrentPage = parseInt(localStorage.getItem('fa_mushaf_bookmark') || '1');
     let activeAyahCursor = 1;
+    let activeWordIndex = 0;
     let currentPageAyahs = [];
+    let currentPageAudioAyahs = [];
+    let currentPlayingAyahIdx = 0;
+    let wordTrackerInterval = null;
     let activeAlarmNoteId = null;
 
     let prayerTimes = {
@@ -1081,7 +1105,12 @@
       event.target.value = '';
     }
 
-    // ==================== ANALİZ, KİŞİ (İLK KELİME) & KURUM ====================
+    // ==================== ANALİZ + KATEGORİ KALEM DÖKÜMÜ + KİŞİ/KURUM ====================
+    function toggleAnalyticsCategoryDetail(catName) {
+      selectedAnalyticsCategory = (selectedAnalyticsCategory === catName) ? null : catName;
+      renderAnalyticsView();
+    }
+
     function renderAnalyticsView() {
       const months = [...new Set(transactions.map(t => t.date.slice(0, 7)))].sort().reverse();
       if (!months.length) months.push(new Date().toISOString().slice(0, 7));
@@ -1111,10 +1140,58 @@
       const byCat = {};
       curTxs.forEach(t => { byCat[t.mainCategory] = (byCat[t.mainCategory] || 0) + Number(t.amount); });
       const sortedCats = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
+
       document.getElementById('analytics-category-bars').innerHTML = sortedCats.length
         ? sortedCats.map(([cat, amt]) => {
             const pct = curTotal ? Math.round((amt / curTotal) * 100) : 0;
-            return `<div><div class="flex justify-between text-xs mb-1"><span class="font-semibold text-zinc-200">${cat}</span><span class="text-zinc-400">${formatCurrency(amt)} (%${pct})</span></div><div class="w-full h-2 bg-zinc-900 rounded-full overflow-hidden"><div class="h-full bg-emerald-500 rounded-full" style="width:${pct}%"></div></div></div>`;
+            const isExpanded = selectedAnalyticsCategory === cat;
+            const catItems = curTxs.filter(t => t.mainCategory === cat).sort((a, b) => b.date.localeCompare(a.date));
+
+            const subTotals = {};
+            catItems.forEach(item => {
+              const sc = item.subCategory || 'Genel';
+              subTotals[sc] = (subTotals[sc] || 0) + Number(item.amount);
+            });
+
+            const detailHtml = isExpanded ? `
+              <div class="mt-2.5 pt-2.5 border-t border-zinc-800 space-y-2">
+                <div class="flex flex-wrap gap-1.5">
+                  ${Object.entries(subTotals).sort((a, b) => b[1] - a[1]).map(([sc, samt]) => `
+                    <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 font-semibold">
+                      ${sc}: ${formatCurrency(samt)}
+                    </span>
+                  `).join('')}
+                </div>
+                <div class="space-y-1.5">
+                  ${catItems.map(item => `
+                    <div class="flex items-center justify-between bg-black/80 border border-zinc-800/80 rounded-lg px-2.5 py-1.5 text-[11px]">
+                      <div class="min-w-0 pr-2">
+                        <div class="font-semibold text-zinc-200 truncate">${item.note || item.subCategory}</div>
+                        <div class="text-[10px] text-zinc-500">${item.subCategory} • ${item.paymentMethod} • ${item.date}</div>
+                      </div>
+                      <span class="font-bold text-rose-400 shrink-0">${formatCurrency(item.amount)}</span>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            ` : '';
+
+            return `
+              <div onclick="toggleAnalyticsCategoryDetail('${cat.replace(/'/g, "\\'")}')" class="cursor-pointer bg-zinc-950 border ${isExpanded ? 'border-emerald-500/50' : 'border-zinc-800/90 hover:border-zinc-700'} rounded-xl p-2.5 transition">
+                <div class="flex justify-between items-center text-xs mb-1.5">
+                  <span class="font-bold text-zinc-100 flex items-center gap-1.5">
+                    <span>${isExpanded ? '▾' : '▸'}</span>
+                    <span>${cat}</span>
+                    <span class="text-[10px] text-zinc-500 font-normal">(${catItems.length} kalem)</span>
+                  </span>
+                  <span class="font-bold text-zinc-200">${formatCurrency(amt)} <span class="text-zinc-400 font-normal">(%${pct})</span></span>
+                </div>
+                <div class="w-full h-2 bg-zinc-900 rounded-full overflow-hidden">
+                  <div class="h-full bg-emerald-500 rounded-full" style="width:${pct}%"></div>
+                </div>
+                ${detailHtml}
+              </div>
+            `;
           }).join('')
         : `<p class="text-xs text-zinc-500">Bu ay için gider kaydı bulunmuyor.</p>`;
 
@@ -1426,9 +1503,10 @@
       });
     }
 
-    // ==================== KUR'AN MUSHAF SAYFA DÜZENİ ====================
-    function highlightAllahWord(arabicHtml) {
-      return arabicHtml.replace(/(اللّٰه|اللَّه|لِلّٰه|لِلَّه|بِاللّٰه|بِاللَّه|وَاللّٰه|وَاللَّه|فَاللّٰه|فَاللَّه)/g, '<span class="allah-red">$1</span>');
+    // ==================== KUR'AN MUSHAF SAYFA DÜZENİ & KELİME TAKİP ====================
+    function formatArabicWordSpan(wordStr, ayahIdx, wordIdx) {
+      const highlighted = wordStr.replace(/(اللّٰه|اللَّه|لِلّٰه|لِلَّه|بِاللّٰه|بِاللَّه|وَاللّٰه|وَاللَّه|فَاللّٰه|فَاللَّه)/g, '<span class="allah-red">$1</span>');
+      return `<span id="qword-${ayahIdx}-${wordIdx}" onclick="jumpToWord(${ayahIdx}, ${wordIdx})" class="quran-word">${highlighted}</span>`;
     }
 
     function extractFirstArabicPhrase(text) {
@@ -1436,7 +1514,15 @@
       return words.slice(0, 2).join(' ') || 'القرآن';
     }
 
+    function stopWordTracker() {
+      if (wordTrackerInterval) {
+        clearInterval(wordTrackerInterval);
+        wordTrackerInterval = null;
+      }
+    }
+
     async function loadMushafPage(page, focusAyahNumber = 1) {
+      stopWordTracker();
       mushafCurrentPage = Math.min(604, Math.max(1, page));
       document.getElementById('mushaf-page-input').value = mushafCurrentPage;
       document.getElementById('mushaf-page-num-display').textContent = mushafCurrentPage;
@@ -1457,39 +1543,52 @@
           document.getElementById('mushaf-side-label').textContent = extractFirstArabicPhrase(currentPageAyahs[0].text);
         }
 
-        arBox.innerHTML = currentPageAyahs.map((a, idx) => `
-          <span id="mushaf-ayah-${idx}" onmouseup="syncCursorOnSelection(${idx})" ontouchend="syncCursorOnSelection(${idx})" class="ayah-span">${highlightAllahWord(a.text)}<button type="button" onclick="setActiveAyahCursor(${idx})" class="ayah-stop-num" title="İmleci bu ayete taşı">${a.numberInSurah}</button></span>
-        `).join(' ');
+        arBox.innerHTML = currentPageAyahs.map((a, ayahIdx) => {
+          const words = (a.text || '').trim().split(/\s+/).filter(Boolean);
+          const wordsHtml = words.map((w, wIdx) => formatArabicWordSpan(w, ayahIdx, wIdx)).join(' ');
+          return `
+            <span id="mushaf-ayah-${ayahIdx}" class="ayah-span">${wordsHtml}<button type="button" onclick="jumpToWord(${ayahIdx}, 0)" class="ayah-stop-num" title="Bu ayetten başlat">${a.numberInSurah}</button></span>
+          `;
+        }).join(' ');
 
         trBox.innerHTML = trAyahs.map(a => `<p><strong class="text-emerald-400">${a.surah.englishName} ${a.numberInSurah}:</strong> ${a.text}</p>`).join('');
-        setActiveAyahCursor(Math.min(Math.max(0, focusAyahNumber - 1), Math.max(0, currentPageAyahs.length - 1)));
+        const startAyahIdx = Math.min(Math.max(0, focusAyahNumber - 1), Math.max(0, currentPageAyahs.length - 1));
+        highlightWordAt(startAyahIdx, 0, false);
       } catch (e) {
         arBox.innerHTML = 'İnternet bağlantısı kontrol ediliyor...';
       }
     }
 
-    function syncCursorOnSelection(idx) {
-      const selText = window.getSelection ? window.getSelection().toString().trim() : '';
-      activeAyahCursor = idx;
-      document.querySelectorAll('.ayah-span').forEach((el, i) => {
-        el.classList.toggle('active-ayah', i === idx);
-      });
-      const ayah = currentPageAyahs[idx];
-      if (ayah) {
-        document.getElementById('active-ayah-cursor-info').textContent = selText
-          ? `➤ Seçili Metin • ${ayah.surah.englishName} Ayet ${ayah.numberInSurah}`
-          : `➤ İmleç: ${ayah.surah.englishName} • Ayet ${ayah.numberInSurah}`;
+    function highlightWordAt(ayahIdx, wordIdx, shouldScroll = true) {
+      activeAyahCursor = ayahIdx;
+      activeWordIndex = wordIdx;
+
+      document.querySelectorAll('.quran-word.active-quran-word').forEach(el => el.classList.remove('active-quran-word'));
+      document.querySelectorAll('.ayah-span.active-ayah').forEach(el => el.classList.remove('active-ayah'));
+
+      const ayahSpan = document.getElementById(`mushaf-ayah-${ayahIdx}`);
+      if (ayahSpan) ayahSpan.classList.add('active-ayah');
+
+      const wordEl = document.getElementById(`qword-${ayahIdx}-${wordIdx}`);
+      if (wordEl) {
+        wordEl.classList.add('active-quran-word');
+        if (shouldScroll) {
+          wordEl.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
+        }
+        const ayah = currentPageAyahs[ayahIdx];
+        if (ayah) {
+          document.getElementById('active-ayah-cursor-info').textContent =
+            `➤ ${ayah.surah.englishName} Ayet ${ayah.numberInSurah} • Kelime ${wordIdx + 1}: ${wordEl.textContent.trim()}`;
+        }
       }
     }
 
-    function setActiveAyahCursor(idx) {
-      activeAyahCursor = idx;
-      document.querySelectorAll('.ayah-span').forEach((el, i) => {
-        el.classList.toggle('active-ayah', i === idx);
-      });
-      const ayah = currentPageAyahs[idx];
-      if (ayah) {
-        document.getElementById('active-ayah-cursor-info').textContent = `➤ İmleç: ${ayah.surah.englishName} • Ayet ${ayah.numberInSurah}`;
+    async function jumpToWord(ayahIdx, wordIdx) {
+      highlightWordAt(ayahIdx, wordIdx, false);
+      const player = document.getElementById('quran-audio-player');
+      if (currentPageAudioAyahs.length && currentPageAudioAyahs[ayahIdx]) {
+        currentPlayingAyahIdx = ayahIdx;
+        await playSpecificAyahWithWordTracking(ayahIdx, wordIdx);
       }
     }
 
@@ -1511,6 +1610,67 @@
       loadMushafPage(parseInt(localStorage.getItem('fa_mushaf_bookmark') || '1'));
     }
 
+    function startWordTrackingForAyah(player, ayahIdx, startWordOffset = 0) {
+      stopWordTracker();
+      const ayahObj = currentPageAyahs[ayahIdx];
+      if (!ayahObj) return;
+      const totalWords = Math.max(1, ayahObj.text.trim().split(/\s+/).filter(Boolean).length);
+      const clampedStart = Math.min(startWordOffset, totalWords - 1);
+
+      const tick = () => {
+        const duration = player.duration;
+        const currentTime = player.currentTime || 0;
+        if (duration && isFinite(duration) && duration > 0) {
+          const progress = Math.min(0.999, Math.max(0, currentTime / duration));
+          const remWords = Math.max(1, totalWords - clampedStart);
+          const relIdx = Math.min(remWords - 1, Math.floor(progress * remWords));
+          const targetWordIdx = clampedStart + relIdx;
+          if (targetWordIdx !== activeWordIndex || ayahIdx !== activeAyahCursor) {
+            highlightWordAt(ayahIdx, targetWordIdx, true);
+          }
+        } else {
+          highlightWordAt(ayahIdx, clampedStart, true);
+        }
+      };
+
+      tick();
+      wordTrackerInterval = setInterval(tick, 140);
+    }
+
+    async function playSpecificAyahWithWordTracking(ayahIdx, startWordIdx = 0) {
+      const player = document.getElementById('quran-audio-player');
+      if (ayahIdx >= currentPageAudioAyahs.length) {
+        stopWordTracker();
+        return;
+      }
+      currentPlayingAyahIdx = ayahIdx;
+      const audioItem = currentPageAudioAyahs[ayahIdx];
+      player.src = audioItem.audio;
+
+      player.onloadedmetadata = () => {
+        const ayahObj = currentPageAyahs[ayahIdx];
+        const totalWords = Math.max(1, (ayahObj?.text || '').trim().split(/\s+/).filter(Boolean).length);
+        if (startWordIdx > 0 && player.duration && isFinite(player.duration)) {
+          player.currentTime = (startWordIdx / totalWords) * player.duration;
+        }
+      };
+
+      player.onplay = () => {
+        startWordTrackingForAyah(player, ayahIdx, startWordIdx);
+      };
+
+      player.onpause = () => {
+        stopWordTracker();
+      };
+
+      player.onended = () => {
+        stopWordTracker();
+        playSpecificAyahWithWordTracking(ayahIdx + 1, 0);
+      };
+
+      await player.play();
+    }
+
     async function playMushafAudio() {
       const qari = document.getElementById('qari-select').value;
       const player = document.getElementById('quran-audio-player');
@@ -1518,18 +1678,10 @@
       try {
         const res = await fetch(`https://api.alquran.cloud/v1/page/${mushafCurrentPage}/${qari}`);
         const data = await res.json();
-        const ayahs = data.data.ayahs || [];
+        currentPageAudioAyahs = data.data.ayahs || [];
         let idx = activeAyahCursor || 0;
-        if (!ayahs[idx]) idx = 0;
-
-        const playAt = (i) => {
-          if (i >= ayahs.length) return;
-          setActiveAyahCursor(i);
-          player.src = ayahs[i].audio;
-          player.play();
-          player.onended = () => playAt(i + 1);
-        };
-        playAt(idx);
+        if (!currentPageAudioAyahs[idx]) idx = 0;
+        await playSpecificAyahWithWordTracking(idx, activeWordIndex || 0);
       } catch (e) {
         showToast('Ses akışı başlatılamadı');
       }
