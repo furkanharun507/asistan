@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>Finans & İbadet Asistanı</title>
+  <title>Finans, İbadet & Asistan</title>
   <meta name="theme-color" content="#000000" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -154,7 +154,7 @@
             ₺
           </div>
           <div class="truncate">
-            <h1 class="text-sm font-bold tracking-tight text-white truncate">Yaşam & Finans Asistanı</h1>
+            <h1 class="text-sm font-bold tracking-tight text-white truncate">Yaşam, BT & Finans Asistanı</h1>
             <p id="header-hijri-date" class="text-[11px] text-emerald-400/90 font-medium truncate">21 Cemâziyelâhir 1448 • Bursa</p>
           </div>
         </div>
@@ -177,23 +177,29 @@
           <span id="mini-next-prayer-time" class="text-zinc-400 text-[11px]">(12:54)</span>
         </div>
         <div class="flex items-center gap-2">
-          <span id="mini-countdown" class="font-mono font-bold text-emerald-400">00:42:00</span>
+          <span id="mini-countdown" class="font-mono font-bold text-emerald-400">00:00:00</span>
           <span class="text-zinc-600 text-[10px]">›</span>
         </div>
       </div>
 
-      <!-- ANA 4 SEKME NAVİGASYONU -->
-      <nav class="grid grid-cols-4 gap-1.5 mt-2.5 bg-zinc-950 p-1 rounded-xl border border-zinc-900">
-        <button id="tab-btn-finance" onclick="switchTab('finance')" class="py-2 px-1 rounded-lg text-xs font-semibold transition bg-emerald-600 text-white shadow">
+      <!-- ANA SEKME NAVİGASYONU (6 MODÜL) -->
+      <nav class="grid grid-cols-3 gap-1.5 mt-2.5 bg-zinc-950 p-1 rounded-xl border border-zinc-900">
+        <button id="tab-btn-finance" onclick="switchTab('finance')" class="py-1.5 px-1 rounded-lg text-xs font-semibold transition bg-emerald-600 text-white shadow">
           💰 Finans
         </button>
-        <button id="tab-btn-analytics" onclick="switchTab('analytics')" class="py-2 px-1 rounded-lg text-xs font-semibold transition text-zinc-400 hover:text-white">
+        <button id="tab-btn-analytics" onclick="switchTab('analytics')" class="py-1.5 px-1 rounded-lg text-xs font-semibold transition text-zinc-400 hover:text-white">
           📈 Analiz
         </button>
-        <button id="tab-btn-prayer" onclick="switchTab('prayer')" class="py-2 px-1 rounded-lg text-xs font-semibold transition text-zinc-400 hover:text-white">
+        <button id="tab-btn-prayer" onclick="switchTab('prayer')" class="py-1.5 px-1 rounded-lg text-xs font-semibold transition text-zinc-400 hover:text-white">
           🕌 İbadet
         </button>
-        <button id="tab-btn-notes" onclick="switchTab('notes')" class="py-2 px-1 rounded-lg text-xs font-semibold transition text-zinc-400 hover:text-white">
+        <button id="tab-btn-weather" onclick="switchTab('weather')" class="py-1.5 px-1 rounded-lg text-xs font-semibold transition text-zinc-400 hover:text-white">
+          🌦️ MGM Hava
+        </button>
+        <button id="tab-btn-pro" onclick="switchTab('pro')" class="py-1.5 px-1 rounded-lg text-xs font-semibold transition text-zinc-400 hover:text-white">
+          🛠️ BT & Gelişim
+        </button>
+        <button id="tab-btn-notes" onclick="switchTab('notes')" class="py-1.5 px-1 rounded-lg text-xs font-semibold transition text-zinc-400 hover:text-white">
           📝 Notlar
         </button>
       </nav>
@@ -220,7 +226,6 @@
         </div>
       </div>
 
-      <!-- Özet Bakiye Kartı -->
       <div class="bg-gradient-to-br from-zinc-900 via-zinc-950 to-black border border-zinc-800 rounded-2xl p-4 shadow-lg">
         <div class="flex items-center justify-between mb-1">
           <span class="text-xs text-zinc-400">Dönem Net Bakiye</span>
@@ -243,7 +248,6 @@
         </div>
       </div>
 
-      <!-- SABİT MANUEL EKLEME & YEMEK KARTI HIZLI İŞLEM BUTONLARI -->
       <div class="grid grid-cols-3 gap-2">
         <button onclick="openTransactionModal('expense')" class="flex flex-col items-center justify-center gap-1 bg-rose-500/15 border border-rose-500/40 text-rose-300 py-2.5 px-2 rounded-2xl font-semibold text-xs active:scale-95 transition">
           <span class="text-base">➖</span>
@@ -259,7 +263,6 @@
         </button>
       </div>
 
-      <!-- Fiş / Fatura Okut & Kategori Yönetimi Çubuğu -->
       <div class="grid grid-cols-2 gap-2">
         <button onclick="triggerReceiptInput()" class="flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-500 text-white py-3 px-3 rounded-2xl font-bold text-xs shadow-lg shadow-indigo-950/50 active:scale-95 transition">
           <span>📷</span>
@@ -272,7 +275,6 @@
       </div>
       <input type="file" id="receipt-file-input" accept="image/*" capture="environment" class="hidden" onchange="handleReceiptUpload(event)" />
 
-      <!-- Ödeme Yöntemi Hızlı Filtresi -->
       <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
         <button onclick="setPaymentFilter('ALL')" id="pfilter-ALL" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-600 text-white shrink-0">Tümü</button>
         <button onclick="setPaymentFilter('Yemek Kartı')" id="pfilter-Yemek Kartı" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-zinc-950 border border-zinc-800 text-amber-400 shrink-0">🍽️ Yemek Kartı</button>
@@ -281,7 +283,6 @@
         <button onclick="setPaymentFilter('Banka / Havale')" id="pfilter-Banka / Havale" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-zinc-950 border border-zinc-800 text-zinc-400 shrink-0">🏦 Havale</button>
       </div>
 
-      <!-- İşlem / Fiş / Fatura Listesi -->
       <div class="space-y-2">
         <div class="flex items-center justify-between">
           <h2 class="text-xs font-bold uppercase tracking-wider text-zinc-400">Son Hareketler (Düzenlenebilir)</h2>
@@ -309,7 +310,6 @@
         <div id="analytics-category-bars" class="space-y-2.5"></div>
       </div>
 
-      <!-- İLK KELİMEYE GÖRE KİŞİ & KURUM BAZLI HARCAMALAR -->
       <div class="bg-card border border-borderDark rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between gap-2">
           <div>
@@ -364,7 +364,7 @@
 
           <div class="mt-4 bg-zinc-950 border border-zinc-800/90 rounded-2xl p-3.5 text-center">
             <div class="text-xs text-zinc-400"><span id="main-next-prayer-name" class="text-emerald-400 font-bold">Öğle</span> Vaktine Kalan Süre</div>
-            <div id="main-countdown" class="text-3xl font-mono font-extrabold text-white tracking-wider my-1">00:42:00</div>
+            <div id="main-countdown" class="text-3xl font-mono font-extrabold text-white tracking-wider my-1">00:00:00</div>
             <div class="flex items-center justify-center gap-2 mt-2">
               <button onclick="playAlertTone()" class="px-3 py-1 rounded-lg bg-zinc-900 border border-zinc-800 text-[11px] text-zinc-300 hover:bg-zinc-800">🔔 Uyarı Sesi Test</button>
               <button onclick="requestNotificationPermission()" class="px-3 py-1 rounded-lg bg-zinc-900 border border-zinc-800 text-[11px] text-zinc-300 hover:bg-zinc-800">📲 Bildirim İzni</button>
@@ -495,7 +495,6 @@
             </div>
           </div>
 
-          <!-- Çerçeveli Klasik Mushaf Sayfası -->
           <div class="mushaf-outer-frame">
             <div id="mushaf-content-box" class="mushaf-inner-page">
               <div id="mushaf-arabic-text" dir="rtl" class="font-mushaf">
@@ -537,7 +536,118 @@
       </div>
     </section>
 
-    <!-- ==================== 4. NOTLAR & DÜZENLENEBİLİR ALARMLI GÖREVLER ==================== -->
+    <!-- ==================== 4. MGM HAVA DURUMU SEKMESİ ==================== -->
+    <section id="view-weather" class="hidden space-y-3.5">
+      <div class="bg-card border border-borderDark rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-white">MGM İl ve İlçeler Hava Tahmini</h2>
+            <p id="mgm-active-label" class="text-[11px] text-sky-400 font-semibold">Aktif Yer: Bursa</p>
+          </div>
+          <a id="mgm-external-link" href="https://www.mgm.gov.tr/tahmin/il-ve-ilceler.aspx?il=Bursa" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-sky-600/20 border border-sky-500/40 text-sky-300 text-[11px] font-semibold">
+            🌐 MGM'de Aç
+          </a>
+        </div>
+
+        <div class="flex flex-wrap gap-1.5">
+          <button onclick="setMgmCity('Bursa')" class="px-2.5 py-1 rounded-lg bg-zinc-900 border border-zinc-800 text-[11px] text-zinc-200 hover:border-sky-500/50">Bursa (Varsayılan)</button>
+          <button onclick="setMgmCity('İstanbul')" class="px-2.5 py-1 rounded-lg bg-zinc-900 border border-zinc-800 text-[11px] text-zinc-200 hover:border-sky-500/50">İstanbul</button>
+          <button onclick="setMgmCity('Ankara')" class="px-2.5 py-1 rounded-lg bg-zinc-900 border border-zinc-800 text-[11px] text-zinc-200 hover:border-sky-500/50">Ankara</button>
+          <button onclick="setMgmCity('Bolu')" class="px-2.5 py-1 rounded-lg bg-zinc-900 border border-zinc-800 text-[11px] text-zinc-200 hover:border-sky-500/50">Bolu</button>
+          <button onclick="setMgmCity('İzmir')" class="px-2.5 py-1 rounded-lg bg-zinc-900 border border-zinc-800 text-[11px] text-zinc-200 hover:border-sky-500/50">İzmir</button>
+        </div>
+
+        <div class="grid grid-cols-1 gap-2 pt-1">
+          <div class="flex gap-2">
+            <input type="text" id="mgm-city-input" placeholder="İl veya ilçe adı yazın (örn: Nilüfer, İnegöl, İzmit)..." class="flex-1 bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-500" />
+            <button onclick="applyCustomMgmCity()" class="px-3 py-2 rounded-xl bg-sky-600 text-white text-xs font-bold shrink-0">Değiştir</button>
+          </div>
+          <div class="flex gap-2">
+            <input type="text" id="mgm-url-input" placeholder="İsteğe bağlı özel MGM URL (mgm.gov.tr/tahmin/...)" class="flex-1 bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-1.5 text-[11px] text-zinc-300 focus:outline-none focus:border-sky-500" />
+            <button onclick="applyCustomMgmUrl()" class="px-2.5 py-1.5 rounded-xl bg-zinc-800 text-zinc-200 text-[11px] font-semibold shrink-0">URL Kaydet</button>
+          </div>
+        </div>
+
+        <div id="mgm-current-url-box" class="text-[10px] text-zinc-500 break-all bg-zinc-950 border border-zinc-900 rounded-lg px-2.5 py-1.5">
+          https://www.mgm.gov.tr/tahmin/il-ve-ilceler.aspx?il=Bursa
+        </div>
+
+        <div class="rounded-2xl overflow-hidden border border-zinc-800 bg-zinc-950 h-[440px]">
+          <iframe
+            id="mgm-iframe"
+            src="https://www.mgm.gov.tr/tahmin/il-ve-ilceler.aspx?il=Bursa"
+            title="MGM Hava Durumu"
+            class="w-full h-full"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade">
+          </iframe>
+        </div>
+        <p class="text-[10px] text-zinc-500">
+          Not: MGM sitesi bazı tarayıcılarda gömülü pencereyi (iframe) engellerse sağ üstteki <strong>MGM'de Aç</strong> butonu doğrudan ilgili il/ilçe sayfasını açar.
+        </p>
+      </div>
+    </section>
+
+    <!-- ==================== 5. BT PERSONELİ & KENDİNİ GERÇEKLEŞTİRME ==================== -->
+    <section id="view-pro" class="hidden space-y-3.5">
+      <div class="grid grid-cols-2 gap-1.5 bg-zinc-950 p-1.5 rounded-2xl border border-zinc-900">
+        <button onclick="switchProSub('it')" id="prosub-btn-it" class="py-2 px-2 rounded-xl text-xs font-semibold bg-emerald-600 text-white">🛠️ BT & Arıza Log</button>
+        <button onclick="switchProSub('growth')" id="prosub-btn-growth" class="py-2 px-2 rounded-xl text-xs font-semibold text-zinc-400 hover:text-white">🌱 Pomodoro & Gelişim</button>
+      </div>
+
+      <!-- 5A. BT PERSONELİ: HIZLI ARIZA KAYDI & KONTROL LİSTESİ -->
+      <div id="prosub-it" class="space-y-3">
+        <div class="bg-card border border-borderDark rounded-2xl p-4 space-y-2.5">
+          <h3 class="text-sm font-bold text-white">Hızlı Teknik Müdahale / Arıza Kaydı</h3>
+          <div class="grid grid-cols-2 gap-2">
+            <input type="text" id="it-system-input" placeholder="Sistem / Cihaz (örn: Chiller, Switch, Kamera)" class="bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white" />
+            <input type="text" id="it-loc-input" placeholder="Bölge / Lokasyon" class="bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white" />
+          </div>
+          <input type="text" id="it-action-input" placeholder="Yapılan işlem / kök neden notu..." class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white" />
+          <button onclick="addItIncident()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs">
+            ➕ Müdahale Kaydı Ekle
+          </button>
+          <div id="it-incidents-list" class="space-y-2 pt-1"></div>
+        </div>
+
+        <div class="bg-card border border-borderDark rounded-2xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-400">Rutin Kontrol Listesi</h3>
+            <button onclick="resetItChecklist()" class="text-[11px] text-amber-400 font-semibold">🔄 Sıfırla</button>
+          </div>
+          <div id="it-checklist-box" class="space-y-1.5"></div>
+        </div>
+      </div>
+
+      <!-- 5B. KENDİNİ GERÇEKLEŞTİRME: POMODORO & İNGİLİZCE/DERS PRATİK NOTLARI -->
+      <div id="prosub-growth" class="hidden space-y-3">
+        <div class="bg-card border border-borderDark rounded-2xl p-4 text-center space-y-3">
+          <div>
+            <h3 class="text-sm font-bold text-white">25 Dakika Pomodoro & Okuma Sayacı</h3>
+            <p id="pomo-sessions-label" class="text-[11px] text-emerald-400 font-semibold">Bugün Tamamlanan Seans: 0</p>
+          </div>
+          <div id="pomo-timer-display" class="text-4xl font-mono font-extrabold text-white tracking-wider">25:00</div>
+          <div class="flex items-center justify-center gap-2">
+            <button onclick="togglePomodoro()" id="pomo-start-btn" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">▶ Başlat</button>
+            <button onclick="resetPomodoro()" class="px-4 py-2 rounded-xl bg-zinc-800 text-zinc-200 text-xs font-semibold">↺ Sıfırla</button>
+          </div>
+        </div>
+
+        <div class="bg-card border border-borderDark rounded-2xl p-4 space-y-2.5">
+          <h3 class="text-sm font-bold text-white">İngilizce & Ders / Kitap Pratik Kartı</h3>
+          <div class="grid grid-cols-2 gap-2">
+            <input type="text" id="growth-topic-input" placeholder="Kelime / Kalıp / Konu" class="bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white" />
+            <input type="text" id="growth-meaning-input" placeholder="Türkçe karşılığı / özet" class="bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white" />
+          </div>
+          <button onclick="addGrowthCard()" class="w-full py-2 rounded-xl bg-indigo-600 text-white font-bold text-xs">
+            ➕ Pratik Kartı Kaydet
+          </button>
+          <div id="growth-cards-list" class="space-y-2 pt-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 6. NOTLAR & DÜZENLENEBİLİR ALARMLI GÖREVLER ==================== -->
     <section id="view-notes" class="hidden space-y-3.5">
       <div class="bg-card border border-borderDark rounded-2xl p-3.5 space-y-2.5">
         <div class="flex items-center justify-between">
@@ -547,7 +657,7 @@
           </button>
         </div>
         <p class="text-[10px] text-zinc-400 leading-relaxed">
-          Tarayıcı/PWA açıkken veya arka planda (uygulama kapatılmadığı sürece) saat geldiğinde bildirim ve alarm çalar. Uygulama kapalıyken geçen alarmlar açıldığında otomatik uyarır.
+          Tarayıcı/PWA açıkken saat geldiğinde bildirim ve alarm çalar. Uygulama kapalıyken geçen alarmlar açıldığında otomatik uyarır.
         </p>
 
         <input type="hidden" id="note-edit-id" value="" />
@@ -577,8 +687,6 @@
   </main>
 
   <!-- ==================== MODALLAR ==================== -->
-
-  <!-- 1. MANUEL GELİR / GİDER, FİŞ/FATURA & YEMEK KARTI DÜZENLEME MODALI -->
   <div id="tx-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
     <div class="bg-zinc-950 border border-zinc-800 rounded-3xl w-full max-w-md p-4 space-y-3 shadow-2xl">
       <div class="flex items-center justify-between">
@@ -637,7 +745,6 @@
     </div>
   </div>
 
-  <!-- 2. KATEGORİ YÖNETİMİ MODALI -->
   <div id="category-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
     <div class="bg-zinc-950 border border-zinc-800 rounded-3xl w-full max-w-md p-4 space-y-3 max-h-[85vh] overflow-y-auto">
       <div class="flex items-center justify-between">
@@ -657,20 +764,18 @@
     </div>
   </div>
 
-  <!-- 3. AI FİŞ OKUMA AYARLARI MODALI -->
   <div id="ai-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-3">
     <div class="bg-zinc-950 border border-zinc-800 rounded-3xl w-full max-w-md p-4 space-y-3">
       <div class="flex items-center justify-between">
         <h3 class="text-sm font-bold text-white">✨ Gemini Vision Fiş Okuma Ayarı</h3>
         <button onclick="closeModal('ai-modal')" class="w-7 h-7 rounded-full bg-zinc-900 text-zinc-400">✕</button>
       </div>
-      <p class="text-xs text-zinc-400">Google AI Studio'dan aldığınız ücretsiz Gemini API anahtarını yapıştırıp kaydedebilirsiniz (fiş okutmayacaksanız çarpı ile kapatabilirsiniz).</p>
+      <p class="text-xs text-zinc-400">Google AI Studio'dan aldığınız ücretsiz Gemini API anahtarını yapıştırıp kaydedebilirsiniz.</p>
       <input type="password" id="gemini-api-key-input" placeholder="API anahtarınızı buraya yapıştırın..." class="w-full bg-black border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white" />
       <button onclick="saveGeminiKey()" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white font-bold text-xs">Anahtarı Kaydet</button>
     </div>
   </div>
 
-  <!-- 4. EXCEL / CSV VERİ AKTARIM MODALI -->
   <div id="data-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-3">
     <div class="bg-zinc-950 border border-zinc-800 rounded-3xl w-full max-w-md p-4 space-y-3">
       <div class="flex items-center justify-between">
@@ -681,13 +786,12 @@
         ⬇️ Tüm Verileri Excel (CSV) Olarak İndir
       </button>
       <div class="border-t border-zinc-800 pt-3 space-y-2">
-        <p class="text-xs text-zinc-400">Önceki finans programınızdan aldığınız CSV dosyasını yükleyebilirsiniz:</p>
+        <p class="text-xs text-zinc-400">CSV dosyasını yükleyebilirsiniz:</p>
         <input type="file" id="csv-import-input" accept=".csv" onchange="importTransactionsCSV(event)" class="w-full text-xs text-zinc-300 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:bg-zinc-800 file:text-white" />
       </div>
     </div>
   </div>
 
-  <!-- 5. AKTİF ALARM EKRANI -->
   <div id="active-alarm-modal" class="fixed inset-0 z-50 hidden bg-black/90 backdrop-blur-md flex items-center justify-center p-4">
     <div class="bg-zinc-950 border-2 border-amber-500 rounded-3xl w-full max-w-sm p-5 text-center space-y-4 shadow-2xl">
       <div class="w-14 h-14 mx-auto rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center text-2xl animate-bounce">⏰</div>
@@ -730,6 +834,27 @@
     let notes = JSON.parse(localStorage.getItem('fa_notes')) || [
       { id: 'n1', title: 'Yemek kartı market alışverişi', body: 'Multinet geçen marketten haftalık eksikler', priority: 'normal', alarm: '', done: false, fired: false }
     ];
+
+    // MGM Hava Durumu Durumu (Varsayılan Bursa)
+    let mgmConfig = JSON.parse(localStorage.getItem('fa_mgm_config')) || {
+      label: 'Bursa',
+      url: 'https://www.mgm.gov.tr/tahmin/il-ve-ilceler.aspx?il=Bursa'
+    };
+
+    // BT & Gelişim Durumu
+    let itIncidents = JSON.parse(localStorage.getItem('fa_it_incidents')) || [];
+    let itChecklist = JSON.parse(localStorage.getItem('fa_it_checklist')) || [
+      { id: 'c1', label: 'Yedekleme (Backup) görevleri tamamlandı mı?', done: false },
+      { id: 'c2', label: 'Kritik sistem & panel alarmları kontrol edildi mi?', done: false },
+      { id: 'c3', label: 'İklimlendirme / UPS / ağ cihazı durumları normal mi?', done: false }
+    ];
+    let growthCards = JSON.parse(localStorage.getItem('fa_growth_cards')) || [
+      { id: 'g1', topic: 'Resilience', meaning: 'Dayanıklılık, zorluklara karşı toparlanma gücü' }
+    ];
+    let pomoSeconds = 25 * 60;
+    let pomoRunning = false;
+    let pomoInterval = null;
+    let pomoSessionsToday = parseInt(localStorage.getItem('fa_pomo_sessions') || '0');
 
     let activePaymentFilter = 'ALL';
     let currentTxType = 'expense';
@@ -786,16 +911,18 @@
     }
 
     function switchTab(tabName) {
-      ['finance', 'analytics', 'prayer', 'notes'].forEach(t => {
+      ['finance', 'analytics', 'prayer', 'weather', 'pro', 'notes'].forEach(t => {
         document.getElementById('view-' + t).classList.add('hidden');
-        document.getElementById('tab-btn-' + t).className = 'py-2 px-1 rounded-lg text-xs font-semibold transition text-zinc-400 hover:text-white';
+        document.getElementById('tab-btn-' + t).className = 'py-1.5 px-1 rounded-lg text-xs font-semibold transition text-zinc-400 hover:text-white';
       });
       document.getElementById('view-' + tabName).classList.remove('hidden');
-      document.getElementById('tab-btn-' + tabName).className = 'py-2 px-1 rounded-lg text-xs font-semibold transition bg-emerald-600 text-white shadow';
+      document.getElementById('tab-btn-' + tabName).className = 'py-1.5 px-1 rounded-lg text-xs font-semibold transition bg-emerald-600 text-white shadow';
 
       if (tabName === 'finance') renderFinanceView();
       if (tabName === 'analytics') renderAnalyticsView();
       if (tabName === 'prayer') { renderPrayerList(); findNearbyMosques(); }
+      if (tabName === 'weather') renderMgmView();
+      if (tabName === 'pro') renderProView();
       if (tabName === 'notes') renderNotesView();
     }
 
@@ -811,6 +938,191 @@
       activeBtn.classList.add('bg-emerald-600', 'text-white');
       activeBtn.classList.remove('text-zinc-400');
       if (sub === 'quran') loadMushafPage(mushafCurrentPage);
+    }
+
+    function switchProSub(sub) {
+      ['it', 'growth'].forEach(s => {
+        document.getElementById('prosub-' + s).classList.add('hidden');
+        const btn = document.getElementById('prosub-btn-' + s);
+        btn.className = 'py-2 px-2 rounded-xl text-xs font-semibold text-zinc-400 hover:text-white';
+      });
+      document.getElementById('prosub-' + sub).classList.remove('hidden');
+      document.getElementById('prosub-btn-' + sub).className = 'py-2 px-2 rounded-xl text-xs font-semibold bg-emerald-600 text-white';
+    }
+
+    // ==================== MGM HAVA DURUMU ====================
+    function setMgmCity(city) {
+      const clean = (city || 'Bursa').trim();
+      mgmConfig = {
+        label: clean,
+        url: `https://www.mgm.gov.tr/tahmin/il-ve-ilceler.aspx?il=${encodeURIComponent(clean)}`
+      };
+      localStorage.setItem('fa_mgm_config', JSON.stringify(mgmConfig));
+      renderMgmView();
+      showToast(`MGM konumu: ${clean}`);
+    }
+
+    function applyCustomMgmCity() {
+      const val = document.getElementById('mgm-city-input').value.trim();
+      if (!val) return;
+      setMgmCity(val);
+      document.getElementById('mgm-city-input').value = '';
+    }
+
+    function applyCustomMgmUrl() {
+      let url = document.getElementById('mgm-url-input').value.trim();
+      if (!url) return;
+      if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+      mgmConfig = {
+        label: 'Özel Konum',
+        url
+      };
+      localStorage.setItem('fa_mgm_config', JSON.stringify(mgmConfig));
+      document.getElementById('mgm-url-input').value = '';
+      renderMgmView();
+      showToast('Özel MGM adresi kaydedildi');
+    }
+
+    function renderMgmView() {
+      document.getElementById('mgm-active-label').textContent = `Aktif Yer: ${mgmConfig.label}`;
+      document.getElementById('mgm-external-link').href = mgmConfig.url;
+      document.getElementById('mgm-current-url-box').textContent = mgmConfig.url;
+      const frame = document.getElementById('mgm-iframe');
+      if (frame && frame.src !== mgmConfig.url) {
+        frame.src = mgmConfig.url;
+      }
+    }
+
+    // ==================== BT PERSONELİ & KENDİNİ GERÇEKLEŞTİRME ====================
+    function renderProView() {
+      renderItIncidents();
+      renderItChecklist();
+      renderGrowthCards();
+      document.getElementById('pomo-sessions-label').textContent = `Bugün Tamamlanan Seans: ${pomoSessionsToday}`;
+      updatePomoDisplay();
+    }
+
+    function addItIncident() {
+      const sys = document.getElementById('it-system-input').value.trim();
+      const loc = document.getElementById('it-loc-input').value.trim();
+      const action = document.getElementById('it-action-input').value.trim();
+      if (!sys && !action) return;
+      itIncidents.unshift({
+        id: 'it_' + Date.now(),
+        system: sys || 'Genel Sistem',
+        loc: loc || 'Bursa',
+        action: action || 'Kontrol edildi',
+        time: new Date().toLocaleString('tr-TR')
+      });
+      localStorage.setItem('fa_it_incidents', JSON.stringify(itIncidents));
+      document.getElementById('it-system-input').value = '';
+      document.getElementById('it-loc-input').value = '';
+      document.getElementById('it-action-input').value = '';
+      renderItIncidents();
+      showToast('Müdahale kaydı eklendi');
+    }
+
+    function renderItIncidents() {
+      const el = document.getElementById('it-incidents-list');
+      if (!itIncidents.length) {
+        el.innerHTML = `<p class="text-[11px] text-zinc-500">Henüz müdahale kaydı yok.</p>`;
+        return;
+      }
+      el.innerHTML = itIncidents.slice(0, 10).map(item => `
+        <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-2.5 text-xs">
+          <div class="flex justify-between font-bold text-white">
+            <span>${item.system} • <span class="text-emerald-400 font-normal">${item.loc}</span></span>
+            <span class="text-[10px] text-zinc-500 font-normal">${item.time}</span>
+          </div>
+          <p class="text-[11px] text-zinc-300 mt-1">${item.action}</p>
+        </div>
+      `).join('');
+    }
+
+    function renderItChecklist() {
+      document.getElementById('it-checklist-box').innerHTML = itChecklist.map(c => `
+        <label class="flex items-center gap-2 bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs cursor-pointer">
+          <input type="checkbox" ${c.done ? 'checked' : ''} onchange="toggleItCheck('${c.id}')" class="accent-emerald-500" />
+          <span class="${c.done ? 'line-through text-zinc-500' : 'text-zinc-200'}">${c.label}</span>
+        </label>
+      `).join('');
+    }
+
+    function toggleItCheck(id) {
+      const item = itChecklist.find(c => c.id === id);
+      if (item) item.done = !item.done;
+      localStorage.setItem('fa_it_checklist', JSON.stringify(itChecklist));
+      renderItChecklist();
+    }
+
+    function resetItChecklist() {
+      itChecklist.forEach(c => { c.done = false; });
+      localStorage.setItem('fa_it_checklist', JSON.stringify(itChecklist));
+      renderItChecklist();
+      showToast('Kontrol listesi sıfırlandı');
+    }
+
+    function updatePomoDisplay() {
+      const m = String(Math.floor(pomoSeconds / 60)).padStart(2, '0');
+      const s = String(pomoSeconds % 60).padStart(2, '0');
+      document.getElementById('pomo-timer-display').textContent = `${m}:${s}`;
+    }
+
+    function togglePomodoro() {
+      const btn = document.getElementById('pomo-start-btn');
+      if (pomoRunning) {
+        clearInterval(pomoInterval);
+        pomoRunning = false;
+        btn.textContent = '▶ Başlat';
+      } else {
+        pomoRunning = true;
+        btn.textContent = '⏸ Duraklat';
+        pomoInterval = setInterval(() => {
+          pomoSeconds--;
+          if (pomoSeconds <= 0) {
+            clearInterval(pomoInterval);
+            pomoRunning = false;
+            pomoSeconds = 25 * 60;
+            pomoSessionsToday++;
+            localStorage.setItem('fa_pomo_sessions', pomoSessionsToday);
+            btn.textContent = '▶ Başlat';
+            playAlertTone();
+            showToast('🎉 25 dk Pomodoro seansı tamamlandı!');
+            renderProView();
+            return;
+          }
+          updatePomoDisplay();
+        }, 1000);
+      }
+    }
+
+    function resetPomodoro() {
+      clearInterval(pomoInterval);
+      pomoRunning = false;
+      pomoSeconds = 25 * 60;
+      document.getElementById('pomo-start-btn').textContent = '▶ Başlat';
+      updatePomoDisplay();
+    }
+
+    function addGrowthCard() {
+      const topic = document.getElementById('growth-topic-input').value.trim();
+      const meaning = document.getElementById('growth-meaning-input').value.trim();
+      if (!topic || !meaning) return;
+      growthCards.unshift({ id: 'g_' + Date.now(), topic, meaning });
+      localStorage.setItem('fa_growth_cards', JSON.stringify(growthCards));
+      document.getElementById('growth-topic-input').value = '';
+      document.getElementById('growth-meaning-input').value = '';
+      renderGrowthCards();
+      showToast('Pratik kartı eklendi');
+    }
+
+    function renderGrowthCards() {
+      document.getElementById('growth-cards-list').innerHTML = growthCards.map(c => `
+        <div class="bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs">
+          <div class="font-bold text-indigo-300">${c.topic}</div>
+          <div class="text-zinc-300 mt-0.5">${c.meaning}</div>
+        </div>
+      `).join('');
     }
 
     // ==================== FİNANS, FİŞ/FATURA DÜZENLEME & İLK KELİME ====================
@@ -1435,7 +1747,7 @@
       Notification.requestPermission().then(perm => {
         showToast('Bildirim izni: ' + (perm === 'granted' ? 'Aktif ✅' : perm));
         if (perm === 'granted') {
-          new Notification('Yaşam & Finans Asistanı', { body: 'Hatırlatıcı bildirimleri aktif!' });
+          new Notification('Yaşam, BT & Finans Asistanı', { body: 'Hatırlatıcı bildirimleri aktif!' });
         }
       });
     }
@@ -1807,6 +2119,7 @@
 
     // ==================== BAŞLANGIÇ ÇALIŞTIRMA ====================
     updateHijriDisplay();
+    renderMgmView();
     document.getElementById('quran-bookmark-label').textContent = `Kaldığım Yer: Sayfa ${mushafCurrentPage}`;
     renderFinanceView();
     updateCountdowns();
