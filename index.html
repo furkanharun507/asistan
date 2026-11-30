@@ -1,0 +1,2991 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Finans, İbadet & Not Asistanı</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Amiri (Kur'an-ı Kerim Mushaf Hattı) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome İkonları -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Tesseract.js Yerel OCR Motoru (Yedek) -->
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        quran: ['Amiri', 'serif']
+                    },
+                    colors: {
+                        amoled: '#000000',
+                        card: '#111113',
+                        cardHover: '#1A1A1E',
+                        borderDark: '#232329'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #000000;
+            color: #F4F4F5;
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        @keyframes scanLaser {
+            0% { top: 8%; opacity: 0.4; }
+            50% { top: 88%; opacity: 1; }
+            100% { top: 8%; opacity: 0.4; }
+        }
+        .scan-line {
+            animation: scanLaser 2s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-amoled text-zinc-100 min-h-screen flex justify-center">
+
+    <!-- Mobil Uygulama Konteyneri -->
+    <div id="app-shell" class="w-full max-w-md bg-amoled min-h-screen flex flex-col relative border-x border-borderDark/60 shadow-2xl overflow-hidden">
+
+        <!-- ================================================================= -->
+        <!-- ÜST BAR                                                          -->
+        <!-- ================================================================= -->
+        <header class="px-4 pt-4 pb-2.5 bg-amoled/95 backdrop-blur-md sticky top-0 z-20 border-b border-borderDark/70">
+            <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-9 h-9 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
+                        <i class="fa-solid fa-layer-group text-sm"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <h1 class="text-sm font-bold tracking-tight text-white truncate">Yaşam & Finans Asistanı</h1>
+                        <p id="header-ai-status" class="text-[10px] text-zinc-400 truncate">Yapay Zeka Fiş + İbadet + Notlar</p>
+                    </div>
+                </div>
+
+                <!-- Hızlı Aksiyon Butonları -->
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" onclick="openAiSettingsModal()" title="AI Fiş Okuma Ayarı" class="px-2.5 py-2 rounded-xl bg-card hover:bg-cardHover border border-borderDark text-xs font-medium text-amber-300 flex items-center gap-1.5 transition">
+                        <i class="fa-solid fa-wand-magic-sparkles text-amber-400"></i>
+                        <span id="ai-badge-label">AI</span>
+                    </button>
+                    <button type="button" onclick="openCategoryManager()" title="Kategorileri Yönet" class="px-2.5 py-2 rounded-xl bg-card hover:bg-cardHover border border-borderDark text-xs font-medium text-zinc-200 flex items-center gap-1.5 transition">
+                        <i class="fa-solid fa-folder-tree text-emerald-400"></i>
+                        <span class="hidden sm:inline">Kategoriler</span>
+                    </button>
+                    <button type="button" onclick="openDataSyncModal()" title="Veri İçe / Dışa Aktar (Excel/CSV)" class="px-2.5 py-2 rounded-xl bg-card hover:bg-cardHover border border-borderDark flex items-center gap-1.5 text-xs font-medium text-zinc-200 hover:text-emerald-400 transition">
+                        <i class="fa-solid fa-file-excel text-emerald-400 text-xs"></i>
+                        <span class="hidden sm:inline">Veri</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 4 ANA MODÜL SEKMESİ -->
+            <div class="mt-3 grid grid-cols-4 bg-card p-1 rounded-2xl border border-borderDark gap-1">
+                <button type="button" id="tab-overview-btn" onclick="switchMainView('overview')" class="py-2 rounded-xl text-[11px] font-semibold transition bg-zinc-800 text-white shadow flex items-center justify-center gap-1">
+                    <i class="fa-solid fa-wallet text-emerald-400 text-[10px]"></i>
+                    <span>Finans</span>
+                </button>
+                <button type="button" id="tab-analytics-btn" onclick="switchMainView('analytics')" class="py-2 rounded-xl text-[11px] font-semibold transition text-zinc-400 hover:text-zinc-200 flex items-center justify-center gap-1">
+                    <i class="fa-solid fa-chart-pie text-sky-400 text-[10px]"></i>
+                    <span>Analiz</span>
+                </button>
+                <button type="button" id="tab-prayer-btn" onclick="switchMainView('prayer')" class="py-2 rounded-xl text-[11px] font-semibold transition text-zinc-400 hover:text-zinc-200 flex items-center justify-center gap-1">
+                    <i class="fa-solid fa-mosque text-amber-400 text-[10px]"></i>
+                    <span>İbadet</span>
+                </button>
+                <button type="button" id="tab-notes-btn" onclick="switchMainView('notes')" class="py-2 rounded-xl text-[11px] font-semibold transition text-zinc-400 hover:text-zinc-200 flex items-center justify-center gap-1">
+                    <i class="fa-solid fa-list-check text-purple-400 text-[10px]"></i>
+                    <span>Notlar</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- ================================================================= -->
+        <!-- ANA KAYDIRILABİLİR İÇERİK ALANI                                   -->
+        <!-- ================================================================= -->
+        <main id="main-scroll-container" class="flex-1 overflow-y-auto px-4 pt-3 pb-28 space-y-4 no-scrollbar">
+
+            <!-- MİNİ EZAN GERİ SAYIM ŞERİDİ -->
+            <div id="mini-prayer-banner" onclick="switchMainView('prayer')" class="cursor-pointer rounded-2xl bg-gradient-to-r from-amber-500/15 via-card to-emerald-500/10 border border-amber-500/30 px-3.5 py-2.5 flex items-center justify-between gap-2 transition hover:border-amber-400/60">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-mosque text-xs"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-1.5">
+                            <span id="mini-prayer-city" class="text-[11px] font-bold text-white truncate">Bursa</span>
+                            <span class="text-[10px] text-zinc-500">•</span>
+                            <span id="mini-prayer-next-name" class="text-[11px] font-semibold text-amber-400">Öğle Vakti</span>
+                        </div>
+                        <p id="mini-prayer-mosque-status" class="text-[10px] text-zinc-400 truncate">21 Cemâziyelâhir 1448 • Cami Sessiz: Hazır</p>
+                    </div>
+                </div>
+                <div class="text-right shrink-0">
+                    <p id="mini-prayer-countdown" class="text-xs font-extrabold font-mono text-amber-300">--:--:--</p>
+                    <p id="mini-prayer-next-time" class="text-[10px] text-zinc-400">--:--</p>
+                </div>
+            </div>
+
+            <!-- DÖNEM VE ÖZEL TARİH ARALIĞI FİLTRESİ -->
+            <section id="period-filter-section" class="space-y-2">
+                <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                    <button type="button" onclick="setPeriodPreset('this_month')" id="preset-this_month" class="period-chip px-3 py-1.5 rounded-xl text-[11px] font-semibold whitespace-nowrap bg-emerald-500 text-black transition">
+                        Bu Ay
+                    </button>
+                    <button type="button" onclick="setPeriodPreset('last_month')" id="preset-last_month" class="period-chip px-3 py-1.5 rounded-xl text-[11px] font-semibold whitespace-nowrap bg-card border border-borderDark text-zinc-300 hover:border-zinc-600 transition">
+                        Geçen Ay
+                    </button>
+                    <button type="button" onclick="setPeriodPreset('last_3_months')" id="preset-last_3_months" class="period-chip px-3 py-1.5 rounded-xl text-[11px] font-semibold whitespace-nowrap bg-card border border-borderDark text-zinc-300 hover:border-zinc-600 transition">
+                        Son 3 Ay
+                    </button>
+                    <button type="button" onclick="setPeriodPreset('all_time')" id="preset-all_time" class="period-chip px-3 py-1.5 rounded-xl text-[11px] font-semibold whitespace-nowrap bg-card border border-borderDark text-zinc-300 hover:border-zinc-600 transition">
+                        Tümü
+                    </button>
+                    <button type="button" onclick="toggleCustomDatePanel()" id="preset-custom" class="period-chip px-3 py-1.5 rounded-xl text-[11px] font-semibold whitespace-nowrap bg-card border border-borderDark text-zinc-300 hover:border-zinc-600 flex items-center gap-1 transition">
+                        <i class="fa-solid fa-calendar-days text-[10px]"></i>
+                        <span>Özel Aralık</span>
+                    </button>
+                </div>
+
+                <!-- Özel Tarih Seçim Kutusu -->
+                <div id="custom-date-panel" class="hidden rounded-2xl bg-card border border-borderDark p-3 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-semibold text-zinc-300">Özel Tarih Aralığı Seçin</span>
+                        <span id="active-range-badge" class="text-[10px] text-emerald-400 font-medium"></span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[10px] text-zinc-500 mb-1">Başlangıç Tarihi</label>
+                            <input type="date" id="filter-start-date" class="w-full bg-amoled border border-borderDark rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none focus:border-emerald-500">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-zinc-500 mb-1">Bitiş Tarihi</label>
+                            <input type="date" id="filter-end-date" class="w-full bg-amoled border border-borderDark rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none focus:border-emerald-500">
+                        </div>
+                    </div>
+                    <button type="button" onclick="applyCustomDateRange()" class="w-full py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-xs transition">
+                        Seçili Aralığı Uygula
+                    </button>
+                </div>
+            </section>
+
+            <!-- ============================================================= -->
+            <!-- SEKMELER 1: FİNANS GENEL BAKIŞ                                -->
+            <!-- ============================================================= -->
+            <div id="view-overview" class="space-y-4">
+                <!-- Bakiye Kartı -->
+                <section class="rounded-3xl bg-gradient-to-br from-zinc-900 via-card to-black border border-borderDark p-5 shadow-lg relative overflow-hidden">
+                    <div class="flex items-center justify-between mb-1">
+                        <span id="summary-period-label" class="text-xs font-medium text-zinc-400">Net Bakiye</span>
+                        <span id="summary-tx-count" class="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-medium">
+                            0 İşlem
+                        </span>
+                    </div>
+                    <div id="net-balance-amount" class="text-3xl font-extrabold tracking-tight text-white mb-4">
+                        ₺0,00
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3 pt-3 border-t border-borderDark/80">
+                        <div class="bg-amoled/60 rounded-2xl p-3 border border-borderDark/60">
+                            <div class="flex items-center gap-1.5 text-emerald-400 text-xs font-medium mb-1">
+                                <i class="fa-solid fa-arrow-trend-up text-[11px]"></i>
+                                <span>Dönem Geliri</span>
+                            </div>
+                            <div id="total-income-amount" class="text-base font-bold text-emerald-400">₺0,00</div>
+                        </div>
+
+                        <div class="bg-amoled/60 rounded-2xl p-3 border border-borderDark/60">
+                            <div class="flex items-center gap-1.5 text-rose-400 text-xs font-medium mb-1">
+                                <i class="fa-solid fa-arrow-trend-down text-[11px]"></i>
+                                <span>Dönem Gideri</span>
+                            </div>
+                            <div id="total-expense-amount" class="text-base font-bold text-rose-400">₺0,00</div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Kategori Dağılımı -->
+                <section class="rounded-3xl bg-card border border-borderDark p-4">
+                    <div class="flex items-center justify-between mb-3">
+                        <h2 class="text-xs font-bold uppercase tracking-wider text-zinc-400">Kategori Dağılımı</h2>
+                        <span class="text-[10px] text-zinc-500">Detay için dokun</span>
+                    </div>
+                    <div id="category-breakdown-list" class="space-y-3"></div>
+                </section>
+
+                <!-- Son İşlemler -->
+                <section class="space-y-2.5">
+                    <div class="flex items-center justify-between px-1">
+                        <h2 class="text-xs font-bold uppercase tracking-wider text-zinc-400">Dönem İşlemleri</h2>
+                        <select id="tx-filter-select" onchange="renderDashboard()" class="bg-card border border-borderDark text-xs text-zinc-300 rounded-xl px-2.5 py-1 focus:outline-none">
+                            <option value="all">Tümü</option>
+                            <option value="expense">Sadece Giderler</option>
+                            <option value="income">Sadece Gelirler</option>
+                            <option value="receipt">Fişli İşlemler</option>
+                        </select>
+                    </div>
+                    <div id="transactions-list" class="space-y-2.5"></div>
+                </section>
+            </div>
+
+            <!-- ============================================================= -->
+            <!-- SEKMELER 2: AYLIK KATEGORİ ANALİZİ                            -->
+            <!-- ============================================================= -->
+            <div id="view-analytics" class="hidden space-y-4">
+                <section class="rounded-3xl bg-card border border-borderDark p-4 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h2 class="text-xs font-bold uppercase tracking-wider text-zinc-400">Kategori Bazlı Aylık Analiz</h2>
+                            <p class="text-[11px] text-zinc-500 mt-0.5">Son 6 aylık harcama ve alt kategori kıyaslaması</p>
+                        </div>
+                        <span id="analytics-selected-badge" class="text-[11px] font-bold px-2.5 py-1 rounded-xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                            Gıda
+                        </span>
+                    </div>
+                    <div id="analytics-category-pills" class="flex gap-2 overflow-x-auto no-scrollbar py-1"></div>
+                </section>
+
+                <section class="grid grid-cols-3 gap-2.5">
+                    <div class="rounded-2xl bg-card border border-borderDark p-3">
+                        <span class="text-[10px] text-zinc-500 block">Seçili Dönem</span>
+                        <span id="cat-stat-period" class="text-sm font-extrabold text-white mt-0.5 block">₺0</span>
+                    </div>
+                    <div class="rounded-2xl bg-card border border-borderDark p-3">
+                        <span class="text-[10px] text-zinc-500 block">Aylık Ortalama</span>
+                        <span id="cat-stat-avg" class="text-sm font-extrabold text-zinc-200 mt-0.5 block">₺0</span>
+                    </div>
+                    <div class="rounded-2xl bg-card border border-borderDark p-3">
+                        <span class="text-[10px] text-zinc-500 block">Geçen Aya Göre</span>
+                        <span id="cat-stat-diff" class="text-sm font-extrabold text-emerald-400 mt-0.5 block">%0</span>
+                    </div>
+                </section>
+
+                <section class="rounded-3xl bg-card border border-borderDark p-4 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xs font-bold text-zinc-200">Son 6 Aylık Harcama Seyri</h3>
+                        <span class="text-[10px] text-zinc-500">Aylık Toplam (TL)</span>
+                    </div>
+                    <div id="monthly-bar-chart" class="h-44 flex items-end justify-between gap-2 pt-4 px-1 border-b border-borderDark/80"></div>
+                </section>
+
+                <section class="rounded-3xl bg-card border border-borderDark p-4 space-y-3">
+                    <h3 class="text-xs font-bold text-zinc-200">Alt Kategori Dağılımı</h3>
+                    <div id="analytics-subcat-list" class="space-y-2.5"></div>
+                </section>
+
+                <section class="space-y-2">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-400 px-1">Kategori İşlem Geçmişi</h3>
+                    <div id="analytics-tx-list" class="space-y-2"></div>
+                </section>
+            </div>
+
+            <!-- ============================================================= -->
+            <!-- SEKMELER 3: EZAN VAKİTLERİ, CAMİLER, KIBLE, KUR'AN & HUTBE    -->
+            <!-- ============================================================= -->
+            <div id="view-prayer" class="hidden space-y-4">
+
+                <!-- 5 İbadet Alt Sekmesi -->
+                <div class="grid grid-cols-3 gap-1.5 bg-card p-1.5 rounded-2xl border border-borderDark">
+                    <button type="button" onclick="switchPrayerSubTab('times')" id="psub-btn-times" class="psub-btn px-2 py-2 rounded-xl text-[11px] font-bold bg-amber-500 text-black flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-clock text-[10px]"></i>
+                        <span>Vakitler</span>
+                    </button>
+                    <button type="button" onclick="switchPrayerSubTab('mosques')" id="psub-btn-mosques" class="psub-btn px-2 py-2 rounded-xl text-[11px] font-semibold bg-amoled text-zinc-300 border border-borderDark flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-location-dot text-[10px] text-emerald-400"></i>
+                        <span>Camiler</span>
+                    </button>
+                    <button type="button" onclick="switchPrayerSubTab('qibla')" id="psub-btn-qibla" class="psub-btn px-2 py-2 rounded-xl text-[11px] font-semibold bg-amoled text-zinc-300 border border-borderDark flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-compass text-[10px] text-sky-400"></i>
+                        <span>Kıble</span>
+                    </button>
+                    <button type="button" onclick="switchPrayerSubTab('quran')" id="psub-btn-quran" class="psub-btn col-span-2 px-2 py-2 rounded-xl text-[11px] font-semibold bg-amoled text-zinc-300 border border-borderDark flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-book-quran text-[10px] text-amber-400"></i>
+                        <span>Kur'an-ı Kerim (Mushaf)</span>
+                    </button>
+                    <button type="button" onclick="switchPrayerSubTab('hutbe')" id="psub-btn-hutbe" class="psub-btn px-2 py-2 rounded-xl text-[11px] font-semibold bg-amoled text-zinc-300 border border-borderDark flex items-center justify-center gap-1.5">
+                        <i class="fa-brands fa-youtube text-[11px] text-rose-500"></i>
+                        <span>Hutbe</span>
+                    </button>
+                </div>
+
+                <!-- ALT SEKME 3.1: EZAN VAKİTLERİ -->
+                <div id="psub-times" class="space-y-4">
+                    <div class="rounded-3xl bg-gradient-to-br from-amber-500/20 via-card to-black border border-amber-500/30 p-5 relative overflow-hidden">
+                        <div class="flex items-start justify-between gap-2 mb-3">
+                            <div>
+                                <div class="flex items-center gap-1.5">
+                                    <i class="fa-solid fa-location-crosshairs text-amber-400 text-xs"></i>
+                                    <h3 id="prayer-location-title" class="text-sm font-extrabold text-white">Bursa, Türkiye</h3>
+                                </div>
+                                <div class="flex items-center gap-1.5 mt-1 flex-wrap">
+                                    <span id="prayer-hijri-date" class="text-[11px] font-bold text-amber-300">21 Cemâziyelâhir 1448</span>
+                                    <span class="text-[10px] text-zinc-500">• Diyanet Takvimi</span>
+                                    <div class="inline-flex items-center gap-1 bg-amoled/90 border border-borderDark rounded-lg px-1.5 py-0.5">
+                                        <button type="button" onclick="adjustHijriOffset(-1)" class="text-[10px] text-zinc-400 hover:text-white px-1 font-bold">-1</button>
+                                        <span id="hijri-offset-badge" class="text-[9px] text-zinc-400 font-mono">0g</span>
+                                        <button type="button" onclick="adjustHijriOffset(1)" class="text-[10px] text-zinc-400 hover:text-white px-1 font-bold">+1</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <button type="button" onclick="detectUserLocationForPrayer()" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-black text-[11px] font-bold flex items-center gap-1.5 transition shrink-0">
+                                <i class="fa-solid fa-satellite-dish text-[10px]"></i>
+                                <span>Konumuma Göre</span>
+                            </button>
+                        </div>
+
+                        <div class="bg-amoled/70 rounded-2xl p-4 border border-borderDark/80 text-center my-2">
+                            <p id="prayer-countdown-label" class="text-xs font-semibold text-amber-400 uppercase tracking-wider">Öğle Vaktine Kalan Süre</p>
+                            <div id="prayer-main-countdown" class="text-4xl font-extrabold font-mono text-white tracking-wider my-1.5">--:--:--</div>
+                            <p id="prayer-next-exact-time" class="text-xs text-zinc-400">Vakit Saati: --:--</p>
+                        </div>
+
+                        <div class="flex items-center justify-between pt-2 text-[11px] text-zinc-300">
+                            <button type="button" onclick="playAlertSound('pre')" class="px-2.5 py-1.5 rounded-xl bg-card border border-borderDark hover:border-amber-500/40 flex items-center gap-1.5">
+                                <i class="fa-solid fa-volume-high text-amber-400"></i>
+                                <span>Uyarı Sesi Test</span>
+                            </button>
+                            <button type="button" onclick="requestBrowserNotifications()" class="px-2.5 py-1.5 rounded-xl bg-card border border-borderDark hover:border-emerald-500/40 flex items-center gap-1.5">
+                                <i class="fa-solid fa-bell text-emerald-400"></i>
+                                <span id="notif-perm-label">Bildirim İzni</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Günlük Vakitler ve Esnek Dakika Öncesi Uyarı -->
+                    <div class="rounded-3xl bg-card border border-borderDark p-4 space-y-3">
+                        <div class="flex items-center justify-between gap-2 flex-wrap">
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-zinc-400">Vakitler &amp; İstenilen Dk Önce Uyarı</h4>
+                            <div class="flex items-center gap-1 bg-amoled border border-borderDark rounded-xl px-2 py-1">
+                                <input type="number" id="bulk-pre-alert-input" min="1" max="180" value="15" class="w-10 bg-transparent text-[11px] font-bold text-amber-400 text-center focus:outline-none">
+                                <span class="text-[10px] text-zinc-500">dk</span>
+                                <button type="button" onclick="applyBulkPreAlertMinutes()" class="ml-1 px-2 py-0.5 rounded-lg bg-amber-500/20 text-amber-300 text-[10px] font-bold hover:bg-amber-500 hover:text-black transition">
+                                    Tümüne Uygula
+                                </button>
+                            </div>
+                        </div>
+                        <div id="prayer-times-list" class="space-y-2"></div>
+                    </div>
+                </div>
+
+                <!-- ALT SEKME 3.2: YAKINDAKİ CAMİLER & OTOMATİK SESSİZ MOD -->
+                <div id="psub-mosques" class="hidden space-y-4">
+                    <div class="rounded-3xl bg-card border border-borderDark p-4 space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2.5">
+                                <div id="silent-mode-icon-box" class="w-10 h-10 rounded-2xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center text-base">
+                                    <i class="fa-solid fa-volume-high"></i>
+                                </div>
+                                <div>
+                                    <h4 class="text-xs font-bold text-white">Cami İçi Otomatik Sessize Alma</h4>
+                                    <p id="silent-mode-status-text" class="text-[11px] text-zinc-400">Aktif • Camiye 40m yaklaşınca sessize alır</p>
+                                </div>
+                            </div>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" id="auto-silent-toggle" checked onchange="toggleAutoSilentFeature()" class="sr-only peer">
+                                <div class="w-11 h-6 bg-zinc-800 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500"></div>
+                            </label>
+                        </div>
+
+                        <div id="mosque-geofence-alert" class="hidden rounded-2xl bg-amber-500/15 border border-amber-500/40 p-3 flex items-center justify-between">
+                            <div class="flex items-center gap-2 text-xs text-amber-300 font-semibold">
+                                <i class="fa-solid fa-bell-slash"></i>
+                                <span id="mosque-geofence-name">Cami Alanındasınız • Telefon Sessize Alındı</span>
+                            </div>
+                            <button type="button" onclick="simulateLeaveMosque()" class="px-2.5 py-1 rounded-lg bg-amber-500 text-black text-[10px] font-bold">Çıkış Yap</button>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2 pt-1">
+                            <button type="button" onclick="loadNearbyMosques()" class="py-2 rounded-xl bg-amoled hover:bg-zinc-900 border border-borderDark text-xs font-semibold text-zinc-200 flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-rotate text-emerald-400"></i>
+                                <span>Camileri Tara</span>
+                            </button>
+                            <button type="button" onclick="simulateEnterMosque()" class="py-2 rounded-xl bg-amoled hover:bg-zinc-900 border border-borderDark text-xs font-semibold text-amber-300 flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-person-walking-arrow-right"></i>
+                                <span>Cami Giriş Testi</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="rounded-3xl bg-card border border-borderDark p-4 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-zinc-400">Yakındaki Camiler</h4>
+                            <span id="mosques-count-badge" class="text-[10px] text-emerald-400 font-semibold">Mesafeye göre sıralı</span>
+                        </div>
+                        <div id="nearby-mosques-list" class="space-y-2.5"></div>
+                    </div>
+                </div>
+
+                <!-- ALT SEKME 3.3: OTOMATİK KIBLE BULUCU -->
+                <div id="psub-qibla" class="hidden space-y-4">
+                    <div class="rounded-3xl bg-card border border-borderDark p-5 text-center space-y-4">
+                        <div>
+                            <h4 class="text-sm font-extrabold text-white">Otomatik Kıble Pusulası</h4>
+                            <p id="qibla-location-info" class="text-xs text-zinc-400 mt-0.5">Bursa için Kıble Açısı: <strong class="text-amber-400">151.4° Güneydoğu</strong></p>
+                        </div>
+
+                        <div class="relative w-60 h-60 mx-auto my-2 flex items-center justify-center">
+                            <div id="qibla-compass-ring" class="w-full h-full rounded-full border-4 border-borderDark bg-amoled relative flex items-center justify-center shadow-inner transition-colors duration-300">
+                                <span class="absolute top-2.5 text-xs font-extrabold text-rose-400">K</span>
+                                <span class="absolute bottom-2.5 text-xs font-bold text-zinc-500">G</span>
+                                <span class="absolute right-3 text-xs font-bold text-zinc-500">D</span>
+                                <span class="absolute left-3 text-xs font-bold text-zinc-500">B</span>
+                                <div id="qibla-needle-wrapper" class="w-full h-full flex items-center justify-center transition-transform duration-200" style="transform: rotate(151deg);">
+                                    <div class="flex flex-col items-center -mt-16">
+                                        <div class="w-8 h-8 rounded-xl bg-amber-500 text-black flex items-center justify-center shadow-lg">
+                                            <i class="fa-solid fa-kaaba text-sm"></i>
+                                        </div>
+                                        <div class="w-1 h-16 bg-gradient-to-b from-amber-400 to-transparent rounded-full"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="qibla-alignment-banner" class="py-2.5 px-4 rounded-2xl bg-amoled border border-borderDark text-xs font-semibold text-zinc-300">
+                            Telefonu yere paralel tutun veya pusula sensörünü başlatın
+                        </div>
+
+                        <div class="space-y-2">
+                            <button type="button" onclick="startQiblaSensor()" class="w-full py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-black font-extrabold text-xs flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-compass"></i>
+                                <span>Canlı Pusula Sensörünü Başlat</span>
+                            </button>
+                            <div class="pt-1">
+                                <label class="text-[10px] text-zinc-500 block mb-1">Masaüstü / Manuel Yön Testi (<span id="manual-heading-val">0</span>°)</label>
+                                <input type="range" min="0" max="360" value="0" oninput="updateManualCompassHeading(this.value)" class="w-full accent-amber-500">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ALT SEKME 3.4: KUR'AN-I KERİM (604 SAYFA MUSHAF + KABE İMAMLARI) -->
+                <div id="psub-quran" class="hidden space-y-3">
+                    <div id="quran-bookmark-banner" onclick="jumpToSavedQuranPage()" class="cursor-pointer rounded-2xl bg-emerald-500/15 border border-emerald-500/30 px-4 py-3 flex items-center justify-between">
+                        <div class="flex items-center gap-2.5">
+                            <i class="fa-solid fa-bookmark text-emerald-400"></i>
+                            <div>
+                                <p class="text-[11px] font-bold text-emerald-300">Kaldığım Sayfadan Devam Et</p>
+                                <p id="quran-bookmark-label" class="text-xs text-white font-semibold">Sayfa 1 • Fâtiha Suresi</p>
+                            </div>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-xl bg-emerald-500 text-black text-[11px] font-extrabold">Aç</span>
+                    </div>
+
+                    <!-- Sayfa ve Kabe İmamı Kontrol Paneli -->
+                    <div class="rounded-3xl bg-card border border-borderDark p-4 space-y-3">
+                        <div class="grid grid-cols-12 gap-2 items-center">
+                            <button type="button" onclick="changeQuranPage(-1)" title="Önceki Sayfa" class="col-span-2 py-2.5 rounded-xl bg-amoled hover:bg-zinc-900 border border-borderDark text-zinc-200 text-xs font-bold">
+                                <i class="fa-solid fa-chevron-left"></i>
+                            </button>
+                            <div class="col-span-5 flex items-center gap-1.5 bg-amoled border border-borderDark rounded-xl px-2.5 py-2">
+                                <span class="text-[11px] text-zinc-400">Sayfa:</span>
+                                <input type="number" id="quran-page-input" min="1" max="604" value="1" onchange="loadQuranPage(this.value)" class="w-full bg-transparent text-xs font-extrabold text-amber-400 text-center focus:outline-none">
+                                <span class="text-[10px] text-zinc-500">/604</span>
+                            </div>
+                            <button type="button" onclick="toggleQuranMeal()" id="quran-meal-toggle-btn" class="col-span-3 py-2.5 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-300 text-[11px] font-bold">
+                                Meal: Açık
+                            </button>
+                            <button type="button" onclick="changeQuranPage(1)" title="Sonraki Sayfa" class="col-span-2 py-2.5 rounded-xl bg-amoled hover:bg-zinc-900 border border-borderDark text-zinc-200 text-xs font-bold">
+                                <i class="fa-solid fa-chevron-right"></i>
+                            </button>
+                        </div>
+
+                        <!-- Kabe İmamları Tilavet Oynatıcısı -->
+                        <div class="rounded-2xl bg-amoled border border-borderDark p-3 space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-1.5 text-[11px] font-bold text-amber-400">
+                                    <i class="fa-solid fa-kaaba"></i>
+                                    <span>Kabe İmamları Sesli Tilavet</span>
+                                </div>
+                                <span id="quran-audio-status" class="text-[10px] text-zinc-400">Hazır</span>
+                            </div>
+                            <div class="grid grid-cols-12 gap-2">
+                                <select id="kaaba-imam-select" onchange="changeKaabaImam()" class="col-span-8 bg-card border border-borderDark rounded-xl px-2.5 py-2 text-[11px] font-semibold text-white focus:outline-none">
+                                    <option value="ar.abdurrahmaansudais">Şeyh Abdurrahman es-Sudeys</option>
+                                    <option value="ar.mahermuaiqly">Şeyh Mahir el-Muaykli</option>
+                                    <option value="ar.saoodshuraym">Şeyh Suud eş-Şureym</option>
+                                    <option value="ar.yaserdossari">Şeyh Yaser ed-Dusari</option>
+                                </select>
+                                <button type="button" id="quran-play-btn" onclick="togglePageAudioPlayback()" class="col-span-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-extrabold flex items-center justify-center gap-1.5">
+                                    <i id="quran-play-icon" class="fa-solid fa-play"></i>
+                                    <span id="quran-play-text">Dinle</span>
+                                </button>
+                            </div>
+                            <audio id="quran-audio-player" class="hidden"></audio>
+                        </div>
+
+                        <div class="flex items-center justify-between text-[11px] text-zinc-400 pt-1">
+                            <span id="quran-page-meta" class="font-semibold text-zinc-300">Cüz 1 • Fâtiha Suresi</span>
+                            <button type="button" onclick="saveCurrentQuranPageBookmark()" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-bold hover:bg-emerald-500 hover:text-black transition">
+                                <i class="fa-solid fa-bookmark mr-1"></i>Sayfayı İşaretle
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Mushaf Sayfa Görünümü -->
+                    <div id="quran-mushaf-page-container" class="rounded-3xl bg-card border border-amber-500/25 p-5 space-y-4">
+                        <div class="text-center py-8 text-xs text-zinc-400">Mushaf sayfası yükleniyor...</div>
+                    </div>
+                </div>
+
+                <!-- ALT SEKME 3.5: CUMA HUTBESİ (EZANVAKTİPRO YOUTUBE) -->
+                <div id="psub-hutbe" class="hidden space-y-4">
+                    <div class="rounded-3xl bg-card border border-borderDark p-5 space-y-4">
+                        <div class="flex items-center justify-between gap-2">
+                            <div>
+                                <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-rose-500/15 text-rose-400 border border-rose-500/30">
+                                    EzanVaktiPro • Cuma Hutbesi
+                                </span>
+                                <h3 id="hutbe-title" class="text-base font-extrabold text-white mt-2">Haftanın Cuma Hutbesi</h3>
+                                <p id="hutbe-date" class="text-xs text-zinc-400">21 Cemâziyelâhir 1448 • Sesli &amp; Görüntülü Yayın</p>
+                            </div>
+                        </div>
+
+                        <div class="rounded-2xl overflow-hidden border border-borderDark bg-amoled aspect-video relative">
+                            <iframe id="hutbe-youtube-iframe" class="w-full h-full" src="https://www.youtube.com/embed?listType=user_uploads&list=EzanVaktiPro" title="EzanVaktiPro Cuma Hutbesi" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2">
+                            <a href="https://www.youtube.com/@EzanVaktiPro/videos" target="_blank" rel="noopener noreferrer" class="py-2.5 px-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                                <i class="fa-brands fa-youtube text-sm"></i>
+                                <span>@EzanVaktiPro Kanalı</span>
+                            </a>
+                            <a href="https://www.youtube.com/@EzanVaktiPro/search?query=cuma%20hutbesi" target="_blank" rel="noopener noreferrer" class="py-2.5 px-3 rounded-xl bg-amoled hover:bg-zinc-900 border border-borderDark text-amber-300 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                                <span>Cuma Hutbeleri</span>
+                            </a>
+                        </div>
+
+                        <div id="hutbe-content-text" class="text-xs text-zinc-300 leading-relaxed space-y-2.5 bg-amoled/70 p-4 rounded-2xl border border-borderDark/70">
+                            <p class="font-bold text-amber-400">Muhterem Müslümanlar!</p>
+                            <p>Zaman, Yüce Rabbimizin bizlere emanet ettiği en kıymetli sermayedir. Kazancımızda helal ve haram sınırlarına riayet etmek, israftan kaçınmak ve ibadetlerimizi vaktinde eda etmek hem dünya huzurumuzun hem de ahiret kurtuluşumuzun anahtarıdır.</p>
+                            <p>Peygamber Efendimiz (s.a.s) şöyle buyurmuştur: <em>"İki nimet vardır ki insanların çoğu onlar hususunda aldanmıştır: Sağlık ve boş vakit."</em></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================================= -->
+            <!-- SEKMELER 4: YAPILACAKLAR LİSTESİ & ZAMAN ALARMLI NOT DEFTERİ  -->
+            <!-- ============================================================= -->
+            <div id="view-notes" class="hidden space-y-4">
+                <!-- Alt Sekme Anahtarı -->
+                <div class="grid grid-cols-2 bg-card p-1 rounded-2xl border border-borderDark gap-1">
+                    <button type="button" id="nsub-btn-todos" onclick="switchNotesSubTab('todos')" class="py-2 rounded-xl text-xs font-bold bg-sky-500 text-black flex items-center justify-center gap-1.5 transition">
+                        <i class="fa-solid fa-check-double text-[11px]"></i>
+                        <span>Yapılacaklar</span>
+                    </button>
+                    <button type="button" id="nsub-btn-notes" onclick="switchNotesSubTab('notes')" class="py-2 rounded-xl text-xs font-semibold text-zinc-400 hover:text-zinc-200 flex items-center justify-center gap-1.5 transition">
+                        <i class="fa-solid fa-note-sticky text-[11px] text-amber-400"></i>
+                        <span>Not Defteri</span>
+                    </button>
+                </div>
+
+                <!-- ALT SEKME 4.1: YAPILACAKLAR LİSTESİ -->
+                <div id="nsub-todos" class="space-y-4">
+                    <form onsubmit="addTodoItem(event)" class="rounded-3xl bg-card border border-borderDark p-4 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-400">Yeni Görev Ekle</h3>
+                            <span id="todo-stats-badge" class="text-[11px] font-semibold text-sky-400">0/0 Tamamlandı</span>
+                        </div>
+
+                        <div class="flex gap-2">
+                            <input type="text" id="todo-text-input" required placeholder="Örn: Kredi kartı ekstresini kontrol et..." class="flex-1 bg-amoled border border-borderDark rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-sky-500">
+                            <select id="todo-priority-input" class="bg-amoled border border-borderDark rounded-xl px-2.5 py-2.5 text-xs font-semibold text-zinc-200 focus:outline-none focus:border-sky-500">
+                                <option value="high">Acil</option>
+                                <option value="normal" selected>Normal</option>
+                                <option value="low">Düşük</option>
+                            </select>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2">
+                            <input type="date" id="todo-date-input" class="w-full bg-amoled border border-borderDark rounded-xl px-3 py-2 text-xs text-zinc-300 focus:outline-none focus:border-sky-500">
+                            <select id="todo-tag-input" class="w-full bg-amoled border border-borderDark rounded-xl px-3 py-2 text-xs text-zinc-300 focus:outline-none focus:border-sky-500">
+                                <option value="Genel">Genel</option>
+                                <option value="Finans & Ödeme">Finans &amp; Ödeme</option>
+                                <option value="Araç & Bakım">Araç &amp; Bakım</option>
+                                <option value="Alışveriş">Alışveriş</option>
+                                <option value="İbadet & Okuma">İbadet &amp; Okuma</option>
+                            </select>
+                        </div>
+
+                        <!-- Görev Zaman Alarmı -->
+                        <div class="flex items-center justify-between gap-2 bg-amoled border border-borderDark rounded-xl px-3 py-2">
+                            <label class="inline-flex items-center gap-2 text-xs font-semibold text-zinc-300 cursor-pointer">
+                                <input type="checkbox" id="todo-alarm-toggle" onchange="toggleAlarmTimeField('todo-alarm-time', this.checked)" class="accent-sky-500 rounded">
+                                <i class="fa-solid fa-bell text-sky-400 text-xs"></i>
+                                <span>Zaman Alarmı Kur</span>
+                            </label>
+                            <input type="time" id="todo-alarm-time" disabled value="09:00" class="bg-card border border-borderDark rounded-lg px-2 py-1 text-xs font-mono font-bold text-sky-300 disabled:opacity-40 focus:outline-none focus:border-sky-500">
+                        </div>
+
+                        <button type="submit" class="w-full py-2.5 rounded-2xl bg-sky-500 hover:bg-sky-400 text-black font-extrabold text-xs transition active:scale-95">
+                            Listeye Ekle
+                        </button>
+                    </form>
+
+                    <div class="flex items-center justify-between px-1">
+                        <div class="flex gap-1.5">
+                            <button type="button" onclick="setTodoFilter('all')" id="tfilter-all" class="px-2.5 py-1 rounded-lg bg-zinc-800 text-white text-[11px] font-semibold">Tümü</button>
+                            <button type="button" onclick="setTodoFilter('pending')" id="tfilter-pending" class="px-2.5 py-1 rounded-lg bg-card text-zinc-400 text-[11px] font-semibold">Bekleyen</button>
+                            <button type="button" onclick="setTodoFilter('done')" id="tfilter-done" class="px-2.5 py-1 rounded-lg bg-card text-zinc-400 text-[11px] font-semibold">Tamamlanan</button>
+                        </div>
+                        <button type="button" onclick="clearCompletedTodos()" class="text-[11px] text-rose-400 hover:underline font-medium">
+                            Tamamlananları Sil
+                        </button>
+                    </div>
+
+                    <div id="todos-list-container" class="space-y-2"></div>
+                </div>
+
+                <!-- ALT SEKME 4.2: ZAMAN ALARMLI NOT DEFTERİ -->
+                <div id="nsub-notes" class="hidden space-y-4">
+                    <form onsubmit="saveNoteItem(event)" class="rounded-3xl bg-card border border-borderDark p-4 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 id="note-form-title" class="text-xs font-bold uppercase tracking-wider text-zinc-400">Yeni Not Oluştur</h3>
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" onclick="selectNoteColor('amber')" class="note-color-dot w-4 h-4 rounded-full bg-amber-400 ring-2 ring-white" data-color="amber"></button>
+                                <button type="button" onclick="selectNoteColor('emerald')" class="note-color-dot w-4 h-4 rounded-full bg-emerald-400 opacity-50" data-color="emerald"></button>
+                                <button type="button" onclick="selectNoteColor('sky')" class="note-color-dot w-4 h-4 rounded-full bg-sky-400 opacity-50" data-color="sky"></button>
+                                <button type="button" onclick="selectNoteColor('rose')" class="note-color-dot w-4 h-4 rounded-full bg-rose-400 opacity-50" data-color="rose"></button>
+                            </div>
+                        </div>
+
+                        <input type="text" id="note-title-input" required placeholder="Not Başlığı (Örn: Ödeme Planı, Hatırlatma...)" class="w-full bg-amoled border border-borderDark rounded-xl px-3.5 py-2.5 text-xs font-bold text-white focus:outline-none focus:border-amber-500">
+                        <textarea id="note-content-input" rows="3" required placeholder="Notunuzu buraya yazın..." class="w-full bg-amoled border border-borderDark rounded-xl px-3.5 py-2.5 text-xs text-zinc-200 leading-relaxed focus:outline-none focus:border-amber-500 resize-none"></textarea>
+
+                        <!-- Not için Tarih ve Saatli Alarm Hatırlatıcı -->
+                        <div class="rounded-xl bg-amoled border border-borderDark p-2.5 space-y-2">
+                            <div class="flex items-center justify-between">
+                                <label class="inline-flex items-center gap-2 text-xs font-semibold text-zinc-300 cursor-pointer">
+                                    <input type="checkbox" id="note-alarm-toggle" onchange="toggleNoteAlarmFields(this.checked)" class="accent-amber-500 rounded">
+                                    <i class="fa-solid fa-bell text-amber-400 text-xs"></i>
+                                    <span>Nota Alarm Hatırlatıcı Ekle</span>
+                                </label>
+                                <button type="button" onclick="playAlertSound('exact')" class="text-[10px] font-semibold text-amber-400 hover:underline">
+                                    Sesi Test Et
+                                </button>
+                            </div>
+                            <div id="note-alarm-inputs-row" class="hidden grid grid-cols-2 gap-2 pt-1">
+                                <input type="date" id="note-alarm-date" class="w-full bg-card border border-borderDark rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-amber-500">
+                                <input type="time" id="note-alarm-time" value="09:00" class="w-full bg-card border border-borderDark rounded-lg px-2.5 py-1.5 text-xs font-mono font-bold text-amber-300 focus:outline-none focus:border-amber-500">
+                            </div>
+                        </div>
+
+                        <div class="flex gap-2">
+                            <button type="submit" id="note-submit-btn" class="flex-1 py-2.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-black font-extrabold text-xs transition active:scale-95">
+                                Notu Kaydet
+                            </button>
+                            <button type="button" id="note-cancel-edit-btn" onclick="cancelNoteEdit()" class="hidden px-4 py-2.5 rounded-2xl bg-amoled border border-borderDark text-zinc-300 text-xs font-semibold">
+                                İptal
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="relative">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500 text-xs"></i>
+                        <input type="text" id="note-search-input" oninput="renderNotesGrid()" placeholder="Notlarda ara..." class="w-full bg-card border border-borderDark rounded-2xl pl-9 pr-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-500">
+                    </div>
+
+                    <div id="notes-grid-container" class="space-y-2.5"></div>
+                </div>
+            </div>
+
+        </main>
+
+        <!-- ================================================================= -->
+        <!-- ALT SABİT AKSİYON ÇUBUĞU (FİNANS EKRANLARINDA AKTİF)              -->
+        <!-- ================================================================= -->
+        <nav id="bottom-finance-nav" class="px-4 py-3 bg-amoled/95 backdrop-blur-lg border-t border-borderDark flex items-center justify-between gap-2.5 sticky bottom-0 z-20">
+            <button type="button" onclick="openTransactionModal('expense')" class="flex-1 py-3 px-3 rounded-2xl bg-card hover:bg-cardHover border border-rose-500/30 text-rose-400 font-semibold text-xs flex items-center justify-center gap-1.5 transition active:scale-95">
+                <i class="fa-solid fa-minus text-xs"></i>
+                <span>Gider Ekle</span>
+            </button>
+
+            <button type="button" onclick="openReceiptScanner()" class="py-3.5 px-5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-black font-extrabold text-xs flex items-center justify-center gap-2 shadow-[0_0_25px_rgba(16,185,129,0.35)] transition active:scale-95">
+                <i class="fa-solid fa-camera text-sm"></i>
+                <span>Fiş Okut</span>
+            </button>
+
+            <button type="button" onclick="openTransactionModal('income')" class="flex-1 py-3 px-3 rounded-2xl bg-card hover:bg-cardHover border border-emerald-500/30 text-emerald-400 font-semibold text-xs flex items-center justify-center gap-1.5 transition active:scale-95">
+                <i class="fa-solid fa-plus text-xs"></i>
+                <span>Gelir Ekle</span>
+            </button>
+        </nav>
+
+        <!-- ================================================================= -->
+        <!-- MODAL 1: MANUEL İŞLEM & AI FİŞ ONAY PENCERESİ                     -->
+        <!-- ================================================================= -->
+        <div id="tx-modal" class="hidden absolute inset-0 bg-black/85 backdrop-blur-sm z-40 flex items-end justify-center">
+            <div class="w-full bg-card border-t border-borderDark rounded-t-3xl p-5 max-h-[92vh] overflow-y-auto no-scrollbar space-y-4">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <span id="modal-type-badge" class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                        <h3 id="modal-title" class="text-base font-bold text-white">Hızlı Gider Ekle</h3>
+                    </div>
+                    <button type="button" onclick="closeModal('tx-modal')" class="w-8 h-8 rounded-full bg-amoled border border-borderDark text-zinc-400 hover:text-white flex items-center justify-center">
+                        <i class="fa-solid fa-xmark text-sm"></i>
+                    </button>
+                </div>
+
+                <!-- AI Otomatik Ayrıştırma Özet Kartı -->
+                <div id="ai-parsed-summary-card" class="hidden rounded-2xl bg-emerald-500/10 border border-emerald-500/30 p-3.5 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span id="parsed-engine-badge" class="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-400">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i>
+                            <span>Yapay Zeka Fişi Ayrıştırdı</span>
+                        </span>
+                        <button type="button" onclick="toggleManualEditInReview()" class="text-[11px] text-zinc-300 underline hover:text-white">
+                            Düzenle
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 text-xs bg-amoled/70 p-3 rounded-xl border border-borderDark/70">
+                        <div>
+                            <span class="text-[10px] text-zinc-500 block">Tespit Edilen Tutar</span>
+                            <span id="review-amount-text" class="text-base font-extrabold text-white">₺0,00</span>
+                        </div>
+                        <div>
+                            <span class="text-[10px] text-zinc-500 block">Seçilen Kategori</span>
+                            <span id="review-category-text" class="text-xs font-bold text-emerald-400">-</span>
+                        </div>
+                        <div>
+                            <span class="text-[10px] text-zinc-500 block">İşletme / Açıklama</span>
+                            <span id="review-note-text" class="text-xs text-zinc-200 truncate block">-</span>
+                        </div>
+                        <div>
+                            <span class="text-[10px] text-zinc-500 block">Tarih &amp; Ödeme</span>
+                            <span id="review-date-text" class="text-xs text-zinc-300">-</span>
+                        </div>
+                    </div>
+                </div>
+
+                <form id="tx-form" onsubmit="saveTransaction(event)" class="space-y-4">
+                    <input type="hidden" id="tx-type" value="expense">
+                    <input type="hidden" id="tx-is-receipt" value="false">
+
+                    <div id="tx-manual-fields" class="space-y-4">
+                        <div class="bg-amoled border border-borderDark rounded-2xl p-3.5">
+                            <label class="block text-[11px] font-medium text-zinc-400 mb-1">Tutar (₺)</label>
+                            <div class="flex items-center gap-2">
+                                <span class="text-2xl font-bold text-zinc-500">₺</span>
+                                <input type="number" step="0.01" min="0.01" id="tx-amount" required placeholder="0,00" class="w-full bg-transparent text-3xl font-extrabold text-white focus:outline-none">
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <label class="text-xs font-semibold text-zinc-300">Üst Kategori Seçin</label>
+                                <button type="button" onclick="openQuickAddCategory('main')" class="text-[11px] font-semibold text-emerald-400 hover:underline">
+                                    + Yeni Üst Kategori
+                                </button>
+                            </div>
+                            <div id="modal-main-categories" class="grid grid-cols-3 gap-2"></div>
+                        </div>
+
+                        <div id="modal-subcat-wrapper" class="bg-amoled/70 border border-borderDark rounded-2xl p-3">
+                            <div class="flex items-center justify-between mb-2">
+                                <label class="text-[11px] font-semibold text-zinc-400">Alt Kategori</label>
+                                <button type="button" onclick="openQuickAddCategory('sub')" class="text-[11px] font-semibold text-emerald-400 hover:underline">
+                                    + Alt Kategori Ekle
+                                </button>
+                            </div>
+                            <div id="modal-sub-categories" class="flex flex-wrap gap-1.5"></div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div>
+                                <label class="block text-[11px] text-zinc-400 mb-1">Ödeme Yöntemi</label>
+                                <select id="tx-payment-method" class="w-full bg-amoled border border-borderDark rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-emerald-500">
+                                    <option value="Kredi Kartı">Kredi Kartı</option>
+                                    <option value="Nakit">Nakit</option>
+                                    <option value="Banka / Havale">Banka / Havale</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] text-zinc-400 mb-1">Tarih</label>
+                                <input type="date" id="tx-date" required class="w-full bg-amoled border border-borderDark rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-emerald-500">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-[11px] text-zinc-400 mb-1">İşletme / Kısa Not</label>
+                            <input type="text" id="tx-note" placeholder="Örn: Migros market alışverişi..." class="w-full bg-amoled border border-borderDark rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-emerald-500">
+                        </div>
+                    </div>
+
+                    <button type="submit" id="tx-submit-btn" class="w-full py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-black font-extrabold text-sm transition active:scale-95">
+                        İşlemi Kaydet
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- ================================================================= -->
+        <!-- MODAL 2: OTOMATİK FİŞ / FATURA OKUMA PENCERESİ                    -->
+        <!-- ================================================================= -->
+        <div id="scanner-modal" class="hidden absolute inset-0 bg-black/90 backdrop-blur-md z-40 flex items-center justify-center p-4">
+            <div class="w-full bg-card border border-borderDark rounded-3xl p-5 space-y-4">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <i class="fa-solid fa-wand-magic-sparkles text-emerald-400"></i>
+                        <h3 class="text-sm font-bold text-white">Akıllı Fiş &amp; Fatura Okuyucu</h3>
+                    </div>
+                    <button type="button" onclick="closeModal('scanner-modal')" class="w-8 h-8 rounded-full bg-amoled border border-borderDark text-zinc-400 hover:text-white flex items-center justify-center">
+                        <i class="fa-solid fa-xmark text-sm"></i>
+                    </button>
+                </div>
+
+                <div id="scanner-idle-state" class="space-y-3">
+                    <label class="border-2 border-dashed border-emerald-500/40 hover:border-emerald-400 bg-amoled/60 rounded-2xl p-6 flex flex-col items-center justify-center text-center cursor-pointer transition">
+                        <div class="w-12 h-12 rounded-2xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center mb-2.5">
+                            <i class="fa-solid fa-camera text-xl"></i>
+                        </div>
+                        <span class="text-xs font-bold text-white">Fiş Fotoğrafı Çek veya Yükle</span>
+                        <span id="scanner-engine-hint" class="text-[11px] text-zinc-400 mt-1">Tutar, tarih ve kategoriyi otomatik ayrıştırır</span>
+                        <input type="file" id="real-receipt-file" accept="image/*" capture="environment" onchange="handleRealFileUpload(event)" class="hidden">
+                    </label>
+
+                    <div class="pt-1">
+                        <p class="text-[11px] font-semibold text-zinc-400 mb-2">Hızlı Test İçin Hazır Örnek Fişler:</p>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button type="button" onclick="simulateReceiptScan('market')" class="p-2.5 rounded-xl bg-amoled hover:bg-cardHover border border-borderDark text-center transition">
+                                <i class="fa-solid fa-basket-shopping text-emerald-400 text-sm mb-1 block"></i>
+                                <span class="text-[11px] font-semibold text-zinc-200 block">Market</span>
+                                <span class="text-[10px] text-zinc-500">₺845,50</span>
+                            </button>
+                            <button type="button" onclick="simulateReceiptScan('fuel')" class="p-2.5 rounded-xl bg-amoled hover:bg-cardHover border border-borderDark text-center transition">
+                                <i class="fa-solid fa-gas-pump text-amber-400 text-sm mb-1 block"></i>
+                                <span class="text-[11px] font-semibold text-zinc-200 block">Akaryakıt</span>
+                                <span class="text-[10px] text-zinc-500">₺1.650,00</span>
+                            </button>
+                            <button type="button" onclick="simulateReceiptScan('bill')" class="p-2.5 rounded-xl bg-amoled hover:bg-cardHover border border-borderDark text-center transition">
+                                <i class="fa-solid fa-bolt text-sky-400 text-sm mb-1 block"></i>
+                                <span class="text-[11px] font-semibold text-zinc-200 block">Fatura</span>
+                                <span class="text-[10px] text-zinc-500">₺640,00</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="scanner-processing-state" class="hidden py-4 text-center space-y-3">
+                    <div class="relative w-32 h-40 mx-auto rounded-2xl bg-amoled border border-emerald-500/40 overflow-hidden flex items-center justify-center">
+                        <img id="scanner-preview-img" src="" alt="Fiş Önizleme" class="w-full h-full object-cover opacity-80">
+                        <div class="scan-line absolute left-0 right-0 h-0.5 bg-emerald-400 shadow-[0_0_12px_#10b981]"></div>
+                    </div>
+                    <div>
+                        <p id="scanner-status-text" class="text-xs font-bold text-emerald-400">Fiş analiz ediliyor...</p>
+                        <div class="w-48 h-1.5 bg-amoled rounded-full mx-auto mt-2 overflow-hidden border border-borderDark">
+                            <div id="scanner-progress-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 15%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================================================================= -->
+        <!-- MODAL 3: AI FİŞ OKUMA AYARLARI                                    -->
+        <!-- ================================================================= -->
+        <div id="ai-settings-modal" class="hidden absolute inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+            <div class="w-full bg-card border border-borderDark rounded-3xl p-5 space-y-4">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <i class="fa-solid fa-wand-magic-sparkles text-amber-400"></i>
+                        <h3 class="text-sm font-bold text-white">Gemini Vision AI Bağlantısı</h3>
+                    </div>
+                    <button type="button" onclick="closeModal('ai-settings-modal')" class="w-8 h-8 rounded-full bg-amoled border border-borderDark text-zinc-400 hover:text-white flex items-center justify-center">
+                        <i class="fa-solid fa-xmark text-sm"></i>
+                    </button>
+                </div>
+
+                <p class="text-xs text-zinc-400 leading-relaxed">
+                    Buruşuk, silik veya karmaşık faturalarda <strong class="text-zinc-200">tutar ve kategoriyi otomatik seçmesi</strong> için ücretsiz Google Gemini API anahtarınızı girebilirsiniz.
+                </p>
+
+                <div>
+                    <label class="block text-[11px] font-semibold text-zinc-300 mb-1.5">Gemini API Anahtarı</label>
+                    <input type="password" id="gemini-api-key-input" placeholder="AIzaSy..." class="w-full bg-amoled border border-borderDark rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-500">
+                </div>
+
+                <div class="flex gap-2">
+                    <button type="button" onclick="saveGeminiApiKey()" class="flex-1 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-xs">
+                        Kaydet ve Aktifleştir
+                    </button>
+                    <button type="button" onclick="clearGeminiApiKey()" class="px-4 py-3 rounded-xl bg-amoled border border-borderDark text-zinc-400 hover:text-rose-400 text-xs font-semibold">
+                        Temizle
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================================================================= -->
+        <!-- MODAL 4: YENİ ÜST VEYA ALT KATEGORİ EKLEME                        -->
+        <!-- ================================================================= -->
+        <div id="quick-cat-modal" class="hidden absolute inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+            <div class="w-full bg-card border border-borderDark rounded-3xl p-5 space-y-4">
+                <div class="flex items-center justify-between">
+                    <h3 id="quick-cat-title" class="text-sm font-bold text-white">Yeni Kategori Ekle</h3>
+                    <button type="button" onclick="closeModal('quick-cat-modal')" class="w-8 h-8 rounded-full bg-amoled border border-borderDark text-zinc-400 hover:text-white flex items-center justify-center">
+                        <i class="fa-solid fa-xmark text-sm"></i>
+                    </button>
+                </div>
+                <form onsubmit="submitQuickCategory(event)" class="space-y-3">
+                    <input type="hidden" id="quick-cat-mode" value="main">
+                    <div id="quick-parent-select-group" class="hidden">
+                        <label class="block text-[11px] text-zinc-400 mb-1">Bağlı Olduğu Üst Kategori</label>
+                        <select id="quick-parent-cat" class="w-full bg-amoled border border-borderDark rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none"></select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] text-zinc-400 mb-1">Kategori Adı</label>
+                        <input type="text" id="quick-cat-name" required placeholder="Örn: Spor, Evcil Hayvan, Komisyon..." class="w-full bg-amoled border border-borderDark rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-emerald-500">
+                    </div>
+                    <button type="submit" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-xs">
+                        Kategoriyi Oluştur
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- ================================================================= -->
+        <!-- MODAL 5: KATEGORİ YÖNETİM MERKEZİ                                 -->
+        <!-- ================================================================= -->
+        <div id="cat-manager-modal" class="hidden absolute inset-0 bg-black/90 backdrop-blur-md z-40 flex items-end justify-center">
+            <div class="w-full bg-card border-t border-borderDark rounded-t-3xl p-5 max-h-[88vh] flex flex-col">
+                <div class="flex items-center justify-between pb-3 border-b border-borderDark">
+                    <div>
+                        <h3 class="text-sm font-bold text-white">Üst &amp; Alt Kategori Ağacı</h3>
+                        <p class="text-[11px] text-zinc-400">İstediğiniz kadar üst veya alt kategori ekleyebilirsiniz</p>
+                    </div>
+                    <button type="button" onclick="closeModal('cat-manager-modal')" class="w-8 h-8 rounded-full bg-amoled border border-borderDark text-zinc-400 hover:text-white flex items-center justify-center">
+                        <i class="fa-solid fa-xmark text-sm"></i>
+                    </button>
+                </div>
+
+                <div class="py-3 flex gap-2">
+                    <button type="button" onclick="openQuickAddCategory('main')" class="flex-1 py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-bold">
+                        + Yeni Üst Kategori
+                    </button>
+                    <button type="button" onclick="openQuickAddCategory('sub')" class="flex-1 py-2.5 rounded-xl bg-amoled border border-borderDark text-zinc-200 text-xs font-bold">
+                        + Yeni Alt Kategori
+                    </button>
+                </div>
+
+                <div id="cat-manager-list" class="flex-1 overflow-y-auto space-y-2.5 no-scrollbar pr-1"></div>
+            </div>
+        </div>
+
+        <!-- ================================================================= -->
+        <!-- MODAL 6: ZAMAN ALARMI HATIRLATICI UYARI PENCERESİ                 -->
+        <!-- ================================================================= -->
+        <div id="reminder-alarm-modal" class="hidden absolute inset-0 bg-black/90 backdrop-blur-md z-50 flex items-center justify-center p-5">
+            <div class="w-full max-w-xs rounded-3xl bg-card border-2 border-amber-500 p-5 space-y-4 text-center shadow-[0_0_40px_rgba(245,158,11,0.35)]">
+                <div class="w-14 h-14 rounded-2xl bg-amber-500/20 text-amber-400 flex items-center justify-center mx-auto text-2xl animate-bounce">
+                    <i class="fa-solid fa-bell"></i>
+                </div>
+                <div>
+                    <span id="alarm-modal-badge" class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300">
+                        Hatırlatıcı Alarmı
+                    </span>
+                    <h4 id="alarm-modal-title" class="text-base font-extrabold text-white mt-2">Hatırlatma Başlığı</h4>
+                    <p id="alarm-modal-desc" class="text-xs text-zinc-300 mt-1 leading-relaxed"></p>
+                    <p id="alarm-modal-time" class="text-[11px] font-mono text-amber-400 font-bold mt-2"></p>
+                </div>
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                    <button type="button" onclick="snoozeActiveReminderAlarm(5)" class="py-2.5 rounded-xl bg-amoled hover:bg-zinc-900 border border-borderDark text-xs font-bold text-zinc-200">
+                        5 Dk Ertele
+                    </button>
+                    <button type="button" onclick="dismissActiveReminderAlarm()" class="py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-black text-xs font-extrabold">
+                        Alarmı Kapat
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================================================================= -->
+        <!-- MODAL 7: VERİ İÇE / DIŞA AKTARMA (ESKİ PROGRAM VERİ ENTEGRASYONU) -->
+        <!-- ================================================================= -->
+        <div id="data-sync-modal" class="hidden absolute inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+            <div class="w-full bg-card border border-borderDark rounded-3xl p-5 space-y-4">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <i class="fa-solid fa-database text-emerald-400"></i>
+                        <h3 class="text-sm font-bold text-white">Veri Aktarımı &amp; Geçmiş Kıyaslama</h3>
+                    </div>
+                    <button type="button" onclick="closeModal('data-sync-modal')" class="w-8 h-8 rounded-full bg-amoled border border-borderDark text-zinc-400 hover:text-white flex items-center justify-center">
+                        <i class="fa-solid fa-xmark text-sm"></i>
+                    </button>
+                </div>
+
+                <p class="text-xs text-zinc-400 leading-relaxed">
+                    Önceki finans programınızdan dışa aktardığınız <strong class="text-zinc-200">CSV veya Excel (.csv)</strong> dosyasını yükleyerek eski aylarınızı otomatik olarak <strong class="text-emerald-400">Analiz</strong> sekmesinde kıyaslayabilirsiniz.
+                </p>
+
+                <label class="border-2 border-dashed border-sky-500/40 hover:border-sky-400 bg-amoled/70 rounded-2xl p-4 flex flex-col items-center justify-center text-center cursor-pointer transition">
+                    <i class="fa-solid fa-file-import text-sky-400 text-xl mb-1.5"></i>
+                    <span class="text-xs font-bold text-white">Eski Programdan CSV Dosyası Yükle</span>
+                    <span class="text-[10px] text-zinc-400 mt-0.5">Sütunlar: Tarih; Tür (Gelir/Gider); Kategori; Alt Kategori; Tutar; Açıklama</span>
+                    <input type="file" id="csv-import-file" accept=".csv,.txt" onchange="handleCSVImport(event)" class="hidden">
+                </label>
+
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                    <button type="button" onclick="downloadSampleCSVTemplate()" class="py-2.5 px-3 rounded-xl bg-amoled hover:bg-zinc-900 border border-borderDark text-[11px] font-semibold text-zinc-300 flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-download text-sky-400"></i>
+                        <span>Örnek Şablon İndir</span>
+                    </button>
+                    <button type="button" onclick="exportToCSV()" class="py-2.5 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black text-[11px] font-extrabold flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-file-excel"></i>
+                        <span>Mevcut Veriyi İndir</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- BİLDİRİM TOAST MESAJI -->
+        <div id="toast-banner" class="hidden absolute top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-zinc-900 border border-emerald-500/40 text-xs font-semibold text-white shadow-xl flex items-center gap-2 whitespace-nowrap">
+            <i class="fa-solid fa-circle-check text-emerald-400"></i>
+            <span id="toast-message">İşlem kaydedildi</span>
+        </div>
+
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- UYGULAMA MANTIĞI (JAVASCRIPT)                                         -->
+    <!-- ===================================================================== -->
+    <script>
+        // 1. VARSAYILAN FİNANS KATEGORİLERİ
+        const DEFAULT_EXPENSE_CATEGORIES = [
+            { id: 'cat_gida', name: 'Gıda', icon: 'fa-utensils', color: '#10B981', subs: ['Market', 'Kasap & Şarküteri', 'Pazar', 'Dışarıda Yemek'] },
+            { id: 'cat_ulasim', name: 'Ulaşım', icon: 'fa-car', color: '#F59E0B', subs: ['Akaryakıt', 'Otopark & HGS', 'Toplu Taşıma', 'Araç Sigorta / Kasko'] },
+            { id: 'cat_eglence', name: 'Eğlence ve Hobiler', icon: 'fa-gamepad', color: '#8B5CF6', subs: ['Sinema & Etkinlik', 'Spor & Maç', 'Dijital Üyelik', 'Gezi & Piknik'] },
+            { id: 'cat_giyim', name: 'Giyim', icon: 'fa-shirt', color: '#EC4899', subs: ['Günlük Giyim', 'Ayakkabı', 'Aksesuar'] },
+            { id: 'cat_bakim', name: 'Bakım', icon: 'fa-screwdriver-wrench', color: '#06B6D4', subs: ['Araç Bakım & Yıkama', 'Berber & Kişisel Bakım', 'Ev Tadilat'] },
+            { id: 'cat_saglik', name: 'Sağlık', icon: 'fa-heart-pulse', color: '#F43F5E', subs: ['Eczane', 'Muayene & Hastane', 'Diş & Göz'] },
+            { id: 'cat_egitim', name: 'Eğitim', icon: 'fa-graduation-cap', color: '#3B82F6', subs: ['Okul & Kurs', 'Kitap & Kırtasiye', 'Sınav & Harç'] },
+            { id: 'cat_vergi', name: 'Vergi', icon: 'fa-landmark', color: '#EAB308', subs: ['MTV', 'Emlak Vergisi', 'Gelir / Diğer Vergi'] },
+            { id: 'cat_kredi', name: 'Kredi', icon: 'fa-building-columns', color: '#F97316', subs: ['Konut Kredisi', 'Taşıt Kredisi', 'İhtiyaç Kredisi'] },
+            { id: 'cat_kk', name: 'Kredi Kartı Ödemesi', icon: 'fa-credit-card', color: '#A855F7', subs: ['Dönem Borcu', 'Asgari Ödeme', 'Ara Ödeme'] },
+            { id: 'cat_fatura', name: 'Fatura', icon: 'fa-file-invoice-dollar', color: '#14B8A6', subs: ['Elektrik', 'Doğalgaz', 'Su', 'İnternet & Telefon', 'Site Aidatı'] }
+        ];
+
+        const DEFAULT_INCOME_CATEGORIES = [
+            { id: 'inc_maas', name: 'Maaş', icon: 'fa-briefcase', color: '#10B981', subs: ['Aylık Maaş', 'Prim & İkramiye'] },
+            { id: 'inc_yatirim', name: 'Yatırım & Borsa', icon: 'fa-chart-line', color: '#3B82F6', subs: ['Temettü', 'Hisse / Fon Satışı', 'Döviz / Altın'] },
+            { id: 'inc_ek', name: 'Ek Gelir', icon: 'fa-coins', color: '#F59E0B', subs: ['Kira Geliri', 'Serbest İş', 'Diğer'] }
+        ];
+
+        const INITIAL_TRANSACTIONS = [
+            { id: 'tx_nov_1', type: 'income', amount: 48500, mainCategory: 'Maaş', subCategory: 'Aylık Maaş', paymentMethod: 'Banka / Havale', date: '2026-11-05', note: 'Kasım Ayı Maaş Ödemesi', isReceipt: false },
+            { id: 'tx_nov_2', type: 'expense', amount: 1650, mainCategory: 'Ulaşım', subCategory: 'Akaryakıt', paymentMethod: 'Kredi Kartı', date: '2026-11-24', note: 'Shell Akaryakıt İstasyonu', isReceipt: true },
+            { id: 'tx_nov_3', type: 'expense', amount: 1420.50, mainCategory: 'Gıda', subCategory: 'Market', paymentMethod: 'Kredi Kartı', date: '2026-11-21', note: 'Migros Haftalık Mutfak', isReceipt: true },
+            { id: 'tx_nov_4', type: 'expense', amount: 640, mainCategory: 'Fatura', subCategory: 'Elektrik', paymentMethod: 'Banka / Havale', date: '2026-11-18', note: 'UEDAŞ Elektrik Faturası', isReceipt: true },
+            { id: 'tx_nov_5', type: 'expense', amount: 890, mainCategory: 'Gıda', subCategory: 'Kasap & Şarküteri', paymentMethod: 'Kredi Kartı', date: '2026-11-15', note: 'Aylık Et & Şarküteri', isReceipt: false },
+            { id: 'tx_nov_6', type: 'expense', amount: 420, mainCategory: 'Fatura', subCategory: 'İnternet & Telefon', paymentMethod: 'Kredi Kartı', date: '2026-11-12', note: 'Fiber İnternet Faturası', isReceipt: false },
+            { id: 'tx_nov_7', type: 'expense', amount: 350, mainCategory: 'Bakım', subCategory: 'Berber & Kişisel Bakım', paymentMethod: 'Nakit', date: '2026-11-10', note: 'Saç & Sakal Bakımı', isReceipt: false },
+            { id: 'tx_oct_1', type: 'income', amount: 48500, mainCategory: 'Maaş', subCategory: 'Aylık Maaş', paymentMethod: 'Banka / Havale', date: '2026-10-05', note: 'Ekim Ayı Maaşı', isReceipt: false },
+            { id: 'tx_oct_2', type: 'expense', amount: 3150, mainCategory: 'Gıda', subCategory: 'Market', paymentMethod: 'Kredi Kartı', date: '2026-10-19', note: 'Ekim Toplu Market', isReceipt: true },
+            { id: 'tx_oct_3', type: 'expense', amount: 2800, mainCategory: 'Ulaşım', subCategory: 'Akaryakıt', paymentMethod: 'Kredi Kartı', date: '2026-10-22', note: 'Opet Akaryakıt', isReceipt: true },
+            { id: 'tx_oct_4', type: 'expense', amount: 1120, mainCategory: 'Fatura', subCategory: 'Doğalgaz', paymentMethod: 'Banka / Havale', date: '2026-10-25', note: 'Bursagaz Faturası', isReceipt: true }
+        ];
+
+        // 2. DEPOLAMA YÖNETİMİ
+        function loadFromStorage(key, fallback) {
+            try {
+                const raw = localStorage.getItem(key);
+                return raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(fallback));
+            } catch (e) {
+                return JSON.parse(JSON.stringify(fallback));
+            }
+        }
+
+        let expenseCategories = loadFromStorage('fa_expense_cats_v3', DEFAULT_EXPENSE_CATEGORIES);
+        let incomeCategories = loadFromStorage('fa_income_cats_v3', DEFAULT_INCOME_CATEGORIES);
+        let transactions = loadFromStorage('fa_transactions_v3', INITIAL_TRANSACTIONS);
+
+        let selectedMainCatName = '';
+        let selectedSubCatName = '';
+        let currentMainView = 'overview';
+        let activePeriodPreset = 'this_month';
+        let filterStartDate = '2026-11-01';
+        let filterEndDate = '2026-11-30';
+        let selectedAnalyticsCategory = 'Gıda';
+
+        function saveState() {
+            try {
+                localStorage.setItem('fa_expense_cats_v3', JSON.stringify(expenseCategories));
+                localStorage.setItem('fa_income_cats_v3', JSON.stringify(incomeCategories));
+                localStorage.setItem('fa_transactions_v3', JSON.stringify(transactions));
+            } catch (e) {}
+        }
+
+        function formatCurrency(num) {
+            return '₺' + Number(num).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        function formatDateTR(isoStr) {
+            if (!isoStr) return '';
+            const parts = isoStr.split('-');
+            if (parts.length !== 3) return isoStr;
+            const months = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
+            return `${parseInt(parts[2], 10)} ${months[parseInt(parts[1], 10) - 1]} ${parts[0]}`;
+        }
+
+        function escapeHTML(str) {
+            if (!str) return '';
+            return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        function showToast(msg) {
+            const banner = document.getElementById('toast-banner');
+            document.getElementById('toast-message').textContent = msg;
+            banner.classList.remove('hidden');
+            setTimeout(() => banner.classList.add('hidden'), 2800);
+        }
+
+        // 3. ANA SEKMELER ARASI GEÇİŞ (FİNANS / ANALİZ / İBADET / NOTLAR)
+        function switchMainView(viewName) {
+            currentMainView = viewName;
+            const overviewView = document.getElementById('view-overview');
+            const analyticsView = document.getElementById('view-analytics');
+            const prayerView = document.getElementById('view-prayer');
+            const notesView = document.getElementById('view-notes');
+
+            const overviewBtn = document.getElementById('tab-overview-btn');
+            const analyticsBtn = document.getElementById('tab-analytics-btn');
+            const prayerBtn = document.getElementById('tab-prayer-btn');
+            const notesBtn = document.getElementById('tab-notes-btn');
+
+            const miniBanner = document.getElementById('mini-prayer-banner');
+            const periodSection = document.getElementById('period-filter-section');
+            const bottomNav = document.getElementById('bottom-finance-nav');
+            const scrollContainer = document.getElementById('main-scroll-container');
+
+            [overviewView, analyticsView, prayerView, notesView].forEach(v => v.classList.add('hidden'));
+
+            const activeCls = 'py-2 rounded-xl text-[11px] font-semibold transition bg-zinc-800 text-white shadow flex items-center justify-center gap-1';
+            const inactiveCls = 'py-2 rounded-xl text-[11px] font-semibold transition text-zinc-400 hover:text-zinc-200 flex items-center justify-center gap-1';
+
+            overviewBtn.className = inactiveCls;
+            analyticsBtn.className = inactiveCls;
+            prayerBtn.className = inactiveCls;
+            notesBtn.className = inactiveCls;
+
+            if (viewName === 'overview') {
+                overviewView.classList.remove('hidden');
+                overviewBtn.className = activeCls;
+                miniBanner.classList.remove('hidden');
+                periodSection.classList.remove('hidden');
+                bottomNav.classList.remove('hidden');
+                scrollContainer.classList.add('pb-28');
+                scrollContainer.classList.remove('pb-8');
+                renderDashboard();
+            } else if (viewName === 'analytics') {
+                analyticsView.classList.remove('hidden');
+                analyticsBtn.className = activeCls;
+                miniBanner.classList.remove('hidden');
+                periodSection.classList.remove('hidden');
+                bottomNav.classList.remove('hidden');
+                scrollContainer.classList.add('pb-28');
+                scrollContainer.classList.remove('pb-8');
+                renderAnalyticsView();
+            } else if (viewName === 'prayer') {
+                prayerView.classList.remove('hidden');
+                prayerBtn.className = activeCls;
+                miniBanner.classList.add('hidden');
+                periodSection.classList.add('hidden');
+                bottomNav.classList.add('hidden');
+                scrollContainer.classList.remove('pb-28');
+                scrollContainer.classList.add('pb-8');
+                renderPrayerModule();
+            } else if (viewName === 'notes') {
+                notesView.classList.remove('hidden');
+                notesBtn.className = activeCls;
+                miniBanner.classList.add('hidden');
+                periodSection.classList.add('hidden');
+                bottomNav.classList.add('hidden');
+                scrollContainer.classList.remove('pb-28');
+                scrollContainer.classList.add('pb-8');
+                renderTodosList();
+                renderNotesGrid();
+            }
+        }
+
+        // 4. DÖNEM VE ÖZEL TARİH ARALIĞI FİLTRESİ
+        function getFilteredTransactionsByPeriod() {
+            if (activePeriodPreset === 'all_time') return [...transactions];
+            return transactions.filter(t => t.date >= filterStartDate && t.date <= filterEndDate);
+        }
+
+        function setPeriodPreset(preset) {
+            activePeriodPreset = preset;
+            document.querySelectorAll('.period-chip').forEach(btn => {
+                btn.className = 'period-chip px-3 py-1.5 rounded-xl text-[11px] font-semibold whitespace-nowrap bg-card border border-borderDark text-zinc-300 hover:border-zinc-600 transition';
+            });
+            const activeBtn = document.getElementById(`preset-${preset}`);
+            if (activeBtn) {
+                activeBtn.className = 'period-chip px-3 py-1.5 rounded-xl text-[11px] font-semibold whitespace-nowrap bg-emerald-500 text-black transition';
+            }
+
+            if (preset !== 'custom') {
+                document.getElementById('custom-date-panel').classList.add('hidden');
+            }
+
+            const labelEl = document.getElementById('summary-period-label');
+            if (preset === 'this_month') {
+                filterStartDate = '2026-11-01';
+                filterEndDate = '2026-11-30';
+                labelEl.textContent = 'Kasım 2026 Net Bakiye';
+            } else if (preset === 'last_month') {
+                filterStartDate = '2026-10-01';
+                filterEndDate = '2026-10-31';
+                labelEl.textContent = 'Ekim 2026 Net Bakiye';
+            } else if (preset === 'last_3_months') {
+                filterStartDate = '2026-09-01';
+                filterEndDate = '2026-11-30';
+                labelEl.textContent = 'Son 3 Ay Net Bakiye';
+            } else if (preset === 'all_time') {
+                labelEl.textContent = 'Tüm Zamanlar Net Bakiye';
+            }
+
+            document.getElementById('filter-start-date').value = filterStartDate;
+            document.getElementById('filter-end-date').value = filterEndDate;
+
+            if (currentMainView === 'overview') renderDashboard();
+            else if (currentMainView === 'analytics') renderAnalyticsView();
+        }
+
+        function toggleCustomDatePanel() {
+            const panel = document.getElementById('custom-date-panel');
+            panel.classList.toggle('hidden');
+            document.getElementById('filter-start-date').value = filterStartDate;
+            document.getElementById('filter-end-date').value = filterEndDate;
+        }
+
+        function applyCustomDateRange() {
+            const start = document.getElementById('filter-start-date').value;
+            const end = document.getElementById('filter-end-date').value;
+            if (!start || !end || start > end) {
+                showToast('Geçerli bir başlangıç ve bitiş tarihi seçin');
+                return;
+            }
+            filterStartDate = start;
+            filterEndDate = end;
+            activePeriodPreset = 'custom';
+            document.querySelectorAll('.period-chip').forEach(btn => {
+                btn.className = 'period-chip px-3 py-1.5 rounded-xl text-[11px] font-semibold whitespace-nowrap bg-card border border-borderDark text-zinc-300 transition';
+            });
+            document.getElementById('preset-custom').className = 'period-chip px-3 py-1.5 rounded-xl text-[11px] font-semibold whitespace-nowrap bg-emerald-500 text-black flex items-center gap-1 transition';
+            document.getElementById('summary-period-label').textContent = `${formatDateTR(start)} - ${formatDateTR(end)}`;
+            document.getElementById('active-range-badge').textContent = `${formatDateTR(start)} → ${formatDateTR(end)}`;
+
+            if (currentMainView === 'overview') renderDashboard();
+            else if (currentMainView === 'analytics') renderAnalyticsView();
+            showToast('Özel tarih aralığı uygulandı');
+        }
+
+        // 5. FİNANS DASHBOARD RENDER
+        function renderDashboard() {
+            const periodTxs = getFilteredTransactionsByPeriod();
+            let totalIncome = 0;
+            let totalExpense = 0;
+            const expenseByCat = {};
+
+            periodTxs.forEach(t => {
+                if (t.type === 'income') {
+                    totalIncome += Number(t.amount);
+                } else {
+                    totalExpense += Number(t.amount);
+                    expenseByCat[t.mainCategory] = (expenseByCat[t.mainCategory] || 0) + Number(t.amount);
+                }
+            });
+
+            const netBalance = totalIncome - totalExpense;
+            document.getElementById('net-balance-amount').textContent = formatCurrency(netBalance);
+            document.getElementById('total-income-amount').textContent = formatCurrency(totalIncome);
+            document.getElementById('total-expense-amount').textContent = formatCurrency(totalExpense);
+            document.getElementById('summary-tx-count').textContent = `${periodTxs.length} İşlem`;
+
+            const breakdownEl = document.getElementById('category-breakdown-list');
+            const sortedCats = Object.entries(expenseByCat).sort((a, b) => b[1] - a[1]);
+
+            if (sortedCats.length === 0) {
+                breakdownEl.innerHTML = `<p class="text-xs text-zinc-500 text-center py-3">Bu tarih aralığında gider kaydı bulunmuyor.</p>`;
+            } else {
+                breakdownEl.innerHTML = sortedCats.map(([catName, amount]) => {
+                    const catObj = expenseCategories.find(c => c.name === catName) || { icon: 'fa-tag', color: '#10B981' };
+                    const pct = totalExpense > 0 ? Math.round((amount / totalExpense) * 100) : 0;
+                    return `
+                        <div onclick="openCategoryAnalyticsFor('${escapeHTML(catName)}')" class="cursor-pointer group space-y-1.5 p-1.5 -mx-1.5 rounded-xl hover:bg-amoled/70 transition">
+                            <div class="flex items-center justify-between text-xs">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-6 h-6 rounded-lg flex items-center justify-center text-[11px]" style="background-color: ${catObj.color}20; color: ${catObj.color}">
+                                        <i class="fa-solid ${catObj.icon}"></i>
+                                    </span>
+                                    <span class="font-semibold text-zinc-200 group-hover:text-white">${escapeHTML(catName)}</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-[11px] text-zinc-400">%${pct}</span>
+                                    <span class="font-bold text-white">${formatCurrency(amount)}</span>
+                                    <i class="fa-solid fa-chevron-right text-[9px] text-zinc-600"></i>
+                                </div>
+                            </div>
+                            <div class="w-full h-1.5 bg-amoled rounded-full overflow-hidden">
+                                <div class="h-full rounded-full transition-all duration-500" style="width: ${pct}%; background-color: ${catObj.color}"></div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            const filterVal = document.getElementById('tx-filter-select').value;
+            const listEl = document.getElementById('transactions-list');
+            const filtered = periodTxs.filter(t => {
+                if (filterVal === 'expense') return t.type === 'expense';
+                if (filterVal === 'income') return t.type === 'income';
+                if (filterVal === 'receipt') return t.isReceipt === true;
+                return true;
+            }).sort((a, b) => b.date.localeCompare(a.date));
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = `<div class="rounded-2xl bg-card border border-borderDark p-6 text-center text-xs text-zinc-500">Seçili filtreye uygun işlem bulunamadı.</div>`;
+                return;
+            }
+
+            listEl.innerHTML = filtered.map(t => {
+                const isInc = t.type === 'income';
+                const pool = isInc ? incomeCategories : expenseCategories;
+                const catObj = pool.find(c => c.name === t.mainCategory) || { icon: 'fa-receipt', color: isInc ? '#10B981' : '#F43F5E' };
+                return `
+                    <div class="rounded-2xl bg-card border border-borderDark p-3.5 flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-10 h-10 rounded-2xl flex items-center justify-center shrink-0" style="background-color: ${catObj.color}18; color: ${catObj.color}">
+                                <i class="fa-solid ${catObj.icon} text-sm"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-xs font-bold text-white truncate">${escapeHTML(t.mainCategory)}</span>
+                                    ${t.subCategory ? `<span class="text-[10px] px-1.5 py-0.5 rounded-md bg-amoled text-zinc-400 border border-borderDark truncate">${escapeHTML(t.subCategory)}</span>` : ''}
+                                </div>
+                                <p class="text-[11px] text-zinc-400 truncate mt-0.5">${escapeHTML(t.note || t.paymentMethod)}</p>
+                                <div class="flex items-center gap-2 mt-1 text-[10px] text-zinc-500">
+                                    <span>${formatDateTR(t.date)}</span>
+                                    <span>•</span>
+                                    <span>${escapeHTML(t.paymentMethod)}</span>
+                                    ${t.isReceipt ? '<span class="text-emerald-400 font-semibold"><i class="fa-solid fa-wand-magic-sparkles mr-0.5"></i>Fiş</span>' : ''}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-right shrink-0">
+                            <div class="text-xs font-extrabold ${isInc ? 'text-emerald-400' : 'text-rose-400'}">
+                                ${isInc ? '+' : '-'}${formatCurrency(t.amount)}
+                            </div>
+                            <button type="button" onclick="deleteTransaction('${t.id}')" class="mt-1.5 text-[10px] text-zinc-600 hover:text-rose-400 transition">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function deleteTransaction(id) {
+            transactions = transactions.filter(t => t.id !== id);
+            saveState();
+            if (currentMainView === 'overview') renderDashboard();
+            else renderAnalyticsView();
+            showToast('Kayıt silindi');
+        }
+
+        // 6. KATEGORİ BAZLI AYLIK ANALİZ GÖRÜNÜMÜ
+        function openCategoryAnalyticsFor(catName) {
+            selectedAnalyticsCategory = catName;
+            switchMainView('analytics');
+        }
+
+        function renderAnalyticsView() {
+            const pillsEl = document.getElementById('analytics-category-pills');
+            pillsEl.innerHTML = expenseCategories.map(cat => {
+                const active = cat.name === selectedAnalyticsCategory;
+                return `
+                    <button type="button" onclick="selectAnalyticsCategory('${escapeHTML(cat.name)}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap flex items-center gap-1.5 border transition ${active ? 'bg-emerald-500 text-black border-emerald-500 font-bold' : 'bg-amoled text-zinc-300 border-borderDark hover:border-zinc-600'}">
+                        <i class="fa-solid ${cat.icon} text-[11px]"></i>
+                        <span>${escapeHTML(cat.name)}</span>
+                    </button>
+                `;
+            }).join('');
+
+            document.getElementById('analytics-selected-badge').textContent = selectedAnalyticsCategory;
+
+            const periodTxs = getFilteredTransactionsByPeriod().filter(t => t.type === 'expense' && t.mainCategory === selectedAnalyticsCategory);
+            const periodTotal = periodTxs.reduce((s, t) => s + Number(t.amount), 0);
+            document.getElementById('cat-stat-period').textContent = formatCurrency(periodTotal);
+
+            const monthsList = [
+                { ym: '2026-06', label: 'Haz' },
+                { ym: '2026-07', label: 'Tem' },
+                { ym: '2026-08', label: 'Ağu' },
+                { ym: '2026-09', label: 'Eyl' },
+                { ym: '2026-10', label: 'Eki' },
+                { ym: '2026-11', label: 'Kas' }
+            ];
+
+            const monthlyTotals = monthsList.map(m => {
+                const sum = transactions
+                    .filter(t => t.type === 'expense' && t.mainCategory === selectedAnalyticsCategory && t.date.startsWith(m.ym))
+                    .reduce((acc, t) => acc + Number(t.amount), 0);
+                return { ...m, total: sum };
+            });
+
+            const nonZeroMonths = monthlyTotals.filter(m => m.total > 0);
+            const avgMonthly = nonZeroMonths.length > 0 ? nonZeroMonths.reduce((s, m) => s + m.total, 0) / nonZeroMonths.length : 0;
+            document.getElementById('cat-stat-avg').textContent = formatCurrency(avgMonthly);
+
+            const novTotal = monthlyTotals[5].total;
+            const octTotal = monthlyTotals[4].total;
+            const diffEl = document.getElementById('cat-stat-diff');
+            if (octTotal > 0) {
+                const pctDiff = Math.round(((novTotal - octTotal) / octTotal) * 100);
+                diffEl.textContent = (pctDiff > 0 ? '+' : '') + `%${pctDiff}`;
+                diffEl.className = `text-sm font-extrabold mt-0.5 block ${pctDiff > 0 ? 'text-rose-400' : 'text-emerald-400'}`;
+            } else {
+                diffEl.textContent = 'Yeni';
+                diffEl.className = 'text-sm font-extrabold text-zinc-400 mt-0.5 block';
+            }
+
+            const maxVal = Math.max(...monthlyTotals.map(m => m.total), 100);
+            const catObj = expenseCategories.find(c => c.name === selectedAnalyticsCategory) || { color: '#10B981' };
+            document.getElementById('monthly-bar-chart').innerHTML = monthlyTotals.map(m => {
+                const barHeightPct = Math.max(Math.round((m.total / maxVal) * 100), 4);
+                return `
+                    <div class="flex-1 flex flex-col items-center justify-end h-full gap-1.5">
+                        <span class="text-[9px] font-bold text-zinc-400">${m.total > 0 ? '₺' + Math.round(m.total) : '-'}</span>
+                        <div class="w-full max-w-[30px] rounded-t-xl transition-all duration-500" style="height: ${barHeightPct}%; background-color: ${m.total > 0 ? catObj.color : '#232329'}"></div>
+                        <span class="text-[10px] font-semibold text-zinc-400 pb-1">${m.label}</span>
+                    </div>
+                `;
+            }).join('');
+
+            const subMap = {};
+            periodTxs.forEach(t => {
+                const subName = t.subCategory || 'Genel';
+                subMap[subName] = (subMap[subName] || 0) + Number(t.amount);
+            });
+            const subEntries = Object.entries(subMap).sort((a, b) => b[1] - a[1]);
+            const subListEl = document.getElementById('analytics-subcat-list');
+
+            if (subEntries.length === 0) {
+                subListEl.innerHTML = `<p class="text-xs text-zinc-500 text-center py-2">Seçili dönemde bu kategoride harcama yok.</p>`;
+            } else {
+                subListEl.innerHTML = subEntries.map(([subName, sum]) => {
+                    const pct = periodTotal > 0 ? Math.round((sum / periodTotal) * 100) : 0;
+                    return `
+                        <div class="space-y-1">
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="text-zinc-200 font-medium">${escapeHTML(subName)}</span>
+                                <span class="text-zinc-400 font-semibold">%${pct} • <strong class="text-white">${formatCurrency(sum)}</strong></span>
+                            </div>
+                            <div class="w-full h-1.5 bg-amoled rounded-full overflow-hidden">
+                                <div class="h-full rounded-full" style="width: ${pct}%; background-color: ${catObj.color}"></div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            const txHistoryEl = document.getElementById('analytics-tx-list');
+            if (periodTxs.length === 0) {
+                txHistoryEl.innerHTML = `<p class="text-xs text-zinc-500 text-center py-3">Kayıt bulunamadı.</p>`;
+            } else {
+                txHistoryEl.innerHTML = periodTxs.sort((a, b) => b.date.localeCompare(a.date)).map(t => `
+                    <div class="rounded-2xl bg-card border border-borderDark p-3 flex items-center justify-between text-xs">
+                        <div>
+                            <p class="font-bold text-white">${escapeHTML(t.note || t.subCategory || t.mainCategory)}</p>
+                            <p class="text-[10px] text-zinc-400 mt-0.5">${formatDateTR(t.date)} • ${escapeHTML(t.subCategory || 'Genel')}</p>
+                        </div>
+                        <span class="font-extrabold text-rose-400">-${formatCurrency(t.amount)}</span>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function selectAnalyticsCategory(name) {
+            selectedAnalyticsCategory = name;
+            renderAnalyticsView();
+        }
+
+        // 7. İŞLEM EKLEME & YAPAY ZEKA FİŞ AYRIŞTIRMA MODALI
+        function openTransactionModal(type, prefill = null) {
+            document.getElementById('tx-type').value = type;
+            document.getElementById('tx-is-receipt').value = prefill ? 'true' : 'false';
+            document.getElementById('modal-title').textContent = prefill ? 'Fiş Onay Kartı' : (type === 'income' ? 'Hızlı Gelir Ekle' : 'Hızlı Gider Ekle');
+            document.getElementById('modal-type-badge').className = `w-2.5 h-2.5 rounded-full ${type === 'income' ? 'bg-emerald-500' : 'bg-rose-500'}`;
+
+            const todayISO = new Date().toISOString().slice(0, 10);
+            document.getElementById('tx-amount').value = prefill ? prefill.amount : '';
+            document.getElementById('tx-date').value = prefill ? (prefill.date || todayISO) : todayISO;
+            document.getElementById('tx-note').value = prefill ? (prefill.note || '') : '';
+            if (prefill && prefill.paymentMethod) {
+                document.getElementById('tx-payment-method').value = prefill.paymentMethod;
+            }
+
+            const pool = type === 'income' ? incomeCategories : expenseCategories;
+            if (prefill && prefill.mainCategory) {
+                const matchedMain = pool.find(c => c.name.toLowerCase() === prefill.mainCategory.toLowerCase());
+                selectedMainCatName = matchedMain ? matchedMain.name : pool[0].name;
+            } else {
+                selectedMainCatName = pool[0].name;
+            }
+
+            const activeMainObj = pool.find(c => c.name === selectedMainCatName) || pool[0];
+            if (prefill && prefill.subCategory) {
+                const matchedSub = activeMainObj.subs.find(s => s.toLowerCase() === prefill.subCategory.toLowerCase());
+                selectedSubCatName = matchedSub || activeMainObj.subs[0] || '';
+            } else {
+                selectedSubCatName = activeMainObj.subs[0] || '';
+            }
+
+            renderModalCategorySelectors();
+
+            const summaryCard = document.getElementById('ai-parsed-summary-card');
+            const manualFields = document.getElementById('tx-manual-fields');
+            const submitBtn = document.getElementById('tx-submit-btn');
+
+            if (prefill) {
+                summaryCard.classList.remove('hidden');
+                manualFields.classList.add('hidden');
+                document.getElementById('parsed-engine-badge').innerHTML = `<i class="fa-solid fa-wand-magic-sparkles"></i><span>${escapeHTML(prefill.engineLabel || 'Fiş Bilgileri Otomatik Ayrıştırıldı')}</span>`;
+                document.getElementById('review-amount-text').textContent = formatCurrency(prefill.amount);
+                document.getElementById('review-category-text').textContent = `${selectedMainCatName}${selectedSubCatName ? ' > ' + selectedSubCatName : ''}`;
+                document.getElementById('review-note-text').textContent = prefill.note || '-';
+                document.getElementById('review-date-text').textContent = `${formatDateTR(document.getElementById('tx-date').value)} • ${document.getElementById('tx-payment-method').value}`;
+                submitBtn.textContent = 'Onayla ve Kaydet';
+            } else {
+                summaryCard.classList.add('hidden');
+                manualFields.classList.remove('hidden');
+                submitBtn.textContent = 'İşlemi Kaydet';
+            }
+
+            document.getElementById('tx-modal').classList.remove('hidden');
+        }
+
+        function toggleManualEditInReview() {
+            const manualFields = document.getElementById('tx-manual-fields');
+            manualFields.classList.toggle('hidden');
+        }
+
+        function renderModalCategorySelectors() {
+            const type = document.getElementById('tx-type').value;
+            const pool = type === 'income' ? incomeCategories : expenseCategories;
+            const mainGrid = document.getElementById('modal-main-categories');
+
+            mainGrid.innerHTML = pool.map(cat => {
+                const isSelected = cat.name === selectedMainCatName;
+                return `
+                    <button type="button" onclick="selectModalMainCat('${escapeHTML(cat.name)}')" class="p-2.5 rounded-2xl border text-left flex flex-col gap-1 transition ${isSelected ? 'bg-emerald-500/15 border-emerald-500 text-white' : 'bg-amoled border-borderDark text-zinc-400 hover:border-zinc-600'}">
+                        <i class="fa-solid ${cat.icon} text-xs" style="color: ${cat.color}"></i>
+                        <span class="text-[11px] font-semibold truncate w-full">${escapeHTML(cat.name)}</span>
+                    </button>
+                `;
+            }).join('');
+
+            const activeObj = pool.find(c => c.name === selectedMainCatName) || pool[0];
+            const subGrid = document.getElementById('modal-sub-categories');
+            if (!activeObj || activeObj.subs.length === 0) {
+                subGrid.innerHTML = `<span class="text-[11px] text-zinc-500">Alt kategori yok</span>`;
+            } else {
+                subGrid.innerHTML = activeObj.subs.map(sub => {
+                    const isSubSel = sub === selectedSubCatName;
+                    return `
+                        <button type="button" onclick="selectModalSubCat('${escapeHTML(sub)}')" class="px-2.5 py-1.5 rounded-xl text-[11px] font-semibold border transition ${isSubSel ? 'bg-emerald-500 text-black border-emerald-500' : 'bg-card border-borderDark text-zinc-300'}">
+                            ${escapeHTML(sub)}
+                        </button>
+                    `;
+                }).join('');
+            }
+        }
+
+        function selectModalMainCat(name) {
+            selectedMainCatName = name;
+            const type = document.getElementById('tx-type').value;
+            const pool = type === 'income' ? incomeCategories : expenseCategories;
+            const obj = pool.find(c => c.name === name);
+            selectedSubCatName = obj && obj.subs.length > 0 ? obj.subs[0] : '';
+            renderModalCategorySelectors();
+        }
+
+        function selectModalSubCat(sub) {
+            selectedSubCatName = sub;
+            renderModalCategorySelectors();
+        }
+
+        function saveTransaction(event) {
+            event.preventDefault();
+            const type = document.getElementById('tx-type').value;
+            const amount = parseFloat(document.getElementById('tx-amount').value);
+            if (isNaN(amount) || amount <= 0) {
+                showToast('Geçerli bir tutar girin');
+                return;
+            }
+
+            const newTx = {
+                id: 'tx_' + Date.now(),
+                type,
+                amount,
+                mainCategory: selectedMainCatName,
+                subCategory: selectedSubCatName,
+                paymentMethod: document.getElementById('tx-payment-method').value,
+                date: document.getElementById('tx-date').value,
+                note: document.getElementById('tx-note').value.trim(),
+                isReceipt: document.getElementById('tx-is-receipt').value === 'true'
+            };
+
+            transactions.unshift(newTx);
+            saveState();
+            closeModal('tx-modal');
+            if (currentMainView === 'overview') renderDashboard();
+            else if (currentMainView === 'analytics') renderAnalyticsView();
+            showToast(`${formatCurrency(amount)} kaydedildi`);
+        }
+
+        // 8. GEMINI VISION AI & YEREL OCR FİŞ OKUMA MOTORU
+        function updateAiStatusBadge() {
+            const key = localStorage.getItem('fa_gemini_api_key') || '';
+            const badge = document.getElementById('ai-badge-label');
+            const hint = document.getElementById('scanner-engine-hint');
+            if (key) {
+                badge.textContent = 'AI Aktif';
+                if (hint) hint.textContent = 'Gemini Vision AI ile %99 doğrulukta otomatik ayrıştırma';
+            } else {
+                badge.textContent = 'AI Kur';
+                if (hint) hint.textContent = 'Yedek yerel OCR aktif (Tam doğruluk için AI anahtarı ekleyin)';
+            }
+        }
+
+        function openAiSettingsModal() {
+            document.getElementById('gemini-api-key-input').value = localStorage.getItem('fa_gemini_api_key') || '';
+            document.getElementById('ai-settings-modal').classList.remove('hidden');
+        }
+
+        function saveGeminiApiKey() {
+            const val = document.getElementById('gemini-api-key-input').value.trim();
+            if (!val) {
+                showToast('Lütfen geçerli bir API anahtarı girin');
+                return;
+            }
+            localStorage.setItem('fa_gemini_api_key', val);
+            updateAiStatusBadge();
+            closeModal('ai-settings-modal');
+            showToast('Gemini Vision AI aktif edildi');
+        }
+
+        function clearGeminiApiKey() {
+            localStorage.removeItem('fa_gemini_api_key');
+            document.getElementById('gemini-api-key-input').value = '';
+            updateAiStatusBadge();
+            closeModal('ai-settings-modal');
+            showToast('API anahtarı temizlendi');
+        }
+
+        function openReceiptScanner() {
+            document.getElementById('scanner-idle-state').classList.remove('hidden');
+            document.getElementById('scanner-processing-state').classList.add('hidden');
+            document.getElementById('real-receipt-file').value = '';
+            document.getElementById('scanner-modal').classList.remove('hidden');
+        }
+
+        function simulateReceiptScan(presetType) {
+            const presets = {
+                market: { amount: 845.50, mainCategory: 'Gıda', subCategory: 'Market', paymentMethod: 'Kredi Kartı', note: 'Migros Market Fişi', engineLabel: 'Örnek Market Fişi Ayrıştırıldı' },
+                fuel: { amount: 1650.00, mainCategory: 'Ulaşım', subCategory: 'Akaryakıt', paymentMethod: 'Kredi Kartı', note: 'Opet Akaryakıt Fişi', engineLabel: 'Örnek Yakıt Fişi Ayrıştırıldı' },
+                bill: { amount: 640.00, mainCategory: 'Fatura', subCategory: 'Elektrik', paymentMethod: 'Banka / Havale', note: 'UEDAŞ Elektrik Faturası', engineLabel: 'Örnek Fatura Ayrıştırıldı' }
+            };
+            closeModal('scanner-modal');
+            openTransactionModal('expense', presets[presetType]);
+        }
+
+        function preprocessReceiptImage(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    const img = new Image();
+                    img.onload = function () {
+                        const canvas = document.createElement('canvas');
+                        const maxDim = 1280;
+                        let w = img.width;
+                        let h = img.height;
+                        if (w > maxDim || h > maxDim) {
+                            if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+                            else { w = Math.round((w * maxDim) / h); h = maxDim; }
+                        }
+                        canvas.width = w;
+                        canvas.height = h;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, w, h);
+                        resolve(canvas.toDataURL('image/jpeg', 0.85));
+                    };
+                    img.onerror = reject;
+                    img.src = e.target.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function analyzeReceiptWithGemini(dataUrl, apiKey) {
+            const base64Data = dataUrl.split(',')[1];
+            const catTreeText = expenseCategories.map(c => `${c.name}: [${c.subs.join(', ')}]`).join('; ');
+            const promptText = `Sen bir Türkiye fiş ve fatura ayrıştırma uzmanısın. Görseldeki fişi oku ve sadece şu JSON formatında yanıt ver: {"amount": 125.50, "date": "YYYY-MM-DD", "note": "İşletme Adı", "mainCategory": "Kategori", "subCategory": "AltKategori", "paymentMethod": "Kredi Kartı"}. Kullanabileceğin mevcut kategoriler: ${catTreeText}. Tarih okunamıyorsa bugünün tarihini (${new Date().toISOString().slice(0, 10)}) yaz.`;
+
+            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    contents: [{
+                        parts: [
+                            { text: promptText },
+                            { inline_data: { mime_type: 'image/jpeg', data: base64Data } }
+                        ]
+                    }],
+                    generationConfig: { response_mime_type: 'application/json' }
+                })
+            });
+
+            if (!res.ok) throw new Error('Gemini API yanıt hatası');
+            const json = await res.json();
+            const rawText = json.candidates[0].content.parts[0].text;
+            const parsed = JSON.parse(rawText);
+            return {
+                amount: Number(parsed.amount) || 0,
+                date: parsed.date || new Date().toISOString().slice(0, 10),
+                note: parsed.note || 'Fiş Harcaması',
+                mainCategory: parsed.mainCategory || 'Gıda',
+                subCategory: parsed.subCategory || 'Market',
+                paymentMethod: parsed.paymentMethod || 'Kredi Kartı',
+                engineLabel: 'Gemini Vision AI Ayrıştırdı'
+            };
+        }
+
+        function parseRawReceiptTextLocally(rawText) {
+            const upper = rawText.toUpperCase();
+            let amount = 0;
+            const lines = rawText.split('\n');
+            for (const line of lines) {
+                if (/TOPLAM|ODENECEK|TUTAR|GENEL/i.test(line)) {
+                    const m = line.match(/(\d{1,3}(?:[.,]\d{3})*[.,]\d{2})/);
+                    if (m) {
+                        const val = parseFloat(m[1].replace(/\./g, '').replace(',', '.'));
+                        if (val > amount) amount = val;
+                    }
+                }
+            }
+            if (amount === 0) {
+                const allNums = rawText.match(/(\d+[.,]\d{2})/g) || [];
+                allNums.forEach(n => {
+                    const v = parseFloat(n.replace(',', '.'));
+                    if (v > amount && v < 100000) amount = v;
+                });
+            }
+
+            let mainCategory = 'Gıda';
+            let subCategory = 'Market';
+            if (/OPET|SHELL|PETROL|BP|TOTAL|AKARYAKIT|MOTORIN|BENZIN/.test(upper)) {
+                mainCategory = 'Ulaşım'; subCategory = 'Akaryakıt';
+            } else if (/UEDAS|BURSAGAZ|BUSKI|ELEKTRIK|DOGALGAZ|FATURA|TELEKOM|TURKCELL/.test(upper)) {
+                mainCategory = 'Fatura'; subCategory = 'Elektrik';
+            } else if (/ECZANE|HASTANE|ILAC|MEDIKAL/.test(upper)) {
+                mainCategory = 'Sağlık'; subCategory = 'Eczane';
+            }
+
+            const firstCleanLine = lines.map(l => l.trim()).find(l => l.length > 3) || 'Fiş İşlemi';
+            return {
+                amount: amount || 100,
+                date: new Date().toISOString().slice(0, 10),
+                note: firstCleanLine.slice(0, 35),
+                mainCategory,
+                subCategory,
+                paymentMethod: 'Kredi Kartı',
+                engineLabel: 'Yerel OCR Motoru Ayrıştırdı'
+            };
+        }
+
+        async function handleRealFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            document.getElementById('scanner-idle-state').classList.add('hidden');
+            document.getElementById('scanner-processing-state').classList.remove('hidden');
+            const statusEl = document.getElementById('scanner-status-text');
+            const progressBar = document.getElementById('scanner-progress-bar');
+            statusEl.textContent = 'Fiş görüntüsü hazırlanıyor...';
+            progressBar.style.width = '25%';
+
+            const savedApiKey = localStorage.getItem('fa_gemini_api_key') || '';
+            try {
+                const processedDataUrl = await preprocessReceiptImage(file);
+                document.getElementById('scanner-preview-img').src = processedDataUrl;
+
+                if (savedApiKey) {
+                    statusEl.textContent = 'Gemini AI fişi analiz ediyor...';
+                    progressBar.style.width = '65%';
+                    const aiParsed = await analyzeReceiptWithGemini(processedDataUrl, savedApiKey);
+                    progressBar.style.width = '100%';
+                    statusEl.textContent = 'Ayrıştırma tamamlandı!';
+                    setTimeout(() => {
+                        closeModal('scanner-modal');
+                        openTransactionModal('expense', aiParsed);
+                    }, 300);
+                    return;
+                }
+
+                if (typeof Tesseract === 'undefined') throw new Error('OCR yüklenemedi');
+                statusEl.textContent = 'Yerel OCR fiş üzerindeki yazıları okuyor...';
+                progressBar.style.width = '50%';
+                const result = await Tesseract.recognize(processedDataUrl, 'tur+eng');
+                progressBar.style.width = '100%';
+                const localParsed = parseRawReceiptTextLocally(result.data.text || '');
+                setTimeout(() => {
+                    closeModal('scanner-modal');
+                    openTransactionModal('expense', localParsed);
+                }, 300);
+            } catch (err) {
+                closeModal('scanner-modal');
+                openTransactionModal('expense');
+                showToast('Fiş net okunamadı, manuel giriş açıldı');
+            }
+        }
+
+        // 9. KATEGORİ YÖNETİMİ & CSV DIŞA AKTARIM
+        function openQuickAddCategory(mode) {
+            document.getElementById('quick-cat-mode').value = mode;
+            document.getElementById('quick-cat-name').value = '';
+            const parentGroup = document.getElementById('quick-parent-select-group');
+            if (mode === 'sub') {
+                document.getElementById('quick-cat-title').textContent = 'Yeni Alt Kategori Ekle';
+                parentGroup.classList.remove('hidden');
+                const sel = document.getElementById('quick-parent-cat');
+                sel.innerHTML = expenseCategories.map(c => `<option value="${escapeHTML(c.name)}" ${c.name === selectedMainCatName ? 'selected' : ''}>${escapeHTML(c.name)}</option>`).join('');
+            } else {
+                document.getElementById('quick-cat-title').textContent = 'Yeni Üst Kategori Ekle';
+                parentGroup.classList.add('hidden');
+            }
+            document.getElementById('quick-cat-modal').classList.remove('hidden');
+        }
+
+        function submitQuickCategory(event) {
+            event.preventDefault();
+            const mode = document.getElementById('quick-cat-mode').value;
+            const name = document.getElementById('quick-cat-name').value.trim();
+            if (!name) return;
+
+            if (mode === 'main') {
+                expenseCategories.push({
+                    id: 'cat_' + Date.now(),
+                    name,
+                    icon: 'fa-folder-open',
+                    color: '#10B981',
+                    subs: ['Genel']
+                });
+                selectedMainCatName = name;
+                selectedSubCatName = 'Genel';
+            } else {
+                const parentName = document.getElementById('quick-parent-cat').value;
+                const parentObj = expenseCategories.find(c => c.name === parentName);
+                if (parentObj && !parentObj.subs.includes(name)) {
+                    parentObj.subs.push(name);
+                    selectedMainCatName = parentName;
+                    selectedSubCatName = name;
+                }
+            }
+
+            saveState();
+            closeModal('quick-cat-modal');
+            renderModalCategorySelectors();
+            if (!document.getElementById('cat-manager-modal').classList.contains('hidden')) {
+                renderCategoryManagerList();
+            }
+            showToast(`"${name}" eklendi`);
+        }
+
+        function openCategoryManager() {
+            renderCategoryManagerList();
+            document.getElementById('cat-manager-modal').classList.remove('hidden');
+        }
+
+        function renderCategoryManagerList() {
+            const listEl = document.getElementById('cat-manager-list');
+            listEl.innerHTML = expenseCategories.map(cat => `
+                <div class="rounded-2xl bg-amoled border border-borderDark p-3 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid ${cat.icon} text-xs" style="color: ${cat.color}"></i>
+                            <span class="text-xs font-bold text-white">${escapeHTML(cat.name)}</span>
+                        </div>
+                        <span class="text-[10px] text-zinc-500">${cat.subs.length} alt başlık</span>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5">
+                        ${cat.subs.map(s => `<span class="text-[10px] px-2 py-0.5 rounded-lg bg-card border border-borderDark text-zinc-300">${escapeHTML(s)}</span>`).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            if (el) el.classList.add('hidden');
+        }
+
+        function exportToCSV() {
+            const rows = [['Tarih', 'Tür', 'Üst Kategori', 'Alt Kategori', 'Tutar', 'Ödeme Yöntemi', 'Açıklama']];
+            getFilteredTransactionsByPeriod().forEach(t => {
+                rows.push([t.date, t.type === 'income' ? 'Gelir' : 'Gider', t.mainCategory, t.subCategory || '', t.amount, t.paymentMethod, (t.note || '').replace(/,/g, ' ')]);
+            });
+            const csvContent = '\uFEFF' + rows.map(r => r.join(';')).join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `Finans_Raporu_${filterStartDate}_${filterEndDate}.csv`;
+            link.click();
+            showToast('Excel (CSV) raporu indirildi');
+        }
+
+        function openDataSyncModal() {
+            document.getElementById('data-sync-modal').classList.remove('hidden');
+        }
+
+        function downloadSampleCSVTemplate() {
+            const sampleRows = [
+                ['Tarih', 'Tür', 'Üst Kategori', 'Alt Kategori', 'Tutar', 'Ödeme Yöntemi', 'Açıklama'],
+                ['2026-08-15', 'Gider', 'Gıda', 'Market', '1250.50', 'Kredi Kartı', 'Eski Program Market Verisi'],
+                ['2026-08-20', 'Gider', 'Ulaşım', 'Akaryakıt', '1800.00', 'Kredi Kartı', 'Eski Program Yakıt Verisi'],
+                ['2026-08-05', 'Gelir', 'Maaş', 'Aylık Maaş', '45000.00', 'Banka / Havale', 'Ağustos Maaş']
+            ];
+            const csvContent = '\uFEFF' + sampleRows.map(r => r.join(';')).join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = 'Ornek_Veri_Aktarim_Sablonu.csv';
+            link.click();
+            showToast('Örnek CSV şablonu indirildi');
+        }
+
+        function normalizeImportedDate(rawDate) {
+            const clean = rawDate.trim();
+            if (/^\d{4}-\d{2}-\d{2}$/.test(clean)) return clean;
+            const dmy = clean.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/);
+            if (dmy) {
+                return `${dmy[3]}-${dmy[2].padStart(2, '0')}-${dmy[1].padStart(2, '0')}`;
+            }
+            return new Date().toISOString().slice(0, 10);
+        }
+
+        function handleCSVImport(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const text = e.target.result || '';
+                const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
+                let importedCount = 0;
+
+                lines.forEach((line, idx) => {
+                    if (idx === 0 && /tarih|date|tutar|amount/i.test(line)) return;
+                    const sep = line.includes(';') ? ';' : ',';
+                    const cols = line.split(sep).map(c => c.replace(/^"|"$/g, '').trim());
+                    if (cols.length < 4) return;
+
+                    const dateStr = normalizeImportedDate(cols[0]);
+                    const isInc = /gelir|income|\+/i.test(cols[1]);
+                    const mainCat = cols[2] || (isInc ? 'Ek Gelir' : 'Gıda');
+                    const subCat = cols[3] || '';
+                    const rawAmt = (cols[4] || '0').replace(/[^\d.,-]/g, '').replace(/\./g, '').replace(',', '.');
+                    const amount = Math.abs(parseFloat(rawAmt));
+                    if (isNaN(amount) || amount <= 0) return;
+
+                    const payMethod = cols[5] || 'Kredi Kartı';
+                    const note = cols[6] || 'Eski Program Aktarımı';
+
+                    if (!isInc && !expenseCategories.some(c => c.name.toLowerCase() === mainCat.toLowerCase())) {
+                        expenseCategories.push({ id: 'cat_' + Date.now() + idx, name: mainCat, icon: 'fa-folder-open', color: '#10B981', subs: subCat ? [subCat] : ['Genel'] });
+                    }
+
+                    transactions.push({
+                        id: 'imp_' + Date.now() + '_' + idx,
+                        type: isInc ? 'income' : 'expense',
+                        amount,
+                        mainCategory: mainCat,
+                        subCategory: subCat,
+                        paymentMethod: payMethod,
+                        date: dateStr,
+                        note,
+                        isReceipt: false
+                    });
+                    importedCount++;
+                });
+
+                if (importedCount > 0) {
+                    saveState();
+                    closeModal('data-sync-modal');
+                    setPeriodPreset('all_time');
+                    showToast(`${importedCount} geçmiş kayıt başarıyla aktarıldı!`);
+                } else {
+                    showToast('Dosyada uygun satır bulunamadı, şablonu kontrol edin');
+                }
+            };
+            reader.readAsText(file, 'UTF-8');
+        }
+
+        function getDiyanetHijriText() {
+            const baseDate = new Date(2026, 10, 30);
+            const today = new Date();
+            const diffDays = Math.floor((new Date(today.getFullYear(), today.getMonth(), today.getDate()) - baseDate) / 86400000) + (prayerState.hijriOffset || 0);
+            let day = 21 + diffDays;
+            let monthIdx = 5;
+            let year = 1448;
+            const hijriMonths = ['Muharrem', 'Safer', 'Rebîülevvel', 'Rebîülâhir', 'Cemâziyelevvel', 'Cemâziyelâhir', 'Recep', 'Şaban', 'Ramazan', 'Şevval', 'Zilkade', 'Zilhicce'];
+            while (day > 30) { day -= 30; monthIdx++; if (monthIdx > 11) { monthIdx = 0; year++; } }
+            while (day < 1) { day += 30; monthIdx--; if (monthIdx < 0) { monthIdx = 11; year--; } }
+            return `${day} ${hijriMonths[monthIdx]} ${year}`;
+        }
+
+        function adjustHijriOffset(delta) {
+            prayerState.hijriOffset = (prayerState.hijriOffset || 0) + delta;
+            savePrayerState();
+            renderPrayerModule();
+            showToast(`Diyanet Hicri takvim (${prayerState.hijriOffset > 0 ? '+' : ''}${prayerState.hijriOffset} gün) güncellendi`);
+        }
+
+        async function fetchPrayerTimesForCoords(lat, lon, locName) {
+            try {
+                const res = await fetch(`https://api.aladhan.com/v1/timings?latitude=${lat}&longitude=${lon}&method=13`);
+                const json = await res.json();
+                if (json && json.data && json.data.timings) {
+                    const t = json.data.timings;
+                    prayerState.timings = {
+                        Fajr: t.Fajr.slice(0, 5),
+                        Sunrise: t.Sunrise.slice(0, 5),
+                        Dhuhr: t.Dhuhr.slice(0, 5),
+                        Asr: t.Asr.slice(0, 5),
+                        Maghrib: t.Maghrib.slice(0, 5),
+                        Isha: t.Isha.slice(0, 5)
+                    };
+                    prayerState.coords = { lat, lon, name: locName };
+                    savePrayerState();
+                    renderPrayerModule();
+                    updateQiblaTargetAngle();
+                }
+            } catch (e) {}
+        }
+
+        function detectUserLocationForPrayer() {
+            if (!navigator.geolocation) {
+                showToast('Konum servisi desteklenmiyor');
+                return;
+            }
+            showToast('GPS konumu alınıyor...');
+            navigator.geolocation.getCurrentPosition(
+                async (pos) => {
+                    const { latitude, longitude } = pos.coords;
+                    await fetchPrayerTimesForCoords(latitude, longitude, `Mevcut Konum (${latitude.toFixed(2)}, ${longitude.toFixed(2)})`);
+                    loadNearbyMosques();
+                    showToast('Ezan vakitleri konumunuza göre güncellendi');
+                },
+                () => showToast('Konum izni verilmedi, Bursa vakitleri aktif')
+            );
+        }
+
+        function updatePrayerCountdownTick() {
+            const now = new Date();
+            const order = ['Fajr', 'Sunrise', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
+            let nextKey = 'Fajr';
+            let targetDate = null;
+
+            for (const key of order) {
+                const [hh, mm] = (prayerState.timings[key] || '12:00').split(':').map(Number);
+                const candidate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hh, mm, 0);
+                if (candidate > now) {
+                    nextKey = key;
+                    targetDate = candidate;
+                    break;
+                }
+            }
+            if (!targetDate) {
+                const [hh, mm] = (prayerState.timings.Fajr || '06:24').split(':').map(Number);
+                targetDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, hh, mm, 0);
+                nextKey = 'Fajr';
+            }
+
+            const diffSec = Math.max(0, Math.floor((targetDate - now) / 1000));
+            const h = String(Math.floor(diffSec / 3600)).padStart(2, '0');
+            const m = String(Math.floor((diffSec % 3600) / 60)).padStart(2, '0');
+            const s = String(diffSec % 60).padStart(2, '0');
+            const countdownStr = `${h}:${m}:${s}`;
+            const nextLabel = `${PRAYER_NAMES_TR[nextKey]} Vakti`;
+            const exactTime = prayerState.timings[nextKey];
+            const hijriStr = getDiyanetHijriText();
+
+            document.getElementById('mini-prayer-city').textContent = prayerState.coords.name.split(',')[0];
+            document.getElementById('mini-prayer-next-name').textContent = nextLabel;
+            document.getElementById('mini-prayer-countdown').textContent = countdownStr;
+            document.getElementById('mini-prayer-next-time').textContent = exactTime;
+            document.getElementById('mini-prayer-mosque-status').textContent = `${hijriStr} • ${prayerState.inMosqueMode ? 'Sessiz Mod Aktif' : 'Cami Sessiz: Hazır'}`;
+
+            document.getElementById('prayer-countdown-label').textContent = `${nextLabel}ne Kalan Süre`;
+            document.getElementById('prayer-main-countdown').textContent = countdownStr;
+            document.getElementById('prayer-next-exact-time').textContent = `Vakit Saati: ${exactTime}`;
+
+            const preMins = Number(prayerState.preAlertMinutes[nextKey] || 15);
+            if (prayerState.alertEnabled[nextKey] && diffSec === preMins * 60) {
+                const trigKey = `${now.toDateString()}_${nextKey}_pre`;
+                if (lastPreAlertTriggeredKey !== trigKey) {
+                    lastPreAlertTriggeredKey = trigKey;
+                    playAlertSound('pre');
+                    showToast(`${nextLabel}ne ${preMins} dakika kaldı!`);
+                }
+            }
+        }
+
+        function renderPrayerModule() {
+            document.getElementById('prayer-location-title').textContent = prayerState.coords.name;
+            document.getElementById('prayer-hijri-date').textContent = getDiyanetHijriText();
+            const off = prayerState.hijriOffset || 0;
+            document.getElementById('hijri-offset-badge').textContent = `${off > 0 ? '+' : ''}${off}g`;
+
+            const listEl = document.getElementById('prayer-times-list');
+            const order = ['Fajr', 'Sunrise', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
+            listEl.innerHTML = order.map(key => {
+                const mins = prayerState.preAlertMinutes[key] || 15;
+                const enabled = prayerState.alertEnabled[key];
+                return `
+                    <div class="rounded-2xl bg-amoled border border-borderDark px-3 py-2.5 flex items-center justify-between gap-2">
+                        <div>
+                            <span class="text-xs font-bold text-white block">${PRAYER_NAMES_TR[key]}</span>
+                            <span class="text-sm font-extrabold font-mono text-amber-400">${prayerState.timings[key]}</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <div class="flex items-center bg-card border border-borderDark rounded-xl px-1.5 py-1">
+                                <button type="button" onclick="stepPreAlertMinutes('${key}', -1)" class="w-5 h-5 text-zinc-400 hover:text-white text-xs font-bold">-</button>
+                                <input type="number" min="1" max="180" value="${mins}" onchange="setPreAlertMinutes('${key}', this.value)" class="w-9 bg-transparent text-center text-xs font-bold text-white focus:outline-none">
+                                <span class="text-[10px] text-zinc-500 pr-1">dk</span>
+                                <button type="button" onclick="stepPreAlertMinutes('${key}', 1)" class="w-5 h-5 text-zinc-400 hover:text-white text-xs font-bold">+</button>
+                            </div>
+                            <button type="button" onclick="togglePrayerAlert('${key}')" class="w-8 h-8 rounded-xl border flex items-center justify-center transition ${enabled ? 'bg-amber-500/20 border-amber-500/40 text-amber-400' : 'bg-card border-borderDark text-zinc-600'}">
+                                <i class="fa-solid ${enabled ? 'fa-bell' : 'fa-bell-slash'} text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            renderNearbyMosquesList();
+            updateQiblaTargetAngle();
+        }
+
+        function setPreAlertMinutes(key, val) {
+            const num = Math.max(1, Math.min(180, parseInt(val, 10) || 15));
+            prayerState.preAlertMinutes[key] = num;
+            savePrayerState();
+            renderPrayerModule();
+        }
+
+        function stepPreAlertMinutes(key, delta) {
+            const cur = prayerState.preAlertMinutes[key] || 15;
+            setPreAlertMinutes(key, cur + delta);
+        }
+
+        function applyBulkPreAlertMinutes() {
+            const val = Math.max(1, Math.min(180, parseInt(document.getElementById('bulk-pre-alert-input').value, 10) || 15));
+            Object.keys(prayerState.preAlertMinutes).forEach(k => prayerState.preAlertMinutes[k] = val);
+            savePrayerState();
+            renderPrayerModule();
+            showToast(`Tüm vakitler için ${val} dk önce uyarı ayarlandı`);
+        }
+
+        function togglePrayerAlert(key) {
+            prayerState.alertEnabled[key] = !prayerState.alertEnabled[key];
+            savePrayerState();
+            renderPrayerModule();
+        }
+
+        function switchPrayerSubTab(sub) {
+            ['times', 'mosques', 'qibla', 'quran', 'hutbe'].forEach(s => {
+                document.getElementById(`psub-${s}`).classList.add('hidden');
+                const btn = document.getElementById(`psub-btn-${s}`);
+                if (btn) {
+                    btn.classList.remove('bg-amber-500', 'text-black', 'font-bold');
+                    btn.classList.add('bg-amoled', 'text-zinc-300', 'border', 'border-borderDark', 'font-semibold');
+                }
+            });
+            document.getElementById(`psub-${sub}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`psub-btn-${sub}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('bg-amoled', 'text-zinc-300', 'border', 'border-borderDark', 'font-semibold');
+                activeBtn.classList.add('bg-amber-500', 'text-black', 'font-bold');
+            }
+            if (sub === 'quran') initQuranMushafReader();
+        }
+
+        function playAlertSound(mode) {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(mode === 'exact' ? 880 : 660, ctx.currentTime);
+                gain.gain.setValueAtTime(0.18, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.6);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.6);
+            } catch (e) {}
+        }
+
+        function requestBrowserNotifications() {
+            if (!('Notification' in window)) {
+                showToast('Tarayıcı bildirimleri desteklenmiyor');
+                return;
+            }
+            Notification.requestPermission().then(perm => {
+                document.getElementById('notif-perm-label').textContent = perm === 'granted' ? 'Bildirim Açık' : 'İzin Bekleniyor';
+                showToast(perm === 'granted' ? 'Bildirim izni verildi' : 'Bildirim izni reddedildi');
+            });
+        }
+
+        // 11. YAKINDAKİ CAMİLER & OTOMATİK SESSİZ MOD
+        async function loadNearbyMosques() {
+            const { lat, lon } = prayerState.coords;
+            try {
+                const query = `[out:json][timeout:10];node["amenity"="place_of_worship"]["religion"="muslim"](around:2500,${lat},${lon});out body 8;`;
+                const res = await fetch('https://overpass-api.de/api/interpreter', { method: 'POST', body: query });
+                const data = await res.json();
+                if (data && data.elements && data.elements.length > 0) {
+                    nearbyMosquesData = data.elements.map(el => {
+                        const d = calcDistanceMeters(lat, lon, el.lat, el.lon);
+                        return { name: (el.tags && el.tags.name) ? el.tags.name : 'Yakın Cami', distMeters: Math.round(d), lat: el.lat, lon: el.lon };
+                    }).sort((a, b) => a.distMeters - b.distMeters);
+                }
+            } catch (e) {}
+            renderNearbyMosquesList();
+        }
+
+        function calcDistanceMeters(lat1, lon1, lat2, lon2) {
+            const R = 6371000;
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLon = (lon2 - lon1) * Math.PI / 180;
+            const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
+            return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        }
+
+        function renderNearbyMosquesList() {
+            const listEl = document.getElementById('nearby-mosques-list');
+            document.getElementById('mosques-count-badge').textContent = `${nearbyMosquesData.length} cami bulundu`;
+            listEl.innerHTML = nearbyMosquesData.map(m => {
+                const walkMins = Math.max(1, Math.round(m.distMeters / 75));
+                const distStr = m.distMeters >= 1000 ? `${(m.distMeters / 1000).toFixed(1)} km` : `${m.distMeters} m`;
+                return `
+                    <div class="rounded-2xl bg-amoled border border-borderDark p-3 flex items-center justify-between gap-2">
+                        <div>
+                            <p class="text-xs font-bold text-white">${escapeHTML(m.name)}</p>
+                            <p class="text-[11px] text-emerald-400 mt-0.5"><i class="fa-solid fa-person-walking mr-1"></i>${distStr} • ~${walkMins} dk yürüme</p>
+                        </div>
+                        <a href="https://www.google.com/maps/dir/?api=1&destination=${m.lat},${m.lon}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-card hover:bg-cardHover border border-borderDark text-xs font-semibold text-zinc-200">
+                            Yol Tarifi
+                        </a>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function toggleAutoSilentFeature() {
+            prayerState.autoSilentEnabled = document.getElementById('auto-silent-toggle').checked;
+            savePrayerState();
+            showToast(prayerState.autoSilentEnabled ? 'Cami içi otomatik sessiz mod aktif' : 'Otomatik sessiz mod kapatıldı');
+        }
+
+        function simulateEnterMosque() {
+            const target = nearbyMosquesData[0] ? nearbyMosquesData[0].name : 'Bursa Ulu Camii';
+            prayerState.inMosqueMode = true;
+            prayerState.activeMosqueName = target;
+            document.getElementById('mosque-geofence-alert').classList.remove('hidden');
+            document.getElementById('mosque-geofence-name').textContent = `${target} • Telefon Sessize Alındı`;
+            document.getElementById('silent-mode-icon-box').innerHTML = '<i class="fa-solid fa-volume-xmark text-amber-400"></i>';
+            showToast(`${target} sınırına girildi: Telefon sessize alındı`);
+        }
+
+        function simulateLeaveMosque() {
+            prayerState.inMosqueMode = false;
+            document.getElementById('mosque-geofence-alert').classList.add('hidden');
+            document.getElementById('silent-mode-icon-box').innerHTML = '<i class="fa-solid fa-volume-high text-emerald-400"></i>';
+            showToast('Cami alanından çıkıldı: Ses profili geri yüklendi');
+        }
+
+        // 12. OTOMATİK KIBLE BULUCU
+        let targetQiblaAngle = 151.4;
+
+        function updateQiblaTargetAngle() {
+            const { lat, lon, name } = prayerState.coords;
+            const kaabaLat = 21.4225 * Math.PI / 180;
+            const kaabaLon = 39.8262 * Math.PI / 180;
+            const phi = lat * Math.PI / 180;
+            const dLon = kaabaLon - (lon * Math.PI / 180);
+            const y = Math.sin(dLon) * Math.cos(kaabaLat);
+            const x = Math.cos(phi) * Math.sin(kaabaLat) - Math.sin(phi) * Math.cos(kaabaLat) * Math.cos(dLon);
+            targetQiblaAngle = ((Math.atan2(y, x) * 180 / Math.PI) + 360) % 360;
+            document.getElementById('qibla-location-info').innerHTML = `${escapeHTML(name)} için Kıble Açısı: <strong class="text-amber-400">${targetQiblaAngle.toFixed(1)}°</strong>`;
+        }
+
+        function updateManualCompassHeading(headingVal) {
+            document.getElementById('manual-heading-val').textContent = headingVal;
+            const relAngle = (targetQiblaAngle - Number(headingVal) + 360) % 360;
+            document.getElementById('qibla-needle-wrapper').style.transform = `rotate(${relAngle}deg)`;
+            const diff = Math.min(relAngle, 360 - relAngle);
+            const ring = document.getElementById('qibla-compass-ring');
+            const banner = document.getElementById('qibla-alignment-banner');
+            if (diff <= 5) {
+                ring.classList.add('border-emerald-500');
+                ring.classList.remove('border-borderDark');
+                banner.innerHTML = '<span class="text-emerald-400 font-extrabold"><i class="fa-solid fa-circle-check mr-1"></i>Kıble Yönü Doğrulandı!</span>';
+            } else {
+                ring.classList.remove('border-emerald-500');
+                ring.classList.add('border-borderDark');
+                banner.textContent = `Kıbleye dönmek için ${Math.round(diff)}° çevirin`;
+            }
+        }
+
+        function startQiblaSensor() {
+            if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+                DeviceOrientationEvent.requestPermission().then(state => {
+                    if (state === 'granted') {
+                        window.addEventListener('deviceorientation', e => {
+                            if (e.alpha !== null) updateManualCompassHeading(Math.round(360 - e.alpha));
+                        });
+                        showToast('Canlı pusula sensörü aktif');
+                    }
+                });
+            } else {
+                window.addEventListener('deviceorientation', e => {
+                    if (e.alpha !== null) updateManualCompassHeading(Math.round(360 - e.alpha));
+                });
+                showToast('Pusula sensörü dinleniyor');
+            }
+        }
+
+        // 13. KUR'AN-I KERİM (604 SAYFA MUSHAF + KABE İMAMLARI TİLAVET)
+        let currentQuranPage = (prayerState.quranBookmark && prayerState.quranBookmark.page) ? prayerState.quranBookmark.page : 1;
+        let currentPageSurahName = (prayerState.quranBookmark && prayerState.quranBookmark.surahName) ? prayerState.quranBookmark.surahName : 'Fâtiha Suresi';
+        let pageAudioQueue = [];
+        let currentAudioIdx = 0;
+        let isPagePlaying = false;
+
+        function initQuranMushafReader() {
+            const bm = prayerState.quranBookmark || { page: 1, surahName: 'Fâtiha Suresi' };
+            document.getElementById('quran-bookmark-label').textContent = `Sayfa ${bm.page} • ${bm.surahName}`;
+            document.getElementById('kaaba-imam-select').value = prayerState.selectedImam || 'ar.abdurrahmaansudais';
+            updateMealButtonUI();
+            loadQuranPage(currentQuranPage);
+        }
+
+        function updateMealButtonUI() {
+            const btn = document.getElementById('quran-meal-toggle-btn');
+            btn.textContent = prayerState.quranShowMeal ? 'Meal: Açık' : 'Meal: Kapalı';
+        }
+
+        function toggleQuranMeal() {
+            prayerState.quranShowMeal = !prayerState.quranShowMeal;
+            savePrayerState();
+            updateMealButtonUI();
+            loadQuranPage(currentQuranPage);
+        }
+
+        function changeQuranPage(delta) {
+            const next = Math.max(1, Math.min(604, currentQuranPage + delta));
+            loadQuranPage(next);
+        }
+
+        function jumpToSavedQuranPage() {
+            const bm = prayerState.quranBookmark || { page: 1 };
+            loadQuranPage(bm.page);
+        }
+
+        function saveCurrentQuranPageBookmark() {
+            prayerState.quranBookmark = { page: currentQuranPage, surahName: currentPageSurahName };
+            savePrayerState();
+            document.getElementById('quran-bookmark-label').textContent = `Sayfa ${currentQuranPage} • ${currentPageSurahName}`;
+            showToast(`Sayfa ${currentQuranPage} kaldığım yer olarak kaydedildi`);
+        }
+
+        function changeKaabaImam() {
+            prayerState.selectedImam = document.getElementById('kaaba-imam-select').value;
+            savePrayerState();
+            stopPageAudioPlayback();
+            loadQuranPage(currentQuranPage);
+        }
+
+        async function loadQuranPage(pageNum) {
+            const p = Math.max(1, Math.min(604, parseInt(pageNum, 10) || 1));
+            currentQuranPage = p;
+            document.getElementById('quran-page-input').value = p;
+            stopPageAudioPlayback();
+
+            const container = document.getElementById('quran-mushaf-page-container');
+            container.innerHTML = `<div class="text-center py-8 text-xs text-zinc-400"><i class="fa-solid fa-spinner fa-spin mr-1.5 text-amber-400"></i>Mushaf Sayfa ${p} yükleniyor...</div>`;
+
+            try {
+                const imamEdition = prayerState.selectedImam || 'ar.abdurrahmaansudais';
+                const [arRes, trRes] = await Promise.all([
+                    fetch(`https://api.alquran.cloud/v1/page/${p}/${imamEdition}`),
+                    fetch(`https://api.alquran.cloud/v1/page/${p}/tr.diyanet`)
+                ]);
+                const arJson = await arRes.json();
+                const trJson = await trRes.json();
+
+                const arAyahs = arJson.data.ayahs || [];
+                const trAyahs = trJson.data.ayahs || [];
+                if (arAyahs.length === 0) throw new Error('Sayfa boş');
+
+                currentPageSurahName = arAyahs[0].surah.englishName;
+                const juzNum = arAyahs[0].juz;
+                document.getElementById('quran-page-meta').textContent = `Cüz ${juzNum} • ${currentPageSurahName} • Sayfa ${p}`;
+
+                pageAudioQueue = arAyahs.map(a => a.audio).filter(Boolean);
+
+                let mushafArabicHTML = `<div dir="rtl" class="font-quran text-2xl leading-[2.4] text-right text-zinc-100 bg-amoled/80 p-4 rounded-2xl border border-borderDark/80">`;
+                arAyahs.forEach(a => {
+                    if (a.numberInSurah === 1) {
+                        mushafArabicHTML += `<div class="text-center my-2 py-1.5 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-300 text-lg font-bold">${a.surah.name}</div>`;
+                    }
+                    mushafArabicHTML += `<span>${a.text} <span class="inline-flex items-center justify-center text-sm text-amber-400 mx-1">﴿${a.numberInSurah}﴾</span> </span>`;
+                });
+                mushafArabicHTML += `</div>`;
+
+                let mealHTML = '';
+                if (prayerState.quranShowMeal) {
+                    mealHTML = `<div class="space-y-2 pt-2 border-t border-borderDark"><p class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Diyanet Türkçe Meali (Sayfa ${p})</p>`;
+                    trAyahs.forEach(t => {
+                        mealHTML += `<p class="text-xs text-zinc-300 leading-relaxed"><strong class="text-amber-400 mr-1">[${t.surah.number}:${t.numberInSurah}]</strong>${escapeHTML(t.text)}</p>`;
+                    });
+                    mealHTML += `</div>`;
+                }
+
+                container.innerHTML = mushafArabicHTML + mealHTML;
+            } catch (err) {
+                container.innerHTML = `<div class="text-center py-6 text-xs text-rose-400">Sayfa verisi yüklenemedi. İnternet bağlantınızı kontrol edin.</div>`;
+            }
+        }
+
+        function togglePageAudioPlayback() {
+            if (isPagePlaying) {
+                stopPageAudioPlayback();
+            } else {
+                startPageAudioPlayback();
+            }
+        }
+
+        function startPageAudioPlayback() {
+            if (pageAudioQueue.length === 0) {
+                showToast('Ses dosyası hazır değil');
+                return;
+            }
+            isPagePlaying = true;
+            currentAudioIdx = 0;
+            document.getElementById('quran-play-icon').className = 'fa-solid fa-stop';
+            document.getElementById('quran-play-text').textContent = 'Durdur';
+            playNextAyahInQueue();
+        }
+
+        function playNextAyahInQueue() {
+            if (!isPagePlaying || currentAudioIdx >= pageAudioQueue.length) {
+                stopPageAudioPlayback();
+                return;
+            }
+            const player = document.getElementById('quran-audio-player');
+            document.getElementById('quran-audio-status').textContent = `Ayet ${currentAudioIdx + 1}/${pageAudioQueue.length} okunuyor...`;
+            player.src = pageAudioQueue[currentAudioIdx];
+            player.play().catch(() => stopPageAudioPlayback());
+            player.onended = () => {
+                currentAudioIdx++;
+                playNextAyahInQueue();
+            };
+        }
+
+        function stopPageAudioPlayback() {
+            isPagePlaying = false;
+            const player = document.getElementById('quran-audio-player');
+            if (player) { player.pause(); player.currentTime = 0; }
+            const icon = document.getElementById('quran-play-icon');
+            const text = document.getElementById('quran-play-text');
+            const status = document.getElementById('quran-audio-status');
+            if (icon) icon.className = 'fa-solid fa-play';
+            if (text) text.textContent = 'Dinle';
+            if (status) status.textContent = 'Hazır';
+        }
+
+        // 14. YAPILACAKLAR LİSTESİ & ZAMAN ALARMLI NOT DEFTERİ
+        const DEFAULT_TODOS = [
+            { id: 'td_1', text: 'Kredi kartı son ödeme tarihini kontrol et', priority: 'high', tag: 'Finans & Ödeme', dueDate: '2026-12-05', alarmTime: '10:00', alarmActive: true, done: false },
+            { id: 'td_2', text: 'Araç lastik basınçlarını ve cam suyunu kontrol et', priority: 'normal', tag: 'Araç & Bakım', dueDate: '2026-12-02', alarmTime: '', alarmActive: false, done: false },
+            { id: 'td_3', text: 'Haftalık market alışverişi fişlerini okut', priority: 'low', tag: 'Alışveriş', dueDate: '2026-11-30', alarmTime: '', alarmActive: false, done: true }
+        ];
+
+        const DEFAULT_NOTES = [
+            { id: 'nt_1', title: 'Aylık Sabit Ödeme Hatırlatmaları', content: 'Elektrik, doğalgaz ve internet faturaları her ayın 15-20 arası otomatik ödeniyor. Ekstre kesim tarihi ayın 10. günü.', color: 'amber', pinned: true, alarmDate: '2026-12-10', alarmTime: '09:30', alarmActive: true, updatedAt: '2026-11-30' },
+            { id: 'nt_2', title: 'Okunacak Sure Notları', content: 'Kehf Suresi Cuma günleri okunacak. Kaldığım Mushaf sayfası İbadet sekmesinde işaretli.', color: 'emerald', pinned: false, alarmDate: '', alarmTime: '', alarmActive: false, updatedAt: '2026-11-29' }
+        ];
+
+        let todosList = loadFromStorage('fa_todos_v1', DEFAULT_TODOS);
+        let notesList = loadFromStorage('fa_notes_v1', DEFAULT_NOTES);
+        let currentTodoFilter = 'all';
+        let selectedNoteColor = 'amber';
+        let editingNoteId = null;
+        let triggeredNoteAlarms = {};
+        let activeAlarmItem = null;
+        let alarmRingInterval = null;
+
+        function saveNotesAndTodosState() {
+            try {
+                localStorage.setItem('fa_todos_v1', JSON.stringify(todosList));
+                localStorage.setItem('fa_notes_v1', JSON.stringify(notesList));
+            } catch (e) {}
+        }
+
+        function switchNotesSubTab(sub) {
+            const todosEl = document.getElementById('nsub-todos');
+            const notesEl = document.getElementById('nsub-notes');
+            const todosBtn = document.getElementById('nsub-btn-todos');
+            const notesBtn = document.getElementById('nsub-btn-notes');
+
+            if (sub === 'todos') {
+                todosEl.classList.remove('hidden');
+                notesEl.classList.add('hidden');
+                todosBtn.className = 'py-2 rounded-xl text-xs font-bold bg-sky-500 text-black flex items-center justify-center gap-1.5 transition';
+                notesBtn.className = 'py-2 rounded-xl text-xs font-semibold text-zinc-400 hover:text-zinc-200 flex items-center justify-center gap-1.5 transition';
+                renderTodosList();
+            } else {
+                notesEl.classList.remove('hidden');
+                todosEl.classList.add('hidden');
+                notesBtn.className = 'py-2 rounded-xl text-xs font-bold bg-amber-500 text-black flex items-center justify-center gap-1.5 transition';
+                todosBtn.className = 'py-2 rounded-xl text-xs font-semibold text-zinc-400 hover:text-zinc-200 flex items-center justify-center gap-1.5 transition';
+                renderNotesGrid();
+            }
+        }
+
+        function toggleAlarmTimeField(inputId, enabled) {
+            const el = document.getElementById(inputId);
+            if (el) el.disabled = !enabled;
+        }
+
+        function toggleNoteAlarmFields(enabled) {
+            const row = document.getElementById('note-alarm-inputs-row');
+            const dateEl = document.getElementById('note-alarm-date');
+            if (row) row.classList.toggle('hidden', !enabled);
+            if (enabled && dateEl && !dateEl.value) {
+                dateEl.value = new Date().toISOString().slice(0, 10);
+            }
+        }
+
+        function checkNotesAndTodosAlarms() {
+            const now = new Date();
+            const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+            const nowTimeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+            for (const td of todosList) {
+                if (!td.done && td.alarmActive && td.dueDate === todayStr && td.alarmTime === nowTimeStr) {
+                    const key = `todo_${td.id}_${todayStr}_${nowTimeStr}`;
+                    if (!triggeredNoteAlarms[key]) {
+                        triggeredNoteAlarms[key] = true;
+                        openReminderAlarmModal('todo', td.id, td.text, `${td.tag} görevi için alarm zamanı geldi.`, `${formatDateTR(td.dueDate)} • ${td.alarmTime}`);
+                        return;
+                    }
+                }
+            }
+
+            for (const nt of notesList) {
+                if (nt.alarmActive && nt.alarmDate === todayStr && nt.alarmTime === nowTimeStr) {
+                    const key = `note_${nt.id}_${todayStr}_${nowTimeStr}`;
+                    if (!triggeredNoteAlarms[key]) {
+                        triggeredNoteAlarms[key] = true;
+                        openReminderAlarmModal('note', nt.id, nt.title, nt.content, `${formatDateTR(nt.alarmDate)} • ${nt.alarmTime}`);
+                        return;
+                    }
+                }
+            }
+        }
+
+        function openReminderAlarmModal(kind, id, title, desc, timeLabel) {
+            activeAlarmItem = { kind, id };
+            document.getElementById('alarm-modal-badge').textContent = kind === 'todo' ? 'Görev Hatırlatıcı Alarmı' : 'Not Hatırlatıcı Alarmı';
+            document.getElementById('alarm-modal-title').textContent = title;
+            document.getElementById('alarm-modal-desc').textContent = desc;
+            document.getElementById('alarm-modal-time').textContent = timeLabel;
+            document.getElementById('reminder-alarm-modal').classList.remove('hidden');
+
+            playAlertSound('exact');
+            clearInterval(alarmRingInterval);
+            alarmRingInterval = setInterval(() => playAlertSound('exact'), 3500);
+
+            if ('Notification' in window && Notification.permission === 'granted') {
+                new Notification(title, { body: desc });
+            }
+        }
+
+        function dismissActiveReminderAlarm() {
+            clearInterval(alarmRingInterval);
+            closeModal('reminder-alarm-modal');
+            if (activeAlarmItem) {
+                if (activeAlarmItem.kind === 'todo') {
+                    const td = todosList.find(t => t.id === activeAlarmItem.id);
+                    if (td) td.alarmActive = false;
+                } else {
+                    const nt = notesList.find(n => n.id === activeAlarmItem.id);
+                    if (nt) nt.alarmActive = false;
+                }
+                saveNotesAndTodosState();
+                renderTodosList();
+                renderNotesGrid();
+                activeAlarmItem = null;
+            }
+        }
+
+        function snoozeActiveReminderAlarm(minutesToAdd) {
+            clearInterval(alarmRingInterval);
+            closeModal('reminder-alarm-modal');
+            if (!activeAlarmItem) return;
+
+            const future = new Date(Date.now() + minutesToAdd * 60000);
+            const fDate = `${future.getFullYear()}-${String(future.getMonth() + 1).padStart(2, '0')}-${String(future.getDate()).padStart(2, '0')}`;
+            const fTime = `${String(future.getHours()).padStart(2, '0')}:${String(future.getMinutes()).padStart(2, '0')}`;
+
+            if (activeAlarmItem.kind === 'todo') {
+                const td = todosList.find(t => t.id === activeAlarmItem.id);
+                if (td) { td.dueDate = fDate; td.alarmTime = fTime; td.alarmActive = true; }
+            } else {
+                const nt = notesList.find(n => n.id === activeAlarmItem.id);
+                if (nt) { nt.alarmDate = fDate; nt.alarmTime = fTime; nt.alarmActive = true; }
+            }
+
+            saveNotesAndTodosState();
+            renderTodosList();
+            renderNotesGrid();
+            activeAlarmItem = null;
+            showToast(`Alarm ${minutesToAdd} dakika ertelendi (${fTime})`);
+        }
+
+        function toggleTodoAlarm(id) {
+            const td = todosList.find(t => t.id === id);
+            if (!td) return;
+            if (!td.alarmTime) td.alarmTime = '09:00';
+            if (!td.dueDate) td.dueDate = new Date().toISOString().slice(0, 10);
+            td.alarmActive = !td.alarmActive;
+            saveNotesAndTodosState();
+            renderTodosList();
+            showToast(td.alarmActive ? `Görev alarmı açıldı (${td.alarmTime})` : 'Görev alarmı kapatıldı');
+        }
+
+        function toggleNoteAlarm(id) {
+            const nt = notesList.find(n => n.id === id);
+            if (!nt) return;
+            if (!nt.alarmTime) nt.alarmTime = '09:00';
+            if (!nt.alarmDate) nt.alarmDate = new Date().toISOString().slice(0, 10);
+            nt.alarmActive = !nt.alarmActive;
+            saveNotesAndTodosState();
+            renderNotesGrid();
+            showToast(nt.alarmActive ? `Not alarmı açıldı (${formatDateTR(nt.alarmDate)} ${nt.alarmTime})` : 'Not alarmı kapatıldı');
+        }
+
+        function addTodoItem(event) {
+            event.preventDefault();
+            const textEl = document.getElementById('todo-text-input');
+            const text = textEl.value.trim();
+            if (!text) return;
+
+            const alarmEnabled = document.getElementById('todo-alarm-toggle').checked;
+            const alarmTime = document.getElementById('todo-alarm-time').value;
+            const dueDate = document.getElementById('todo-date-input').value || new Date().toISOString().slice(0, 10);
+
+            todosList.unshift({
+                id: 'td_' + Date.now(),
+                text,
+                priority: document.getElementById('todo-priority-input').value,
+                tag: document.getElementById('todo-tag-input').value,
+                dueDate,
+                alarmTime: alarmEnabled ? alarmTime : '',
+                alarmActive: alarmEnabled,
+                done: false
+            });
+
+            textEl.value = '';
+            document.getElementById('todo-alarm-toggle').checked = false;
+            toggleAlarmTimeField('todo-alarm-time', false);
+            saveNotesAndTodosState();
+            renderTodosList();
+            showToast(alarmEnabled ? `Görev ${alarmTime} alarmıyla eklendi` : 'Görev listeye eklendi');
+        }
+
+        function toggleTodoDone(id) {
+            const item = todosList.find(t => t.id === id);
+            if (item) {
+                item.done = !item.done;
+                saveNotesAndTodosState();
+                renderTodosList();
+            }
+        }
+
+        function deleteTodoItem(id) {
+            todosList = todosList.filter(t => t.id !== id);
+            saveNotesAndTodosState();
+            renderTodosList();
+            showToast('Görev silindi');
+        }
+
+        function clearCompletedTodos() {
+            todosList = todosList.filter(t => !t.done);
+            saveNotesAndTodosState();
+            renderTodosList();
+            showToast('Tamamlanan görevler temizlendi');
+        }
+
+        function setTodoFilter(f) {
+            currentTodoFilter = f;
+            ['all', 'pending', 'done'].forEach(k => {
+                const btn = document.getElementById(`tfilter-${k}`);
+                btn.className = k === f
+                    ? 'px-2.5 py-1 rounded-lg bg-zinc-800 text-white text-[11px] font-semibold'
+                    : 'px-2.5 py-1 rounded-lg bg-card text-zinc-400 text-[11px] font-semibold';
+            });
+            renderTodosList();
+        }
+
+        function renderTodosList() {
+            const doneCount = todosList.filter(t => t.done).length;
+            document.getElementById('todo-stats-badge').textContent = `${doneCount}/${todosList.length} Tamamlandı`;
+
+            const filtered = todosList.filter(t => {
+                if (currentTodoFilter === 'pending') return !t.done;
+                if (currentTodoFilter === 'done') return t.done;
+                return true;
+            });
+
+            const prioBadges = {
+                high: '<span class="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-400 text-[9px] font-bold">Acil</span>',
+                normal: '<span class="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-400 text-[9px] font-semibold">Normal</span>',
+                low: '<span class="px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-400 text-[9px] font-semibold">Düşük</span>'
+            };
+
+            const container = document.getElementById('todos-list-container');
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="rounded-2xl bg-card border border-borderDark p-6 text-center text-xs text-zinc-500">Bu filtrede görev bulunmuyor.</div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(t => `
+                <div class="rounded-2xl bg-card border ${t.done ? 'border-borderDark/60 opacity-60' : 'border-borderDark'} p-3.5 flex items-center justify-between gap-3 transition">
+                    <div onclick="toggleTodoDone('${t.id}')" class="flex items-start gap-3 min-w-0 flex-1 cursor-pointer">
+                        <div class="w-5 h-5 mt-0.5 rounded-lg border flex items-center justify-center shrink-0 transition ${t.done ? 'bg-emerald-500 border-emerald-500 text-black' : 'border-zinc-600 bg-amoled'}">
+                            ${t.done ? '<i class="fa-solid fa-check text-[10px]"></i>' : ''}
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <p class="text-xs font-bold ${t.done ? 'line-through text-zinc-500' : 'text-white'} break-words">${escapeHTML(t.text)}</p>
+                            <div class="flex items-center gap-1.5 flex-wrap mt-1">
+                                ${prioBadges[t.priority] || prioBadges.normal}
+                                <span class="text-[10px] text-zinc-400">${escapeHTML(t.tag)}</span>
+                                ${t.dueDate ? `<span class="text-[10px] text-zinc-500">• ${formatDateTR(t.dueDate)}</span>` : ''}
+                                ${t.alarmTime ? `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded ${t.alarmActive ? 'bg-sky-500/15 text-sky-300' : 'bg-zinc-800 text-zinc-500'} text-[10px] font-mono font-bold"><i class="fa-solid fa-bell text-[9px]"></i>${t.alarmTime}</span>` : ''}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button type="button" onclick="toggleTodoAlarm('${t.id}')" title="Alarmı Aç/Kapat" class="w-7 h-7 rounded-lg ${t.alarmActive ? 'text-sky-400 bg-sky-500/10' : 'text-zinc-600 hover:text-sky-400'} hover:bg-amoled flex items-center justify-center transition">
+                            <i class="fa-solid ${t.alarmActive ? 'fa-bell' : 'fa-bell-slash'} text-[11px]"></i>
+                        </button>
+                        <button type="button" onclick="deleteTodoItem('${t.id}')" class="w-7 h-7 rounded-lg text-zinc-600 hover:text-rose-400 hover:bg-amoled flex items-center justify-center transition">
+                            <i class="fa-solid fa-trash-can text-[11px]"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function selectNoteColor(color) {
+            selectedNoteColor = color;
+            document.querySelectorAll('.note-color-dot').forEach(dot => {
+                if (dot.dataset.color === color) {
+                    dot.classList.add('ring-2', 'ring-white');
+                    dot.classList.remove('opacity-50');
+                } else {
+                    dot.classList.remove('ring-2', 'ring-white');
+                    dot.classList.add('opacity-50');
+                }
+            });
+        }
+
+        function saveNoteItem(event) {
+            event.preventDefault();
+            const title = document.getElementById('note-title-input').value.trim();
+            const content = document.getElementById('note-content-input').value.trim();
+            if (!title || !content) return;
+
+            const todayStr = new Date().toISOString().slice(0, 10);
+            const alarmEnabled = document.getElementById('note-alarm-toggle').checked;
+            const alarmDate = document.getElementById('note-alarm-date').value || todayStr;
+            const alarmTime = document.getElementById('note-alarm-time').value || '09:00';
+
+            if (editingNoteId) {
+                const existing = notesList.find(n => n.id === editingNoteId);
+                if (existing) {
+                    existing.title = title;
+                    existing.content = content;
+                    existing.color = selectedNoteColor;
+                    existing.alarmDate = alarmEnabled ? alarmDate : '';
+                    existing.alarmTime = alarmEnabled ? alarmTime : '';
+                    existing.alarmActive = alarmEnabled;
+                    existing.updatedAt = todayStr;
+                }
+                cancelNoteEdit();
+                showToast(alarmEnabled ? `Not güncellendi (${formatDateTR(alarmDate)} ${alarmTime} alarmı aktif)` : 'Not güncellendi');
+            } else {
+                notesList.unshift({
+                    id: 'nt_' + Date.now(),
+                    title,
+                    content,
+                    color: selectedNoteColor,
+                    pinned: false,
+                    alarmDate: alarmEnabled ? alarmDate : '',
+                    alarmTime: alarmEnabled ? alarmTime : '',
+                    alarmActive: alarmEnabled,
+                    updatedAt: todayStr
+                });
+                document.getElementById('note-title-input').value = '';
+                document.getElementById('note-content-input').value = '';
+                document.getElementById('note-alarm-toggle').checked = false;
+                toggleNoteAlarmFields(false);
+                showToast(alarmEnabled ? `Not ${formatDateTR(alarmDate)} ${alarmTime} alarmıyla kaydedildi` : 'Not kaydedildi');
+            }
+
+            saveNotesAndTodosState();
+            renderNotesGrid();
+        }
+
+        function editNoteItem(id) {
+            const note = notesList.find(n => n.id === id);
+            if (!note) return;
+            editingNoteId = id;
+            document.getElementById('note-title-input').value = note.title;
+            document.getElementById('note-content-input').value = note.content;
+            selectNoteColor(note.color || 'amber');
+
+            const hasAlarm = Boolean(note.alarmActive && note.alarmDate && note.alarmTime);
+            document.getElementById('note-alarm-toggle').checked = hasAlarm;
+            toggleNoteAlarmFields(hasAlarm);
+            if (hasAlarm) {
+                document.getElementById('note-alarm-date').value = note.alarmDate;
+                document.getElementById('note-alarm-time').value = note.alarmTime;
+            }
+
+            document.getElementById('note-form-title').textContent = 'Notu Düzenle';
+            document.getElementById('note-submit-btn').textContent = 'Değişiklikleri Kaydet';
+            document.getElementById('note-cancel-edit-btn').classList.remove('hidden');
+            document.getElementById('main-scroll-container').scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function cancelNoteEdit() {
+            editingNoteId = null;
+            document.getElementById('note-title-input').value = '';
+            document.getElementById('note-content-input').value = '';
+            document.getElementById('note-alarm-toggle').checked = false;
+            toggleNoteAlarmFields(false);
+            document.getElementById('note-form-title').textContent = 'Yeni Not Oluştur';
+            document.getElementById('note-submit-btn').textContent = 'Notu Kaydet';
+            document.getElementById('note-cancel-edit-btn').classList.add('hidden');
+        }
+
+        function togglePinNote(id) {
+            const note = notesList.find(n => n.id === id);
+            if (note) {
+                note.pinned = !note.pinned;
+                saveNotesAndTodosState();
+                renderNotesGrid();
+            }
+        }
+
+        function deleteNoteItem(id) {
+            notesList = notesList.filter(n => n.id !== id);
+            saveNotesAndTodosState();
+            renderNotesGrid();
+            showToast('Not silindi');
+        }
+
+        function renderNotesGrid() {
+            const q = (document.getElementById('note-search-input').value || '').toLowerCase();
+            const filtered = notesList
+                .filter(n => n.title.toLowerCase().includes(q) || n.content.toLowerCase().includes(q))
+                .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+
+            const borderColors = {
+                amber: 'border-amber-500/40',
+                emerald: 'border-emerald-500/40',
+                sky: 'border-sky-500/40',
+                rose: 'border-rose-500/40'
+            };
+            const dotColors = {
+                amber: 'bg-amber-400',
+                emerald: 'bg-emerald-400',
+                sky: 'bg-sky-400',
+                rose: 'bg-rose-400'
+            };
+
+            const container = document.getElementById('notes-grid-container');
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="rounded-2xl bg-card border border-borderDark p-6 text-center text-xs text-zinc-500">Kayıtlı not bulunamadı.</div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(n => `
+                <div class="rounded-2xl bg-card border ${borderColors[n.color] || 'border-borderDark'} p-4 space-y-2 transition">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="w-2.5 h-2.5 rounded-full ${dotColors[n.color] || 'bg-amber-400'} shrink-0"></span>
+                            <h4 class="text-xs font-extrabold text-white truncate">${escapeHTML(n.title)}</h4>
+                            ${n.pinned ? '<i class="fa-solid fa-thumbtack text-[10px] text-amber-400 shrink-0"></i>' : ''}
+                        </div>
+                        <div class="flex items-center gap-1 shrink-0">
+                            <button type="button" onclick="toggleNoteAlarm('${n.id}')" title="Alarmı Aç/Kapat" class="w-7 h-7 rounded-lg ${n.alarmActive ? 'text-amber-400 bg-amber-500/10' : 'text-zinc-500 hover:text-amber-400'} hover:bg-amoled flex items-center justify-center transition">
+                                <i class="fa-solid ${n.alarmActive ? 'fa-bell' : 'fa-bell-slash'} text-[11px]"></i>
+                            </button>
+                            <button type="button" onclick="togglePinNote('${n.id}')" title="Sabitle" class="w-7 h-7 rounded-lg text-zinc-500 hover:text-amber-400 hover:bg-amoled flex items-center justify-center transition">
+                                <i class="fa-solid fa-thumbtack text-[11px]"></i>
+                            </button>
+                            <button type="button" onclick="editNoteItem('${n.id}')" title="Düzenle" class="w-7 h-7 rounded-lg text-zinc-500 hover:text-sky-400 hover:bg-amoled flex items-center justify-center transition">
+                                <i class="fa-solid fa-pen text-[11px]"></i>
+                            </button>
+                            <button type="button" onclick="deleteNoteItem('${n.id}')" title="Sil" class="w-7 h-7 rounded-lg text-zinc-500 hover:text-rose-400 hover:bg-amoled flex items-center justify-center transition">
+                                <i class="fa-solid fa-trash-can text-[11px]"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <p class="text-xs text-zinc-300 leading-relaxed whitespace-pre-line">${escapeHTML(n.content)}</p>
+                    <div class="pt-1 flex items-center justify-between text-[10px] text-zinc-500 gap-2 flex-wrap">
+                        <span>Güncelleme: ${formatDateTR(n.updatedAt)}</span>
+                        ${n.alarmDate && n.alarmTime ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg ${n.alarmActive ? 'bg-amber-500/15 text-amber-300 border border-amber-500/30' : 'bg-amoled text-zinc-500 border border-borderDark'} font-mono font-bold"><i class="fa-solid fa-bell text-[9px]"></i>${formatDateTR(n.alarmDate)} ${n.alarmTime}</span>` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // 15. UYGULAMA BAŞLATMA
+        window.onload = function () {
+            setPeriodPreset('this_month');
+            updateAiStatusBadge();
+            fetchPrayerTimesForCoords(prayerState.coords.lat, prayerState.coords.lon, prayerState.coords.name);
+            updatePrayerCountdownTick();
+            setInterval(() => {
+                updatePrayerCountdownTick();
+                checkNotesAndTodosAlarms();
+            }, 1000);
+        };
+    </script>
+</body>
+</html>
