@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <title>Finans & İbadet Asistanı</title>
   <meta name="theme-color" content="#000000" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -25,7 +28,7 @@
     }
   </script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Amiri:wght@400;700&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Amiri:wght@400;700&family=Scheherazade+New:wght@400;700&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap');
     body {
       background-color: #000000;
       color: #f4f4f5;
@@ -33,25 +36,52 @@
       -webkit-tap-highlight-color: transparent;
       overscroll-behavior-y: none;
     }
+    /* Klasik Mushaf baskısına yakın koyu, net ve geniş seçilebilir hat düzeni */
     .font-mushaf {
-      font-family: 'Amiri', serif;
-      line-height: 2.85;
-      word-spacing: 7px;
+      font-family: 'Amiri', 'Scheherazade New', 'Noto Naskh Arabic', serif;
+      font-size: 30px;
+      font-weight: 700;
+      line-height: 2.35;
+      word-spacing: 6px;
       letter-spacing: 0.2px;
-      user-select: text;
-      -webkit-user-select: text;
+      color: #f5f5f7;
+      user-select: text !important;
+      -webkit-user-select: text !important;
+      -webkit-touch-callout: default !important;
     }
     .ayah-span {
       display: inline;
-      padding: 2px 4px;
-      border-radius: 8px;
-      cursor: pointer;
-      transition: background-color 0.2s ease, color 0.2s ease;
+      padding: 4px 5px;
+      border-radius: 7px;
+      cursor: text;
+      user-select: text !important;
+      -webkit-user-select: text !important;
+      -webkit-touch-callout: default !important;
+      transition: background-color 0.18s ease, outline-color 0.18s ease;
     }
     .ayah-span.active-ayah {
       background-color: rgba(16, 185, 129, 0.18);
       color: #ffffff;
-      outline: 1px solid rgba(52, 211, 153, 0.55);
+      outline: 1.5px solid rgba(52, 211, 153, 0.72);
+    }
+    .ayah-num-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 24px;
+      height: 24px;
+      padding: 0 5px;
+      margin: 0 4px;
+      border-radius: 9999px;
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      background-color: rgba(251, 191, 36, 0.12);
+      color: #fbbf24;
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1;
+      vertical-align: middle;
+      cursor: pointer;
     }
     ::-webkit-scrollbar { width: 4px; height: 4px; }
     ::-webkit-scrollbar-track { background: #000000; }
@@ -94,7 +124,7 @@
           <span id="mini-next-prayer-time" class="text-zinc-400 text-[11px]">(12:54)</span>
         </div>
         <div class="flex items-center gap-2">
-          <span id="mini-countdown" class="font-mono font-bold text-emerald-400">02:19:00</span>
+          <span id="mini-countdown" class="font-mono font-bold text-emerald-400">02:03:00</span>
           <span class="text-zinc-600 text-[10px]">›</span>
         </div>
       </div>
@@ -176,7 +206,7 @@
         </button>
       </div>
 
-      <!-- Fiş Okut & Kategori Yönetimi Çubuğu -->
+      <!-- Fiş / Fatura Okut & Kategori Yönetimi Çubuğu -->
       <div class="grid grid-cols-2 gap-2">
         <button onclick="triggerReceiptInput()" class="flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-500 text-white py-3 px-3 rounded-2xl font-bold text-xs shadow-lg shadow-indigo-950/50 active:scale-95 transition">
           <span>📷</span>
@@ -198,10 +228,10 @@
         <button onclick="setPaymentFilter('Banka / Havale')" id="pfilter-Banka / Havale" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-zinc-950 border border-zinc-800 text-zinc-400 shrink-0">🏦 Havale</button>
       </div>
 
-      <!-- İşlem Listesi -->
+      <!-- İşlem / Fiş / Fatura Listesi -->
       <div class="space-y-2">
         <div class="flex items-center justify-between">
-          <h2 class="text-xs font-bold uppercase tracking-wider text-zinc-400">Son Hareketler</h2>
+          <h2 class="text-xs font-bold uppercase tracking-wider text-zinc-400">Son Hareketler (Düzenlenebilir)</h2>
           <input type="text" id="tx-search" oninput="renderFinanceView()" placeholder="İlk kelime veya not ara..." class="bg-zinc-950 border border-zinc-800 rounded-lg px-2.5 py-1 text-xs text-zinc-200 w-44 focus:outline-none focus:border-emerald-500" />
         </div>
         <div id="transaction-list" class="space-y-2"></div>
@@ -278,7 +308,7 @@
 
           <div class="mt-4 bg-zinc-950 border border-zinc-800/90 rounded-2xl p-3.5 text-center">
             <div class="text-xs text-zinc-400"><span id="main-next-prayer-name" class="text-emerald-400 font-bold">Öğle</span> Vaktine Kalan Süre</div>
-            <div id="main-countdown" class="text-3xl font-mono font-extrabold text-white tracking-wider my-1">02:19:00</div>
+            <div id="main-countdown" class="text-3xl font-mono font-extrabold text-white tracking-wider my-1">02:03:00</div>
             <div class="flex items-center justify-center gap-2 mt-2">
               <button onclick="playAlertTone()" class="px-3 py-1 rounded-lg bg-zinc-900 border border-zinc-800 text-[11px] text-zinc-300 hover:bg-zinc-800">🔔 Uyarı Sesi Test</button>
               <button onclick="requestNotificationPermission()" class="px-3 py-1 rounded-lg bg-zinc-900 border border-zinc-800 text-[11px] text-zinc-300 hover:bg-zinc-800">📲 Bildirim İzni</button>
@@ -358,6 +388,7 @@
         </div>
       </div>
 
+      <!-- 3D. KUR'AN-I KERİM (KLASİK MUSHAF FORMU + NET HAT + SEÇİLEBİLİR METİN) -->
       <div id="psub-quran" class="hidden space-y-3">
         <div class="bg-card border border-borderDark rounded-2xl p-3 space-y-3">
           <div class="flex items-center justify-between gap-2">
@@ -408,8 +439,9 @@
             </div>
           </div>
 
-          <div id="mushaf-content-box" class="bg-[#09090b] border border-zinc-800/90 rounded-2xl px-4 py-5 min-h-[320px]">
-            <div id="mushaf-arabic-text" dir="rtl" class="font-mushaf text-[26px] text-right text-zinc-100">
+          <!-- Klasik Mushaf Baskı Formunda Net & Geniş Seçilebilir Sayfa -->
+          <div id="mushaf-content-box" class="bg-[#08080a] border border-zinc-800/90 rounded-2xl px-4 py-5 min-h-[360px]">
+            <div id="mushaf-arabic-text" dir="rtl" class="font-mushaf text-right">
               Sayfa yükleniyor...
             </div>
             <div id="mushaf-turkish-text" class="hidden mt-5 pt-4 border-t border-zinc-800 text-xs leading-relaxed text-zinc-300 space-y-2"></div>
@@ -814,8 +846,8 @@
               <span class="text-xs font-extrabold ${isInc ? 'text-emerald-400' : 'text-rose-400'}">
                 ${isInc ? '+' : '-'}${formatCurrency(t.amount)}
               </span>
-              <button onclick="editTransaction('${t.id}')" class="px-2 py-1 rounded-lg bg-zinc-900 border border-zinc-800 text-[11px] text-sky-300 hover:bg-zinc-800" title="Düzenle">✏️</button>
-              <button onclick="deleteTransaction('${t.id}')" class="text-zinc-600 hover:text-rose-400 text-xs px-1" title="Sil">🗑️</button>
+              <button onclick="editTransaction('${t.id}')" class="px-2 py-1 rounded-lg bg-zinc-900 border border-zinc-800 text-[11px] text-sky-300 hover:bg-zinc-800">✏️ Düzenle</button>
+              <button onclick="deleteTransaction('${t.id}')" class="text-zinc-600 hover:text-rose-400 text-xs px-1">🗑️</button>
             </div>
           </div>
         `;
@@ -1351,7 +1383,7 @@
       });
     }
 
-    // ==================== KUR'AN MUSHAF + İMLEÇ + GENİŞ HARF ALANI ====================
+    // ==================== KUR'AN MUSHAF + İMLEÇ + NET SEÇİLEBİLİR FORM ====================
     async function loadMushafPage(page, focusAyahNumber = 1) {
       mushafCurrentPage = Math.min(604, Math.max(1, page));
       document.getElementById('mushaf-page-input').value = mushafCurrentPage;
@@ -1369,15 +1401,27 @@
         const trAyahs = trData.data.ayahs || [];
 
         arBox.innerHTML = currentPageAyahs.map((a, idx) => `
-          <span id="mushaf-ayah-${idx}" onclick="setActiveAyahCursor(${idx})" class="ayah-span">
-            ${a.text} <span class="text-emerald-400 text-lg mx-0.5">﴿${a.numberInSurah}﴾</span>
-          </span>
+          <span id="mushaf-ayah-${idx}" onmouseup="syncCursorOnSelection(${idx})" ontouchend="syncCursorOnSelection(${idx})" class="ayah-span">${a.text}<button type="button" onclick="setActiveAyahCursor(${idx})" class="ayah-num-badge" title="İmleci bu ayete taşı">${a.numberInSurah}</button></span>
         `).join(' ');
 
         trBox.innerHTML = trAyahs.map(a => `<p><strong class="text-emerald-400">${a.surah.englishName} ${a.numberInSurah}:</strong> ${a.text}</p>`).join('');
         setActiveAyahCursor(Math.min(Math.max(0, focusAyahNumber - 1), Math.max(0, currentPageAyahs.length - 1)));
       } catch (e) {
         arBox.innerHTML = 'İnternet bağlantısı kontrol ediliyor...';
+      }
+    }
+
+    function syncCursorOnSelection(idx) {
+      const selText = window.getSelection ? window.getSelection().toString().trim() : '';
+      activeAyahCursor = idx;
+      document.querySelectorAll('.ayah-span').forEach((el, i) => {
+        el.classList.toggle('active-ayah', i === idx);
+      });
+      const ayah = currentPageAyahs[idx];
+      if (ayah) {
+        document.getElementById('active-ayah-cursor-info').textContent = selText
+          ? `➤ Seçili Metin • ${ayah.surah.englishName} Ayet ${ayah.numberInSurah}`
+          : `➤ İmleç: ${ayah.surah.englishName} • Ayet ${ayah.numberInSurah}`;
       }
     }
 
@@ -1389,8 +1433,6 @@
       const ayah = currentPageAyahs[idx];
       if (ayah) {
         document.getElementById('active-ayah-cursor-info').textContent = `➤ İmleç: ${ayah.surah.englishName} • Ayet ${ayah.numberInSurah}`;
-        const el = document.getElementById('mushaf-ayah-' + idx);
-        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }
     }
 
