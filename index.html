@@ -36,53 +36,91 @@
       -webkit-tap-highlight-color: transparent;
       overscroll-behavior-y: none;
     }
-    /* Klasik Mushaf baskısına yakın koyu, net ve geniş seçilebilir hat düzeni */
+
+    /* Klasik Mushaf Çerçeve & Sayfa Düzeni */
+    .mushaf-outer-frame {
+      background: #12100c;
+      border: 2px solid #8c734b;
+      border-radius: 14px;
+      padding: 6px;
+      box-shadow: inset 0 0 0 1px rgba(212, 175, 110, 0.35);
+    }
+    .mushaf-inner-page {
+      background: #0b0b0d;
+      border: 1px solid rgba(180, 150, 95, 0.45);
+      border-radius: 10px;
+      padding: 14px 14px 12px 14px;
+      min-height: 410px;
+    }
     .font-mushaf {
-      font-family: 'Amiri', 'Scheherazade New', 'Noto Naskh Arabic', serif;
-      font-size: 30px;
+      font-family: 'Scheherazade New', 'Amiri', 'Noto Naskh Arabic', serif;
+      font-size: 27px;
       font-weight: 700;
-      line-height: 2.35;
-      word-spacing: 6px;
-      letter-spacing: 0.2px;
+      line-height: 2.28;
+      word-spacing: 3px;
+      letter-spacing: 0;
       color: #f5f5f7;
+      text-align: justify;
+      text-align-last: right;
       user-select: text !important;
       -webkit-user-select: text !important;
       -webkit-touch-callout: default !important;
+    }
+    .allah-red {
+      color: #ef4444;
+      font-weight: 700;
     }
     .ayah-span {
       display: inline;
-      padding: 4px 5px;
-      border-radius: 7px;
-      cursor: text;
+      padding: 2px 1px;
+      border-radius: 5px;
       user-select: text !important;
       -webkit-user-select: text !important;
       -webkit-touch-callout: default !important;
-      transition: background-color 0.18s ease, outline-color 0.18s ease;
+      transition: background-color 0.15s ease;
     }
     .ayah-span.active-ayah {
-      background-color: rgba(16, 185, 129, 0.18);
-      color: #ffffff;
-      outline: 1.5px solid rgba(52, 211, 153, 0.72);
+      background-color: rgba(16, 185, 129, 0.16);
+      outline: 1px solid rgba(52, 211, 153, 0.65);
     }
-    .ayah-num-badge {
+    .ayah-stop-num {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-width: 24px;
-      height: 24px;
-      padding: 0 5px;
+      width: 21px;
+      height: 21px;
       margin: 0 4px;
       border-radius: 9999px;
-      border: 1px solid rgba(251, 191, 36, 0.55);
-      background-color: rgba(251, 191, 36, 0.12);
-      color: #fbbf24;
+      border: 1px solid #a88b56;
+      background-color: rgba(168, 139, 86, 0.14);
+      color: #f3d28a;
       font-family: 'Inter', sans-serif;
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 700;
       line-height: 1;
       vertical-align: middle;
       cursor: pointer;
     }
+    .mushaf-footer-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 12px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(180, 150, 95, 0.25);
+      font-size: 11px;
+      color: #cbb485;
+    }
+    .mushaf-side-tag {
+      background: #171511;
+      border: 1px solid #8c734b;
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-family: 'Amiri', serif;
+      font-size: 16px;
+      color: #f5e6c4;
+    }
+
     ::-webkit-scrollbar { width: 4px; height: 4px; }
     ::-webkit-scrollbar-track { background: #000000; }
     ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 9999px; }
@@ -124,7 +162,7 @@
           <span id="mini-next-prayer-time" class="text-zinc-400 text-[11px]">(12:54)</span>
         </div>
         <div class="flex items-center gap-2">
-          <span id="mini-countdown" class="font-mono font-bold text-emerald-400">02:03:00</span>
+          <span id="mini-countdown" class="font-mono font-bold text-emerald-400">01:58:00</span>
           <span class="text-zinc-600 text-[10px]">›</span>
         </div>
       </div>
@@ -253,7 +291,6 @@
         <div id="analytics-category-bars" class="space-y-3"></div>
       </div>
 
-      <!-- İLK KELİMEYE GÖRE KİŞİ & KURUM BAZLI HARCAMALAR -->
       <div class="bg-card border border-borderDark rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between gap-2">
           <div>
@@ -308,7 +345,7 @@
 
           <div class="mt-4 bg-zinc-950 border border-zinc-800/90 rounded-2xl p-3.5 text-center">
             <div class="text-xs text-zinc-400"><span id="main-next-prayer-name" class="text-emerald-400 font-bold">Öğle</span> Vaktine Kalan Süre</div>
-            <div id="main-countdown" class="text-3xl font-mono font-extrabold text-white tracking-wider my-1">02:03:00</div>
+            <div id="main-countdown" class="text-3xl font-mono font-extrabold text-white tracking-wider my-1">01:58:00</div>
             <div class="flex items-center justify-center gap-2 mt-2">
               <button onclick="playAlertTone()" class="px-3 py-1 rounded-lg bg-zinc-900 border border-zinc-800 text-[11px] text-zinc-300 hover:bg-zinc-800">🔔 Uyarı Sesi Test</button>
               <button onclick="requestNotificationPermission()" class="px-3 py-1 rounded-lg bg-zinc-900 border border-zinc-800 text-[11px] text-zinc-300 hover:bg-zinc-800">📲 Bildirim İzni</button>
@@ -388,12 +425,12 @@
         </div>
       </div>
 
-      <!-- 3D. KUR'AN-I KERİM (KLASİK MUSHAF FORMU + NET HAT + SEÇİLEBİLİR METİN) -->
+      <!-- 3D. KUR'AN-I KERİM (KLASİK MUSHAF SAYFA FORMU) -->
       <div id="psub-quran" class="hidden space-y-3">
         <div class="bg-card border border-borderDark rounded-2xl p-3 space-y-3">
           <div class="flex items-center justify-between gap-2">
             <div>
-              <h3 class="text-sm font-bold text-white">Kur'an-ı Kerim (Mushaf Düzeni)</h3>
+              <h3 class="text-sm font-bold text-white">Kur'an-ı Kerim (Mushaf Sayfası)</h3>
               <p id="quran-bookmark-label" class="text-[11px] text-emerald-400">Kaldığım Yer: Sayfa 1</p>
             </div>
             <button onclick="goToBookmarkedPage()" class="px-2.5 py-1.5 rounded-xl bg-emerald-600/20 border border-emerald-500/40 text-emerald-300 text-[11px] font-semibold">
@@ -439,12 +476,18 @@
             </div>
           </div>
 
-          <!-- Klasik Mushaf Baskı Formunda Net & Geniş Seçilebilir Sayfa -->
-          <div id="mushaf-content-box" class="bg-[#08080a] border border-zinc-800/90 rounded-2xl px-4 py-5 min-h-[360px]">
-            <div id="mushaf-arabic-text" dir="rtl" class="font-mushaf text-right">
-              Sayfa yükleniyor...
+          <!-- Çerçeveli Klasik Mushaf Sayfası -->
+          <div class="mushaf-outer-frame">
+            <div id="mushaf-content-box" class="mushaf-inner-page">
+              <div id="mushaf-arabic-text" dir="rtl" class="font-mushaf">
+                Sayfa yükleniyor...
+              </div>
+              <div id="mushaf-turkish-text" class="hidden mt-5 pt-4 border-t border-zinc-800 text-xs leading-relaxed text-zinc-300 space-y-2"></div>
+              <div class="mushaf-footer-meta">
+                <span id="mushaf-page-num-display">552</span>
+                <span id="mushaf-side-label" class="mushaf-side-tag">يَا أَيُّهَا</span>
+              </div>
             </div>
-            <div id="mushaf-turkish-text" class="hidden mt-5 pt-4 border-t border-zinc-800 text-xs leading-relaxed text-zinc-300 space-y-2"></div>
           </div>
         </div>
       </div>
@@ -1383,10 +1426,20 @@
       });
     }
 
-    // ==================== KUR'AN MUSHAF + İMLEÇ + NET SEÇİLEBİLİR FORM ====================
+    // ==================== KUR'AN MUSHAF SAYFA DÜZENİ ====================
+    function highlightAllahWord(arabicHtml) {
+      return arabicHtml.replace(/(اللّٰه|اللَّه|لِلّٰه|لِلَّه|بِاللّٰه|بِاللَّه|وَاللّٰه|وَاللَّه|فَاللّٰه|فَاللَّه)/g, '<span class="allah-red">$1</span>');
+    }
+
+    function extractFirstArabicPhrase(text) {
+      const words = (text || '').replace(/[^\u0600-\u06FF\s]/g, '').trim().split(/\s+/).filter(Boolean);
+      return words.slice(0, 2).join(' ') || 'القرآن';
+    }
+
     async function loadMushafPage(page, focusAyahNumber = 1) {
       mushafCurrentPage = Math.min(604, Math.max(1, page));
       document.getElementById('mushaf-page-input').value = mushafCurrentPage;
+      document.getElementById('mushaf-page-num-display').textContent = mushafCurrentPage;
       const arBox = document.getElementById('mushaf-arabic-text');
       const trBox = document.getElementById('mushaf-turkish-text');
       arBox.innerHTML = 'Sayfa yükleniyor...';
@@ -1400,8 +1453,12 @@
         currentPageAyahs = arData.data.ayahs || [];
         const trAyahs = trData.data.ayahs || [];
 
+        if (currentPageAyahs.length) {
+          document.getElementById('mushaf-side-label').textContent = extractFirstArabicPhrase(currentPageAyahs[0].text);
+        }
+
         arBox.innerHTML = currentPageAyahs.map((a, idx) => `
-          <span id="mushaf-ayah-${idx}" onmouseup="syncCursorOnSelection(${idx})" ontouchend="syncCursorOnSelection(${idx})" class="ayah-span">${a.text}<button type="button" onclick="setActiveAyahCursor(${idx})" class="ayah-num-badge" title="İmleci bu ayete taşı">${a.numberInSurah}</button></span>
+          <span id="mushaf-ayah-${idx}" onmouseup="syncCursorOnSelection(${idx})" ontouchend="syncCursorOnSelection(${idx})" class="ayah-span">${highlightAllahWord(a.text)}<button type="button" onclick="setActiveAyahCursor(${idx})" class="ayah-stop-num" title="İmleci bu ayete taşı">${a.numberInSurah}</button></span>
         `).join(' ');
 
         trBox.innerHTML = trAyahs.map(a => `<p><strong class="text-emerald-400">${a.surah.englishName} ${a.numberInSurah}:</strong> ${a.text}</p>`).join('');
