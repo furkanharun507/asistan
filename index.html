@@ -182,24 +182,30 @@
         </div>
       </div>
 
-      <!-- ANA SEKME NAVİGASYONU (6 MODÜL) -->
-      <nav class="grid grid-cols-3 gap-1.5 mt-2.5 bg-zinc-950 p-1 rounded-xl border border-zinc-900">
-        <button id="tab-btn-finance" onclick="switchTab('finance')" class="py-1.5 px-1 rounded-lg text-xs font-semibold transition bg-emerald-600 text-white shadow">
+      <!-- ANA SEKME NAVİGASYONU (8 MODÜL) -->
+      <nav class="grid grid-cols-4 gap-1 mt-2 bg-zinc-950 p-1 rounded-xl border border-zinc-900">
+        <button id="tab-btn-finance" onclick="switchTab('finance')" class="py-1.5 px-1 rounded-lg text-[11px] font-semibold transition bg-emerald-600 text-white shadow">
           💰 Finans
         </button>
-        <button id="tab-btn-analytics" onclick="switchTab('analytics')" class="py-1.5 px-1 rounded-lg text-xs font-semibold transition text-zinc-400 hover:text-white">
+        <button id="tab-btn-analytics" onclick="switchTab('analytics')" class="py-1.5 px-1 rounded-lg text-[11px] font-semibold transition text-zinc-400 hover:text-white">
           📈 Analiz
         </button>
-        <button id="tab-btn-prayer" onclick="switchTab('prayer')" class="py-1.5 px-1 rounded-lg text-xs font-semibold transition text-zinc-400 hover:text-white">
+        <button id="tab-btn-prayer" onclick="switchTab('prayer')" class="py-1.5 px-1 rounded-lg text-[11px] font-semibold transition text-zinc-400 hover:text-white">
           🕌 İbadet
         </button>
-        <button id="tab-btn-weather" onclick="switchTab('weather')" class="py-1.5 px-1 rounded-lg text-xs font-semibold transition text-zinc-400 hover:text-white">
-          🌦️ MGM Hava
+        <button id="tab-btn-matches" onclick="switchTab('matches')" class="py-1.5 px-1 rounded-lg text-[11px] font-semibold transition text-zinc-400 hover:text-white">
+          ⚽ Maçlar
         </button>
-        <button id="tab-btn-pro" onclick="switchTab('pro')" class="py-1.5 px-1 rounded-lg text-xs font-semibold transition text-zinc-400 hover:text-white">
-          🛠️ BT & Gelişim
+        <button id="tab-btn-pharmacy" onclick="switchTab('pharmacy')" class="py-1.5 px-1 rounded-lg text-[11px] font-semibold transition text-zinc-400 hover:text-white">
+          💊 Eczane
         </button>
-        <button id="tab-btn-notes" onclick="switchTab('notes')" class="py-1.5 px-1 rounded-lg text-xs font-semibold transition text-zinc-400 hover:text-white">
+        <button id="tab-btn-weather" onclick="switchTab('weather')" class="py-1.5 px-1 rounded-lg text-[11px] font-semibold transition text-zinc-400 hover:text-white">
+          🌦️ MGM
+        </button>
+        <button id="tab-btn-pro" onclick="switchTab('pro')" class="py-1.5 px-1 rounded-lg text-[11px] font-semibold transition text-zinc-400 hover:text-white">
+          🛠️ BT/Gelişim
+        </button>
+        <button id="tab-btn-notes" onclick="switchTab('notes')" class="py-1.5 px-1 rounded-lg text-[11px] font-semibold transition text-zinc-400 hover:text-white">
           📝 Notlar
         </button>
       </nav>
@@ -314,7 +320,7 @@
         <div class="flex items-center justify-between gap-2">
           <div>
             <h3 class="text-sm font-bold text-white">👤 Kişi & 🏢 Kurum Bazlı Harcamalar</h3>
-            <p class="text-[11px] text-zinc-400">Notun ilk kelimesine göre kişi (örn: "furkan mavi" → Furkan) ve kurum dökümü</p>
+            <p class="text-[11px] text-zinc-400">Notun ilk kelimesine göre kişi ve kurum dökümü</p>
           </div>
           <select id="entity-mode-select" onchange="renderEntityBreakdown()" class="bg-zinc-950 border border-zinc-800 rounded-xl px-2.5 py-1.5 text-xs text-zinc-200">
             <option value="person">Kişi (İlk Kelime)</option>
@@ -444,7 +450,6 @@
         </div>
       </div>
 
-      <!-- 3D. KUR'AN-I KERİM (KLASİK MUSHAF SAYFA FORMU + KELİME TAKİP) -->
       <div id="psub-quran" class="hidden space-y-3">
         <div class="bg-card border border-borderDark rounded-2xl p-3 space-y-3">
           <div class="flex items-center justify-between gap-2">
@@ -536,7 +541,73 @@
       </div>
     </section>
 
-    <!-- ==================== 4. MGM HAVA DURUMU SEKMESİ ==================== -->
+    <!-- ==================== 4. GÜNLÜK FUTBOL & BASKETBOL MAÇLARI (REKLAMSIZ) ==================== -->
+    <section id="view-matches" class="hidden space-y-3.5">
+      <div class="bg-card border border-borderDark rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-white">⚽🏀 Günün Futbol & Basketbol Maçları</h2>
+            <p class="text-[11px] text-zinc-400">Reklamsız kendi maç ajandan ve hızlı takip kartların</p>
+          </div>
+          <a href="https://www.mackolik.com/canli-sonuclar" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-xl bg-zinc-900 border border-zinc-800 text-[11px] text-emerald-400 font-semibold">
+            ↗ Maçkolik
+          </a>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <button onclick="setMatchSportFilter('ALL')" id="mfilter-ALL" class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-600 text-white">Tümü</button>
+          <button onclick="setMatchSportFilter('Futbol')" id="mfilter-Futbol" class="px-3 py-1 rounded-full text-xs font-semibold bg-zinc-950 border border-zinc-800 text-zinc-300">⚽ Futbol</button>
+          <button onclick="setMatchSportFilter('Basketbol')" id="mfilter-Basketbol" class="px-3 py-1 rounded-full text-xs font-semibold bg-zinc-950 border border-zinc-800 text-zinc-300">🏀 Basketbol</button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <select id="match-sport-input" class="bg-zinc-950 border border-zinc-800 rounded-xl px-2.5 py-2 text-xs text-white">
+            <option value="Futbol">⚽ Futbol</option>
+            <option value="Basketbol">🏀 Basketbol</option>
+          </select>
+          <input type="text" id="match-time-input" placeholder="Saat (örn: 20:30)" class="bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <input type="text" id="match-league-input" placeholder="Lig / Turnuva (örn: ZTK, BSL, NBA)" class="bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white" />
+          <input type="text" id="match-teams-input" placeholder="Takımlar (örn: Takım A - Takım B)" class="bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white" />
+        </div>
+        <button onclick="addMatchItem()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs">
+          ➕ Günlük Maç Ekle
+        </button>
+
+        <div id="matches-list" class="space-y-2 pt-1"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. NÖBETÇİ ECZANELER (VARSAYILAN: BURSA) ==================== -->
+    <section id="view-pharmacy" class="hidden space-y-3.5">
+      <div class="bg-card border border-borderDark rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-white">💊 Nöbetçi Eczaneler</h2>
+            <p id="pharmacy-region-label" class="text-[11px] text-emerald-400 font-semibold">Varsayılan Bölge: Bursa • Tüm İlçeler</p>
+          </div>
+          <a href="https://www.beo.org.tr/nobetci-eczaneler" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-xl bg-emerald-600/20 border border-emerald-500/40 text-emerald-300 text-[11px] font-semibold">
+            🏥 Bursa Eczacı Odası
+          </a>
+        </div>
+
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+          <button onclick="setPharmacyDistrict('Tümü')" id="dfilter-Tümü" class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-600 text-white shrink-0">Bursa (Tümü)</button>
+          <button onclick="setPharmacyDistrict('Osmangazi')" id="dfilter-Osmangazi" class="px-3 py-1 rounded-full text-xs font-semibold bg-zinc-950 border border-zinc-800 text-zinc-300 shrink-0">Osmangazi</button>
+          <button onclick="setPharmacyDistrict('Nilüfer')" id="dfilter-Nilüfer" class="px-3 py-1 rounded-full text-xs font-semibold bg-zinc-950 border border-zinc-800 text-zinc-300 shrink-0">Nilüfer</button>
+          <button onclick="setPharmacyDistrict('Yıldırım')" id="dfilter-Yıldırım" class="px-3 py-1 rounded-full text-xs font-semibold bg-zinc-950 border border-zinc-800 text-zinc-300 shrink-0">Yıldırım</button>
+          <button onclick="setPharmacyDistrict('İnegöl')" id="dfilter-İnegöl" class="px-3 py-1 rounded-full text-xs font-semibold bg-zinc-950 border border-zinc-800 text-zinc-300 shrink-0">İnegöl</button>
+        </div>
+
+        <div id="pharmacy-list" class="space-y-2"></div>
+        <p class="text-[10px] text-zinc-500">
+          Nöbet listeleri vardiya değişimlerinde güncellenebilir; yola çıkmadan önce telefonla teyit etmeniz önerilir.
+        </p>
+      </div>
+    </section>
+
+    <!-- ==================== 6. MGM HAVA DURUMU SEKMESİ ==================== -->
     <section id="view-weather" class="hidden space-y-3.5">
       <div class="bg-card border border-borderDark rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between gap-2">
@@ -559,7 +630,7 @@
 
         <div class="grid grid-cols-1 gap-2 pt-1">
           <div class="flex gap-2">
-            <input type="text" id="mgm-city-input" placeholder="İl veya ilçe adı yazın (örn: Nilüfer, İnegöl, İzmit)..." class="flex-1 bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-500" />
+            <input type="text" id="mgm-city-input" placeholder="İl veya ilçe adı yazın (örn: Nilüfer, İnegöl)..." class="flex-1 bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-500" />
             <button onclick="applyCustomMgmCity()" class="px-3 py-2 rounded-xl bg-sky-600 text-white text-xs font-bold shrink-0">Değiştir</button>
           </div>
           <div class="flex gap-2">
@@ -572,7 +643,7 @@
           https://www.mgm.gov.tr/tahmin/il-ve-ilceler.aspx?il=Bursa
         </div>
 
-        <div class="rounded-2xl overflow-hidden border border-zinc-800 bg-zinc-950 h-[440px]">
+        <div class="rounded-2xl overflow-hidden border border-zinc-800 bg-zinc-950 h-[420px]">
           <iframe
             id="mgm-iframe"
             src="https://www.mgm.gov.tr/tahmin/il-ve-ilceler.aspx?il=Bursa"
@@ -582,25 +653,21 @@
             referrerpolicy="no-referrer-when-downgrade">
           </iframe>
         </div>
-        <p class="text-[10px] text-zinc-500">
-          Not: MGM sitesi bazı tarayıcılarda gömülü pencereyi (iframe) engellerse sağ üstteki <strong>MGM'de Aç</strong> butonu doğrudan ilgili il/ilçe sayfasını açar.
-        </p>
       </div>
     </section>
 
-    <!-- ==================== 5. BT PERSONELİ & KENDİNİ GERÇEKLEŞTİRME ==================== -->
+    <!-- ==================== 7. BT PERSONELİ & KENDİNİ GERÇEKLEŞTİRME ==================== -->
     <section id="view-pro" class="hidden space-y-3.5">
       <div class="grid grid-cols-2 gap-1.5 bg-zinc-950 p-1.5 rounded-2xl border border-zinc-900">
         <button onclick="switchProSub('it')" id="prosub-btn-it" class="py-2 px-2 rounded-xl text-xs font-semibold bg-emerald-600 text-white">🛠️ BT & Arıza Log</button>
         <button onclick="switchProSub('growth')" id="prosub-btn-growth" class="py-2 px-2 rounded-xl text-xs font-semibold text-zinc-400 hover:text-white">🌱 Pomodoro & Gelişim</button>
       </div>
 
-      <!-- 5A. BT PERSONELİ: HIZLI ARIZA KAYDI & KONTROL LİSTESİ -->
       <div id="prosub-it" class="space-y-3">
         <div class="bg-card border border-borderDark rounded-2xl p-4 space-y-2.5">
           <h3 class="text-sm font-bold text-white">Hızlı Teknik Müdahale / Arıza Kaydı</h3>
           <div class="grid grid-cols-2 gap-2">
-            <input type="text" id="it-system-input" placeholder="Sistem / Cihaz (örn: Chiller, Switch, Kamera)" class="bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white" />
+            <input type="text" id="it-system-input" placeholder="Sistem / Cihaz" class="bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white" />
             <input type="text" id="it-loc-input" placeholder="Bölge / Lokasyon" class="bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white" />
           </div>
           <input type="text" id="it-action-input" placeholder="Yapılan işlem / kök neden notu..." class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white" />
@@ -619,7 +686,6 @@
         </div>
       </div>
 
-      <!-- 5B. KENDİNİ GERÇEKLEŞTİRME: POMODORO & İNGİLİZCE/DERS PRATİK NOTLARI -->
       <div id="prosub-growth" class="hidden space-y-3">
         <div class="bg-card border border-borderDark rounded-2xl p-4 text-center space-y-3">
           <div>
@@ -647,7 +713,7 @@
       </div>
     </section>
 
-    <!-- ==================== 6. NOTLAR & DÜZENLENEBİLİR ALARMLI GÖREVLER ==================== -->
+    <!-- ==================== 8. NOTLAR & DÜZENLENEBİLİR ALARMLI GÖREVLER ==================== -->
     <section id="view-notes" class="hidden space-y-3.5">
       <div class="bg-card border border-borderDark rounded-2xl p-3.5 space-y-2.5">
         <div class="flex items-center justify-between">
@@ -656,10 +722,6 @@
             🔔 Bildirim İzni Aç
           </button>
         </div>
-        <p class="text-[10px] text-zinc-400 leading-relaxed">
-          Tarayıcı/PWA açıkken saat geldiğinde bildirim ve alarm çalar. Uygulama kapalıyken geçen alarmlar açıldığında otomatik uyarır.
-        </p>
-
         <input type="hidden" id="note-edit-id" value="" />
         <input type="text" id="note-title-input" placeholder="Başlık veya yapılacak iş..." class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500" />
         <textarea id="note-body-input" rows="2" placeholder="Detay notu..." class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-zinc-200 focus:outline-none focus:border-emerald-500"></textarea>
@@ -693,15 +755,12 @@
         <h3 id="tx-modal-title" class="text-sm font-bold text-white">Yeni İşlem Ekle</h3>
         <button onclick="closeModal('tx-modal')" class="w-7 h-7 rounded-full bg-zinc-900 text-zinc-400 hover:text-white">✕</button>
       </div>
-
       <input type="hidden" id="tx-edit-id" value="" />
       <input type="hidden" id="tx-is-receipt" value="false" />
-
       <div class="grid grid-cols-2 gap-1.5 bg-zinc-900 p-1 rounded-xl">
         <button type="button" id="tx-type-expense" onclick="setTxType('expense')" class="py-1.5 rounded-lg text-xs font-bold bg-rose-600 text-white">Gider (-)</button>
         <button type="button" id="tx-type-income" onclick="setTxType('income')" class="py-1.5 rounded-lg text-xs font-bold text-zinc-400">Gelir (+)</button>
       </div>
-
       <div class="grid grid-cols-2 gap-2">
         <div>
           <label class="text-[11px] text-zinc-400">Tutar (₺)</label>
@@ -712,7 +771,6 @@
           <input type="date" id="tx-date" class="w-full mt-1 bg-black border border-zinc-800 rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none focus:border-emerald-500" />
         </div>
       </div>
-
       <div class="grid grid-cols-2 gap-2">
         <div>
           <label class="text-[11px] text-zinc-400">Üst Kategori</label>
@@ -723,7 +781,6 @@
           <select id="tx-sub-cat" class="w-full mt-1 bg-black border border-zinc-800 rounded-xl px-2.5 py-2 text-xs text-white"></select>
         </div>
       </div>
-
       <div>
         <label class="text-[11px] text-zinc-400">Ödeme Yöntemi</label>
         <select id="tx-payment" class="w-full mt-1 bg-black border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white">
@@ -733,12 +790,10 @@
           <option value="Banka / Havale">🏦 Banka / Havale / EFT</option>
         </select>
       </div>
-
       <div>
         <label class="text-[11px] text-zinc-400">Açıklama / Fiş-Fatura Detayı (İlk kelime kişi/etiket sayılır)</label>
         <input type="text" id="tx-note" placeholder="Örn: furkan mavi, emine eczane, migros..." class="w-full mt-1 bg-black border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500" />
       </div>
-
       <button onclick="saveTransaction()" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs active:scale-95 transition">
         ✅ Onayla ve Kaydet
       </button>
@@ -835,13 +890,33 @@
       { id: 'n1', title: 'Yemek kartı market alışverişi', body: 'Multinet geçen marketten haftalık eksikler', priority: 'normal', alarm: '', done: false, fired: false }
     ];
 
-    // MGM Hava Durumu Durumu (Varsayılan Bursa)
+    // Günlük Maçlar (Reklamsız Kendi Ajanda / Kartların)
+    let matchSportFilter = 'ALL';
+    let dailyMatches = JSON.parse(localStorage.getItem('fa_daily_matches')) || [
+      { id: 'm1', sport: 'Futbol', time: '13:00', league: 'Ziraat Türkiye Kupası', teams: 'Kahramanmaraş İstiklalspor - Erzurumspor FK' },
+      { id: 'm2', sport: 'Futbol', time: 'Akşam', league: 'La Liga / ZTK', teams: 'Günün Kupaları & Lig Maçları' },
+      { id: 'm3', sport: 'Basketbol', time: '20:00', league: 'Avrupa Kupaları', teams: 'Kızılyıldız - Galatasaray' },
+      { id: 'm4', sport: 'Basketbol', time: '22:00', league: 'Avrupa Kupaları', teams: 'Villeneuve - Beşiktaş' }
+    ];
+
+    // Bursa Nöbetçi Eczaneler (Varsayılan Bursa)
+    let pharmacyDistrict = 'Tümü';
+    const BURSA_PHARMACIES = [
+      { name: 'Alanyurt Eczanesi', district: 'Osmangazi', address: 'Hamitler Mah. Abdülhamithan Cad. No:105 (2. Coşkun Sok. / 112 karşısı)', phone: '0 (224) 245-25-23' },
+      { name: 'Meydan Eczanesi', district: 'Osmangazi', address: 'İstiklal Mah. 5. Dinç Sok. No:3 (Hürriyet Meydanı)', phone: '0 (534) 828-32-50' },
+      { name: 'Kükürtlü Doğa Eczanesi', district: 'Osmangazi', address: 'Kükürtlü Mah. Başaran Sok. No:3/A (Pembe Çarşı karşısı)', phone: '0 (224) 232-21-27' },
+      { name: 'Barışcan Eczanesi', district: 'Nilüfer', address: 'Nilüfer İlçe Nöbet Listesi (BEO Günlük Kaydı)', phone: 'BEO Güncel Liste' },
+      { name: 'Vega Eczanesi', district: 'Nilüfer', address: 'Nilüfer İlçe Nöbet Listesi (BEO Günlük Kaydı)', phone: 'BEO Güncel Liste' },
+      { name: 'Saygın Eczanesi', district: 'Nilüfer', address: 'Nilüfer İlçe Nöbet Listesi (BEO Günlük Kaydı)', phone: 'BEO Güncel Liste' },
+      { name: 'Ezgi Eczanesi', district: 'Yıldırım', address: 'Yunusemre Mah. 1. Kızılırmak Sok. No:88/A', phone: '0 (224) 351-11-41' },
+      { name: 'Bulvar Şimşek Eczanesi', district: 'İnegöl', address: 'Süleymaniye Mah. Parkyolu Cad. No:76/A', phone: '0 (224) 711-45-05' }
+    ];
+
     let mgmConfig = JSON.parse(localStorage.getItem('fa_mgm_config')) || {
       label: 'Bursa',
       url: 'https://www.mgm.gov.tr/tahmin/il-ve-ilceler.aspx?il=Bursa'
     };
 
-    // BT & Gelişim Durumu
     let itIncidents = JSON.parse(localStorage.getItem('fa_it_incidents')) || [];
     let itChecklist = JSON.parse(localStorage.getItem('fa_it_checklist')) || [
       { id: 'c1', label: 'Yedekleme (Backup) görevleri tamamlandı mı?', done: false },
@@ -911,16 +986,18 @@
     }
 
     function switchTab(tabName) {
-      ['finance', 'analytics', 'prayer', 'weather', 'pro', 'notes'].forEach(t => {
+      ['finance', 'analytics', 'prayer', 'matches', 'pharmacy', 'weather', 'pro', 'notes'].forEach(t => {
         document.getElementById('view-' + t).classList.add('hidden');
-        document.getElementById('tab-btn-' + t).className = 'py-1.5 px-1 rounded-lg text-xs font-semibold transition text-zinc-400 hover:text-white';
+        document.getElementById('tab-btn-' + t).className = 'py-1.5 px-1 rounded-lg text-[11px] font-semibold transition text-zinc-400 hover:text-white';
       });
       document.getElementById('view-' + tabName).classList.remove('hidden');
-      document.getElementById('tab-btn-' + tabName).className = 'py-1.5 px-1 rounded-lg text-xs font-semibold transition bg-emerald-600 text-white shadow';
+      document.getElementById('tab-btn-' + tabName).className = 'py-1.5 px-1 rounded-lg text-[11px] font-semibold transition bg-emerald-600 text-white shadow';
 
       if (tabName === 'finance') renderFinanceView();
       if (tabName === 'analytics') renderAnalyticsView();
       if (tabName === 'prayer') { renderPrayerList(); findNearbyMosques(); }
+      if (tabName === 'matches') renderMatchesView();
+      if (tabName === 'pharmacy') renderPharmacyView();
       if (tabName === 'weather') renderMgmView();
       if (tabName === 'pro') renderProView();
       if (tabName === 'notes') renderNotesView();
@@ -950,6 +1027,93 @@
       document.getElementById('prosub-btn-' + sub).className = 'py-2 px-2 rounded-xl text-xs font-semibold bg-emerald-600 text-white';
     }
 
+    // ==================== GÜNLÜK FUTBOL & BASKETBOL MAÇLARI ====================
+    function setMatchSportFilter(sport) {
+      matchSportFilter = sport;
+      ['ALL', 'Futbol', 'Basketbol'].forEach(s => {
+        const btn = document.getElementById('mfilter-' + s);
+        if (!btn) return;
+        btn.className = s === sport
+          ? 'px-3 py-1 rounded-full text-xs font-semibold bg-emerald-600 text-white'
+          : 'px-3 py-1 rounded-full text-xs font-semibold bg-zinc-950 border border-zinc-800 text-zinc-300';
+      });
+      renderMatchesView();
+    }
+
+    function addMatchItem() {
+      const sport = document.getElementById('match-sport-input').value;
+      const time = document.getElementById('match-time-input').value.trim() || 'Saat Belirtilmedi';
+      const league = document.getElementById('match-league-input').value.trim() || 'Genel';
+      const teams = document.getElementById('match-teams-input').value.trim();
+      if (!teams) { showToast('Takımları yazın'); return; }
+      dailyMatches.unshift({ id: 'm_' + Date.now(), sport, time, league, teams });
+      localStorage.setItem('fa_daily_matches', JSON.stringify(dailyMatches));
+      document.getElementById('match-time-input').value = '';
+      document.getElementById('match-league-input').value = '';
+      document.getElementById('match-teams-input').value = '';
+      renderMatchesView();
+      showToast('Maç kartı eklendi');
+    }
+
+    function deleteMatchItem(id) {
+      dailyMatches = dailyMatches.filter(m => m.id !== id);
+      localStorage.setItem('fa_daily_matches', JSON.stringify(dailyMatches));
+      renderMatchesView();
+    }
+
+    function renderMatchesView() {
+      const list = dailyMatches.filter(m => matchSportFilter === 'ALL' || m.sport === matchSportFilter);
+      const el = document.getElementById('matches-list');
+      if (!list.length) {
+        el.innerHTML = `<div class="bg-zinc-950 border border-zinc-800 rounded-xl p-4 text-center text-xs text-zinc-500">Bu branşta kayıtlı maç bulunmuyor.</div>`;
+        return;
+      }
+      el.innerHTML = list.map(m => `
+        <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-3 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5 text-[10px]">
+              <span class="px-2 py-0.5 rounded-full ${m.sport === 'Futbol' ? 'bg-emerald-500/15 text-emerald-300' : 'bg-amber-500/15 text-amber-300'} font-bold">${m.sport}</span>
+              <span class="text-zinc-400">${m.league}</span>
+              <span class="font-mono text-sky-400 font-bold">${m.time}</span>
+            </div>
+            <div class="text-xs font-bold text-white mt-1 truncate">${m.teams}</div>
+          </div>
+          <button onclick="deleteMatchItem('${m.id}')" class="text-zinc-600 hover:text-rose-400 text-xs px-1.5">🗑️</button>
+        </div>
+      `).join('');
+    }
+
+    // ==================== BURSA NÖBETÇİ ECZANELER ====================
+    function setPharmacyDistrict(dist) {
+      pharmacyDistrict = dist;
+      ['Tümü', 'Osmangazi', 'Nilüfer', 'Yıldırım', 'İnegöl'].forEach(d => {
+        const btn = document.getElementById('dfilter-' + d);
+        if (!btn) return;
+        btn.className = d === dist
+          ? 'px-3 py-1 rounded-full text-xs font-semibold bg-emerald-600 text-white shrink-0'
+          : 'px-3 py-1 rounded-full text-xs font-semibold bg-zinc-950 border border-zinc-800 text-zinc-300 shrink-0';
+      });
+      document.getElementById('pharmacy-region-label').textContent = `Varsayılan Bölge: Bursa • ${dist}`;
+      renderPharmacyView();
+    }
+
+    function renderPharmacyView() {
+      const items = BURSA_PHARMACIES.filter(p => pharmacyDistrict === 'Tümü' || p.district === pharmacyDistrict);
+      document.getElementById('pharmacy-list').innerHTML = items.map(p => `
+        <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-3 space-y-1">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-white">${p.name}</span>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 font-semibold">${p.district} / Bursa</span>
+          </div>
+          <p class="text-[11px] text-zinc-400">${p.address}</p>
+          <div class="flex items-center justify-between pt-1">
+            <span class="text-[11px] font-mono text-amber-400">${p.phone}</span>
+            <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.name + ' ' + p.district + ' Bursa')}" target="_blank" rel="noopener noreferrer" class="text-[11px] text-sky-400 hover:underline">🗺️ Haritada Aç</a>
+          </div>
+        </div>
+      `).join('');
+    }
+
     // ==================== MGM HAVA DURUMU ====================
     function setMgmCity(city) {
       const clean = (city || 'Bursa').trim();
@@ -973,10 +1137,7 @@
       let url = document.getElementById('mgm-url-input').value.trim();
       if (!url) return;
       if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
-      mgmConfig = {
-        label: 'Özel Konum',
-        url
-      };
+      mgmConfig = { label: 'Özel Konum', url };
       localStorage.setItem('fa_mgm_config', JSON.stringify(mgmConfig));
       document.getElementById('mgm-url-input').value = '';
       renderMgmView();
@@ -2083,51 +2244,4 @@
 
     function checkNoteAlarms() {
       const now = new Date();
-      notes.forEach(n => {
-        if (n.alarm && !n.done && !n.fired) {
-          const alarmDate = new Date(n.alarm);
-          if (now >= alarmDate) {
-            n.fired = true;
-            localStorage.setItem('fa_notes', JSON.stringify(notes));
-            activeAlarmNoteId = n.id;
-            document.getElementById('alarm-popup-title').textContent = n.title;
-            document.getElementById('alarm-popup-body').textContent = n.body || 'Zamanlanan hatırlatıcı vakti geldi.';
-            openModal('active-alarm-modal');
-            playAlertTone();
-            triggerSystemNotification('⏰ Hatırlatıcı: ' + n.title, n.body || 'Zamanlanan hatırlatıcı vakti geldi.');
-          }
-        }
-      });
-    }
-
-    function snoozeActiveAlarm() {
-      const item = notes.find(n => n.id === activeAlarmNoteId);
-      if (item) {
-        const d = new Date(Date.now() + 5 * 60000);
-        item.alarm = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
-        item.fired = false;
-        localStorage.setItem('fa_notes', JSON.stringify(notes));
-      }
-      closeModal('active-alarm-modal');
-      renderNotesView();
-      showToast('Alarm 5 dakika ertelendi');
-    }
-
-    function dismissActiveAlarm() {
-      closeModal('active-alarm-modal');
-    }
-
-    // ==================== BAŞLANGIÇ ÇALIŞTIRMA ====================
-    updateHijriDisplay();
-    renderMgmView();
-    document.getElementById('quran-bookmark-label').textContent = `Kaldığım Yer: Sayfa ${mushafCurrentPage}`;
-    renderFinanceView();
-    updateCountdowns();
-    checkNoteAlarms();
-    setInterval(() => {
-      updateCountdowns();
-      checkNoteAlarms();
-    }, 1000);
-  </script>
-</body>
-</html>
+      notes.forEach(
