@@ -103,6 +103,9 @@
                         <i class="fa-solid fa-list-check text-[11px]"></i><span>Görevler</span>
                     </button>
                 </nav>
+                <button type="button" onclick="openSyncModal()" title="Mobil ↔ PC Veri Aktar" class="px-2.5 py-1.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/35 text-sky-300 text-xs font-bold transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-arrows-rotate"></i><span class="hidden md:inline">Mobil ↔ PC</span>
+                </button>
                 <div class="flex items-center gap-2 bg-[#0f172a] px-2.5 sm:px-3 py-1.5 rounded-xl border border-slate-800 font-mono text-xs font-bold text-cyan-400">
                     <i class="fa-regular fa-clock text-slate-400"></i>
                     <span id="live-clock">00:00:00</span>
@@ -299,9 +302,9 @@
                 </div>
             </div>
 
-            <!-- RIGHT WORKSPACE -->
+            <!-- RIGHT MAIN AREA -->
             <div id="col-right" class="lg:col-span-8 space-y-5">
-                <!-- KPI CARDS (TIKLANABİLİR FİLTRE) -->
+                <!-- KPI CARDS -->
                 <section id="section-kpi" class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
                     <div onclick="quickFilterByPayment('ALL', 'ALL')" title="Tüm harcamaları göster" class="panel-card rounded-2xl p-4 cursor-pointer hover:border-indigo-500/50 transition">
                         <div class="flex items-center justify-between mb-2">
@@ -334,6 +337,100 @@
                         </div>
                         <p id="kpi-cash" class="font-display text-lg sm:text-xl font-extrabold text-emerald-400">₺0,00</p>
                         <p id="kpi-cash-pct" class="text-[11px] text-slate-400 mt-0.5">%0 Nakit Ödeme</p>
+                    </div>
+                </section>
+
+                <!-- AYLIK BÜTÇE HEDEFİ & CİHAZ SENKRONİZASYONU -->
+                <section id="section-budget-sync" class="panel-card rounded-2xl p-3.5 sm:p-4 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+                    <div class="flex-1 min-w-0 space-y-1.5">
+                        <div class="flex items-center justify-between gap-2 text-xs">
+                            <span class="font-bold text-white flex items-center gap-1.5">
+                                <i class="fa-solid fa-bullseye text-emerald-400"></i>
+                                <span>Bu Ayki Bütçe Hedefi:</span>
+                                <span id="budget-target-label" class="font-mono text-emerald-300">₺15.000,00</span>
+                            </span>
+                            <div class="flex items-center gap-2">
+                                <span id="budget-usage-text" class="text-[11px] font-mono text-slate-300">%0 kullanıldı</span>
+                                <button type="button" onclick="toggleBudgetEdit()" class="text-[10px] font-bold text-indigo-400 hover:text-indigo-300 underline">Limit Ayarla</button>
+                            </div>
+                        </div>
+                        <div id="budget-edit-wrap" class="hidden flex items-center gap-2 pt-1">
+                            <input type="number" id="input-monthly-budget" min="100" step="100" placeholder="Aylık bütçe (₺)"
+                                class="w-40 px-2.5 py-1 rounded-lg bg-[#090f1d] border border-indigo-500/50 text-white text-xs font-mono focus:outline-none">
+                            <button type="button" onclick="saveMonthlyBudget()" class="px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold">Kaydet</button>
+                        </div>
+                        <div class="h-2 rounded-full bg-slate-800 overflow-hidden">
+                            <div id="budget-progress-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 shrink-0 pt-2 md:pt-0 border-t md:border-t-0 md:border-l border-slate-800 md:pl-3">
+                        <button type="button" onclick="openSyncModal()" class="px-3 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/35 text-sky-300 text-[11px] font-bold transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-arrows-rotate"></i><span>Mobil ↔ PC Aktar</span>
+                        </button>
+                    </div>
+                </section>
+
+                <!-- TASARRUF & TAKSİT KONTROL MODÜLÜ -->
+                <section id="section-savings" class="hidden panel-card rounded-3xl p-4 sm:p-5 space-y-4 border border-emerald-500/30">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center">
+                                <i class="fa-solid fa-piggy-bank"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-display font-bold text-sm text-white">Tasarruf & Aylık Taksit Kontrolü</h3>
+                                <p class="text-[11px] text-slate-400">Yatan = Kök ise %10; farklı ise (Yatan - Kök) + Kök %10 otomatik hesaplanır</p>
+                            </div>
+                        </div>
+                        <span id="savings-formula-badge" class="px-2.5 py-1 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[10px] font-bold">
+                            Kural: Yatan = Kök (%10)
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Yatan Maaş (₺)</label>
+                            <input type="number" id="input-yatan-maas" step="0.01" min="0" oninput="onSavingsInputChange()" placeholder="0.00"
+                                class="w-full px-3 py-2 rounded-xl bg-[#090f1d] border border-slate-700/80 text-white text-sm font-mono font-bold focus:outline-none focus:border-emerald-500">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Kök Maaş (₺)</label>
+                            <input type="number" id="input-kok-maas" step="0.01" min="0" oninput="onSavingsInputChange()" placeholder="0.00"
+                                class="w-full px-3 py-2 rounded-xl bg-[#090f1d] border border-slate-700/80 text-white text-sm font-mono font-bold focus:outline-none focus:border-emerald-500">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Aylık Taksit Tutarı (₺)</label>
+                            <input type="number" id="input-aylik-taksit" step="0.01" min="0" oninput="onSavingsInputChange()" placeholder="0.00"
+                                class="w-full px-3 py-2 rounded-xl bg-[#090f1d] border border-slate-700/80 text-white text-sm font-mono font-bold focus:outline-none focus:border-amber-500">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+                        <div class="sub-card rounded-2xl p-3">
+                            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Hedef Tasarruf</p>
+                            <p id="sav-amount-text" class="font-mono text-base sm:text-lg font-extrabold text-emerald-400 mt-0.5">₺0,00</p>
+                            <p id="sav-rate-text" class="text-[10px] text-slate-400 mt-0.5">Yatanın %0'ı</p>
+                        </div>
+                        <div class="sub-card rounded-2xl p-3">
+                            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Tasarruf Sonrası Kalan</p>
+                            <p id="sav-remaining-text" class="font-mono text-base sm:text-lg font-extrabold text-white mt-0.5">₺0,00</p>
+                            <p class="text-[10px] text-slate-400 mt-0.5">Yatan - Tasarruf</p>
+                        </div>
+                        <div class="sub-card rounded-2xl p-3">
+                            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Max Taksit Limiti (%25)</p>
+                            <p id="sav-max-installment-text" class="font-mono text-base sm:text-lg font-extrabold text-sky-400 mt-0.5">₺0,00</p>
+                            <p class="text-[10px] text-slate-400 mt-0.5">Kalan tutarın %25'i</p>
+                        </div>
+                        <div id="sav-status-card" class="sub-card rounded-2xl p-3 border border-emerald-500/35">
+                            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Taksit Yükü Oranı</p>
+                            <p id="sav-installment-pct-text" class="font-mono text-base sm:text-lg font-extrabold text-emerald-400 mt-0.5">%0,0</p>
+                            <p id="sav-installment-status-sub" class="text-[10px] text-emerald-300 mt-0.5">Güvenli aralıkta</p>
+                        </div>
+                    </div>
+
+                    <div id="sav-warning-banner" class="hidden p-3 rounded-2xl bg-rose-500/15 border border-rose-500/50 text-rose-200 text-xs font-bold flex items-center gap-2">
+                        <i class="fa-solid fa-triangle-exclamation text-rose-400 text-base shrink-0"></i>
+                        <span id="sav-warning-text">Uyarı: Aylık taksit tutarınız tasarruftan sonra kalan tutarın %25 sınırını aşıyor!</span>
                     </div>
                 </section>
 
@@ -503,14 +600,14 @@
                                     <button type="button" id="btn-chart-doughnut" onclick="setMonthlyChartType('doughnut')" class="px-2 py-0.5 rounded-md text-slate-400 hover:text-white transition">Pasta</button>
                                 </div>
                                 <div class="flex items-center bg-[#090f1d] p-0.5 rounded-lg border border-slate-800 text-[10px] font-semibold">
-                                    <button type="button" id="btn-grid-two" onclick="setMonthlyGridLayout('two')" class="px-2 py-0.5 rounded-md bg-indigo-600 text-white transition">2×2</button>
-                                    <button type="button" id="btn-grid-one" onclick="setMonthlyGridLayout('one')" class="px-2 py-0.5 rounded-md text-slate-400 hover:text-white transition">1×4</button>
+                                    <button type="button" id="btn-grid-two" onclick="setMonthlyGridLayout('two')" class="px-2 py-0.5 rounded-md text-slate-400 hover:text-white transition">2×2</button>
+                                    <button type="button" id="btn-grid-one" onclick="setMonthlyGridLayout('one')" class="px-2 py-0.5 rounded-md bg-indigo-600 text-white transition">1×4</button>
                                 </div>
                                 <span id="monthly-diff-badge" class="hidden px-2 py-0.5 rounded-lg text-[10px] font-bold"></span>
                             </div>
                         </div>
                         <div class="h-44"><canvas id="monthlyCompareChart"></canvas></div>
-                        <div id="monthly-compare-summary" class="grid grid-cols-2 gap-2"></div>
+                        <div id="monthly-compare-summary" class="grid grid-cols-4 gap-1.5"></div>
                     </div>
 
                     <!-- TASKS SECTION -->
@@ -567,6 +664,9 @@
                             <p class="text-[11px] text-slate-400">Açıklamanın başlangıcına (örn: H, F, Migros), karta veya ödeme yöntemine göre filtreleyin</p>
                         </div>
                         <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" onclick="openSyncModal()" class="px-3 py-1.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/35 text-sky-300 text-[11px] font-bold transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-arrows-rotate"></i><span>Mobil ↔ PC</span>
+                            </button>
                             <label class="cursor-pointer px-3 py-1.5 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-500/40 text-indigo-300 text-[11px] font-bold transition flex items-center gap-1.5">
                                 <i class="fa-solid fa-file-import"></i><span>Veri Al (CSV/JSON)</span>
                                 <input type="file" accept=".csv,.json" onchange="handleImportFile(event)" class="hidden">
@@ -777,6 +877,40 @@
         </div>
     </div>
 
+    <!-- MOBİL <-> PC SENKRONİZASYON MODALI -->
+    <div id="sync-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="panel-card max-w-lg w-full rounded-3xl p-5 sm:p-6 border border-sky-500/40 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between">
+                <h4 class="font-display text-base font-extrabold text-white flex items-center gap-2">
+                    <span class="w-7 h-7 rounded-lg bg-sky-500/20 text-sky-400 flex items-center justify-center text-xs"><i class="fa-solid fa-arrows-rotate"></i></span>
+                    Mobil ↔ PC Veri Aktarımı
+                </h4>
+                <button type="button" onclick="closeSyncModal()" class="text-slate-400 hover:text-white transition"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+                Verileriniz gizliliğiniz için cihazınızın kendi tarayıcısında saklanır. Telefondaki verilerinizi PC'ye (veya PC'den telefona) aktarmak için aşağıdaki kodu kopyalayıp WhatsApp/e-posta ile diğer cihaza gönderin ve yapıştırın:
+            </p>
+            <div class="space-y-2">
+                <div class="flex items-center justify-between">
+                    <label class="text-[11px] font-bold text-sky-300">1. Bu Cihazın Aktarım Kodu</label>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="copySyncCode()" class="px-2.5 py-1 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 text-[11px] font-bold transition"><i class="fa-solid fa-copy mr-1"></i>Kodu Kopyala</button>
+                        <button type="button" onclick="downloadFullBackup()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-semibold transition"><i class="fa-solid fa-download mr-1"></i>Dosya İndir</button>
+                    </div>
+                </div>
+                <textarea id="sync-export-text" readonly rows="3" class="w-full px-3 py-2 rounded-xl bg-[#090f1d] border border-slate-700/80 text-slate-300 text-[11px] font-mono focus:outline-none"></textarea>
+            </div>
+            <div class="space-y-2 pt-2 border-t border-slate-800">
+                <label class="block text-[11px] font-bold text-emerald-300">2. Diğer Cihazdan Gelen Kodu Buraya Yapıştırın</label>
+                <textarea id="sync-import-text" rows="3" placeholder="Diğer cihazdan kopyaladığınız aktarım kodunu buraya yapıştırın..." class="w-full px-3 py-2 rounded-xl bg-[#090f1d] border border-emerald-500/40 text-white text-[11px] font-mono focus:outline-none"></textarea>
+                <div class="flex items-center justify-end gap-2">
+                    <button type="button" onclick="closeSyncModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold">Kapat</button>
+                    <button type="button" onclick="applySyncCode()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold"><i class="fa-solid fa-check mr-1"></i>Verileri Bu Cihaza Yükle</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- ALERT MODAL & TOAST -->
     <div id="alert-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="panel-card max-w-sm w-full rounded-3xl p-6 text-center border border-emerald-500/40 shadow-2xl">
@@ -883,13 +1017,14 @@
         const CATEGORIES = {
             'Gıda': { color: '#10b981', badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30', icon: 'fa-apple-whole', subs: ['Market', 'Pazar', 'Kasap&Şarküteri', 'Atıştırmalık'] },
             'Dışarıda Yemek': { color: '#f59e0b', badge: 'bg-amber-500/15 text-amber-300 border-amber-500/30', icon: 'fa-utensils', subs: ['Fastfood', 'Restaurant', 'Tatlı&Kahve', 'Fırın'] },
-            'Fatura': { color: '#8b5cf6', badge: 'bg-violet-500/15 text-violet-300 border-violet-500/30', icon: 'fa-file-invoice', subs: ['Elektrik', 'Doğalgaz', 'Su', 'İnternet', 'Cep'] },
-            'Ev&Yaşam': { color: '#14b8a6', badge: 'bg-teal-500/15 text-teal-300 border-teal-500/30', icon: 'fa-house-chimney', subs: ['Ev Eşyası', 'Temizlik'] },
-            'Sağlık': { color: '#f43f5e', badge: 'bg-rose-500/15 text-rose-300 border-rose-500/30', icon: 'fa-heart-pulse', subs: ['Eczane', 'Muayene'] },
+            'Kişisel Bakım': { color: '#f472b6', badge: 'bg-pink-500/15 text-pink-200 border-pink-500/30', icon: 'fa-spa', subs: ['Berber&Kuaför', 'Kozmetik&Parfüm', 'Cilt&Saç Bakımı', 'Hijyen'] },
+            'Fatura': { color: '#8b5cf6', badge: 'bg-violet-500/15 text-violet-300 border-violet-500/30', icon: 'fa-file-invoice', subs: ['Elektrik', 'Doğalgaz', 'Su', 'İnternet', 'Cep', 'Abonelikler'] },
+            'Ev&Yaşam': { color: '#14b8a6', badge: 'bg-teal-500/15 text-teal-300 border-teal-500/30', icon: 'fa-house-chimney', subs: ['Kira&Aidat', 'Ev Eşyası', 'Temizlik', 'Tadilat'] },
+            'Sağlık': { color: '#f43f5e', badge: 'bg-rose-500/15 text-rose-300 border-rose-500/30', icon: 'fa-heart-pulse', subs: ['Eczane', 'Muayene', 'Diş', 'Tahlil&Gözlük'] },
             'Giyim': { color: '#a78bfa', badge: 'bg-purple-500/15 text-purple-200 border-purple-500/30', icon: 'fa-shirt', subs: ['Kıyafet', 'Ayakkabı', 'Aksesuar'] },
             'Eğitim': { color: '#3b82f6', badge: 'bg-blue-500/15 text-blue-300 border-blue-500/30', icon: 'fa-graduation-cap', subs: ['Kitap&Kırtasiye', 'Özel Ders', 'Sınav', 'Harç'] },
             'Eğlence': { color: '#ec4899', badge: 'bg-pink-500/15 text-pink-300 border-pink-500/30', icon: 'fa-film', subs: ['Sinema&Konser', 'Oyun&Dijital Abonelik', 'Kitap&Dergi', 'Gezi&Piknik'] },
-            'Borç': { color: '#ef4444', badge: 'bg-red-500/15 text-red-300 border-red-500/30', icon: 'fa-building-columns', subs: ['Kredi Kartı', 'Vergi'] },
+            'Borç': { color: '#ef4444', badge: 'bg-red-500/15 text-red-300 border-red-500/30', icon: 'fa-building-columns', subs: ['Kredi Kartı', 'Kredi Taksiti', 'Vergi', 'Elden Borç'] },
             'Ulaşım': { color: '#06b6d4', badge: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30', icon: 'fa-bus', subs: ['Akaryakıt', 'Toplu Ulaşım', 'Bakım'] }
         };
 
@@ -920,7 +1055,9 @@
             CUSTOM_CATS: 'asistanim_custom_cats_v2',
             LAST_DAY: 'asistanim_last_day_v1',
             QURAN_BOOKMARK: 'asistanim_quran_bookmark_v1',
-            CARDS: 'asistanim_cards_v1'
+            CARDS: 'asistanim_cards_v1',
+            BUDGET: 'asistanim_monthly_budget_v1',
+            SAVINGS: 'asistanim_savings_v1'
         };
 
         const DEFAULT_CARDS = ['Enpara', 'Garanti', 'Vakıf', 'Ziraat'];
@@ -945,12 +1082,14 @@
             expenses: [],
             tasks: [],
             cards: [...DEFAULT_CARDS],
+            monthlyBudget: 15000,
+            savings: { yatan: 45000, kok: 45000, taksit: 8500 },
             activeModalTaskId: null,
             activeTab: 'all',
             analysisMode: 'main',
             monthlyPeriodCount: 4,
             monthlyChartType: 'bar',
-            monthlyGridLayout: 'two',
+            monthlyGridLayout: 'one',
             expenseSort: { field: 'date', dir: 'desc' },
             quran: { surahList: [], currentSurah: 1, currentPage: 1, displayMode: 'split', ayahs: [], fontSize: 28, bookmark: null, playingIndex: -1, isPlaying: false }
         };
@@ -976,12 +1115,15 @@
 
             loadCustomCategories();
             loadCards();
+            loadMonthlyBudget();
+            loadSavingsState();
             populateCategoryControls();
             loadState();
             populateCardControls();
             loadQuranBookmarkOnly();
             checkNewDayForTasks();
             renderHutbeList();
+            renderSavingsModule();
             renderFinance();
             renderTasks();
             syncLocationModules(appState.location);
@@ -1069,128 +1211,131 @@
         function loadCustomCategories() {
             try {
                 const saved = localStorage.getItem(STORAGE_KEYS.CUSTOM_CATS);
-                if (saved) Object.assign(CATEGORIES, JSON.parse(saved));
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    Object.keys(parsed).forEach(k => {
+                        if (CATEGORIES[k]) {
+                            CATEGORIES[k].subs = Array.from(new Set([...CATEGORIES[k].subs, ...(parsed[k].subs || [])]));
+                        } else {
+                            CATEGORIES[k] = parsed[k];
+                        }
+                    });
+                }
             } catch (e) {}
         }
-
+        function saveCustomCategories() {
+            try { localStorage.setItem(STORAGE_KEYS.CUSTOM_CATS, JSON.stringify(CATEGORIES)); } catch (e) {}
+        }
         function populateCategoryControls() {
-            const catNames = Object.keys(CATEGORIES);
-            const inputCat = document.getElementById('input-category');
-            const filterCat = document.getElementById('filter-category');
-            const subCompareCat = document.getElementById('sub-compare-category-select');
-            if (inputCat) inputCat.innerHTML = catNames.map(c => `<option value="${c}">${c}</option>`).join('');
-            if (filterCat) filterCat.innerHTML = `<option value="ALL">Tüm Ana Kategoriler</option>` + catNames.map(c => `<option value="${c}">${c}</option>`).join('');
-            if (subCompareCat) subCompareCat.innerHTML = catNames.map(c => `<option value="${c}">${c}</option>`).join('');
+            const keys = Object.keys(CATEGORIES);
+            const inCat = document.getElementById('input-category');
+            const flCat = document.getElementById('filter-category');
+            const subComp = document.getElementById('sub-compare-category-select');
+            if (inCat) {
+                const prev = inCat.value;
+                inCat.innerHTML = keys.map(k => `<option value="${escapeHTML(k)}">${escapeHTML(k)}</option>`).join('');
+                if (prev && CATEGORIES[prev]) inCat.value = prev;
+            }
+            if (flCat) {
+                const prevF = flCat.value;
+                flCat.innerHTML = `<option value="ALL">Tüm Ana Kategoriler</option>` + keys.map(k => `<option value="${escapeHTML(k)}">${escapeHTML(k)}</option>`).join('');
+                if (prevF && (prevF === 'ALL' || CATEGORIES[prevF])) flCat.value = prevF;
+            }
+            if (subComp) {
+                const prevS = subComp.value;
+                subComp.innerHTML = keys.map(k => `<option value="${escapeHTML(k)}">${escapeHTML(k)}</option>`).join('');
+                if (prevS && CATEGORIES[prevS]) subComp.value = prevS;
+            }
             updateSubcategoryDropdown();
             updateFilterSubcategoryOptions();
         }
-
         function updateSubcategoryDropdown() {
-            const mainCat = document.getElementById('input-category')?.value;
+            const mainCat = document.getElementById('input-category')?.value || Object.keys(CATEGORIES)[0];
             const subSel = document.getElementById('input-subcategory');
             if (!subSel) return;
-            const predefined = CATEGORIES[mainCat]?.subs || ['Genel'];
-            const existingCustom = appState.expenses.filter(e => e.category === mainCat && e.subcategory).map(e => e.subcategory);
-            subSel.innerHTML = Array.from(new Set([...predefined, ...existingCustom])).map(s => `<option value="${escapeHTML(s)}">${escapeHTML(s)}</option>`).join('');
+            const subs = CATEGORIES[mainCat]?.subs || ['Genel'];
+            subSel.innerHTML = subs.map(s => `<option value="${escapeHTML(s)}">${escapeHTML(s)}</option>`).join('');
         }
-
         function updateFilterSubcategoryOptions() {
-            const filterCat = document.getElementById('filter-category')?.value || 'ALL';
-            const filterSub = document.getElementById('filter-subcategory');
-            if (!filterSub) return;
-            const subs = new Set();
-            appState.expenses.forEach(e => { if ((filterCat === 'ALL' || e.category === filterCat) && e.subcategory) subs.add(e.subcategory); });
-            if (filterCat !== 'ALL' && CATEGORIES[filterCat]) CATEGORIES[filterCat].subs.forEach(s => subs.add(s));
-            filterSub.innerHTML = `<option value="ALL">Tüm Alt Kategoriler</option>` + Array.from(subs).map(s => `<option value="${escapeHTML(s)}">${escapeHTML(s)}</option>`).join('');
+            const fc = document.getElementById('filter-category')?.value || 'ALL';
+            const fs = document.getElementById('filter-subcategory');
+            if (!fs) return;
+            const list = fc === 'ALL'
+                ? Array.from(new Set(Object.values(CATEGORIES).flatMap(c => c.subs || [])))
+                : (CATEGORIES[fc]?.subs || []);
+            fs.innerHTML = `<option value="ALL">Tüm Alt Kategoriler</option>` + list.map(s => `<option value="${escapeHTML(s)}">${escapeHTML(s)}</option>`).join('');
         }
-
-        function toggleCustomSubcatInput() {
-            const el = document.getElementById('input-custom-subcategory');
-            el.classList.toggle('hidden');
-            if (!el.classList.contains('hidden')) el.focus(); else el.value = '';
-        }
-
         function toggleCustomMainCatInput() {
-            document.getElementById('rename-maincat-wrap').classList.add('hidden');
             const w = document.getElementById('custom-maincat-wrap');
-            w.classList.toggle('hidden');
-            if (!w.classList.contains('hidden')) document.getElementById('input-custom-maincategory').focus();
+            w?.classList.toggle('hidden');
+            if (w && !w.classList.contains('hidden')) document.getElementById('input-custom-maincategory')?.focus();
         }
-
-        function toggleRenameMainCatInput() {
-            document.getElementById('custom-maincat-wrap').classList.add('hidden');
-            const w = document.getElementById('rename-maincat-wrap');
-            w.classList.toggle('hidden');
-            if (!w.classList.contains('hidden')) {
-                const i = document.getElementById('input-rename-maincategory');
-                i.value = document.getElementById('input-category').value;
-                i.focus();
-            }
-        }
-
         function addNewMainCategory() {
-            const input = document.getElementById('input-custom-maincategory');
-            const name = input.value.trim();
+            const inp = document.getElementById('input-custom-maincategory');
+            const name = inp?.value.trim();
             if (!name) return;
             if (CATEGORIES[name]) { showToast('Bu ana kategori zaten mevcut.', 'warning'); return; }
             CATEGORIES[name] = { color: SUB_PALETTE[Object.keys(CATEGORIES).length % SUB_PALETTE.length], badge: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30', icon: 'fa-tag', subs: ['Genel'] };
-            try { localStorage.setItem(STORAGE_KEYS.CUSTOM_CATS, JSON.stringify(CATEGORIES)); } catch (e) {}
+            saveCustomCategories();
             populateCategoryControls();
             document.getElementById('input-category').value = name;
             updateSubcategoryDropdown();
-            input.value = '';
-            document.getElementById('custom-maincat-wrap').classList.add('hidden');
+            inp.value = '';
+            document.getElementById('custom-maincat-wrap')?.classList.add('hidden');
             renderFinance();
-            showToast(`"${name}" ana kategorisi eklendi!`, 'success');
+            showToast(`"${name}" kategorisi eklendi.`, 'success');
         }
-
+        function toggleRenameMainCatInput() {
+            const w = document.getElementById('rename-maincat-wrap');
+            w?.classList.toggle('hidden');
+            if (w && !w.classList.contains('hidden')) {
+                const inp = document.getElementById('input-rename-maincategory');
+                if (inp) { inp.value = document.getElementById('input-category')?.value || ''; inp.focus(); }
+            }
+        }
         function renameSelectedMainCategory() {
-            const oldName = document.getElementById('input-category').value;
-            const newName = document.getElementById('input-rename-maincategory').value.trim();
+            const oldName = document.getElementById('input-category')?.value;
+            const newName = document.getElementById('input-rename-maincategory')?.value.trim();
             if (!oldName || !newName || oldName === newName) return;
-            if (CATEGORIES[newName]) { showToast('Bu isimde kategori zaten var.', 'warning'); return; }
-            CATEGORIES[newName] = { ...CATEGORIES[oldName] };
+            if (CATEGORIES[newName]) { showToast('Bu isimde bir kategori zaten var.', 'warning'); return; }
+            CATEGORIES[newName] = CATEGORIES[oldName];
             delete CATEGORIES[oldName];
-            appState.expenses.forEach(e => { if (e.category === oldName) e.category = newName; });
+            appState.expenses.forEach(x => { if (x.category === oldName) x.category = newName; });
             saveExpenses();
-            try { localStorage.setItem(STORAGE_KEYS.CUSTOM_CATS, JSON.stringify(CATEGORIES)); } catch (e) {}
+            saveCustomCategories();
             populateCategoryControls();
             document.getElementById('input-category').value = newName;
             updateSubcategoryDropdown();
-            document.getElementById('rename-maincat-wrap').classList.add('hidden');
+            document.getElementById('rename-maincat-wrap')?.classList.add('hidden');
             renderFinance();
-            showToast(`Kategori "${newName}" olarak güncellendi.`, 'success');
+            showToast(`"${oldName}" → "${newName}" olarak güncellendi.`, 'success');
         }
-
         function deleteSelectedMainCategory() {
-            const name = document.getElementById('input-category').value;
-            if (!name || Object.keys(CATEGORIES).length <= 1) { showToast('En az bir ana kategori kalmalıdır.', 'warning'); return; }
-            const expCount = appState.expenses.filter(e => e.category === name).length;
-            if (expCount > 0) { appState.expenses = appState.expenses.filter(e => e.category !== name); saveExpenses(); }
+            const name = document.getElementById('input-category')?.value;
+            if (!name || Object.keys(CATEGORIES).length <= 1) return;
             delete CATEGORIES[name];
-            try { localStorage.setItem(STORAGE_KEYS.CUSTOM_CATS, JSON.stringify(CATEGORIES)); } catch (e) {}
+            saveCustomCategories();
             populateCategoryControls();
             renderFinance();
-            showToast(`"${name}" silindi.`, 'info');
+            showToast(`"${name}" kategorisi silindi.`, 'info');
         }
-
+        function toggleCustomSubcatInput() {
+            const inp = document.getElementById('input-custom-subcategory');
+            inp?.classList.toggle('hidden');
+            if (inp && !inp.classList.contains('hidden')) inp.focus();
+        }
         function deleteSelectedSubCategory() {
-            const mainCat = document.getElementById('input-category').value;
-            const subName = document.getElementById('input-subcategory').value;
-            if (!mainCat || !subName) return;
-            const expCount = appState.expenses.filter(e => e.category === mainCat && e.subcategory === subName).length;
-            if (expCount > 0) { appState.expenses = appState.expenses.filter(e => !(e.category === mainCat && e.subcategory === subName)); saveExpenses(); }
-            if (CATEGORIES[mainCat]?.subs) {
-                CATEGORIES[mainCat].subs = CATEGORIES[mainCat].subs.filter(s => s !== subName);
-                if (CATEGORIES[mainCat].subs.length === 0) CATEGORIES[mainCat].subs = ['Genel'];
-            }
-            try { localStorage.setItem(STORAGE_KEYS.CUSTOM_CATS, JSON.stringify(CATEGORIES)); } catch (e) {}
+            const mainCat = document.getElementById('input-category')?.value;
+            const subName = document.getElementById('input-subcategory')?.value;
+            if (!mainCat || !subName || !CATEGORIES[mainCat]) return;
+            if (CATEGORIES[mainCat].subs.length <= 1) { showToast('En az bir alt kategori kalmalıdır.', 'warning'); return; }
+            CATEGORIES[mainCat].subs = CATEGORIES[mainCat].subs.filter(s => s !== subName);
+            saveCustomCategories();
             updateSubcategoryDropdown();
             updateFilterSubcategoryOptions();
             renderFinance();
             showToast(`"${subName}" alt kategorisi silindi.`, 'info');
         }
-
         function loadCards() {
             try {
                 const saved = localStorage.getItem(STORAGE_KEYS.CARDS);
@@ -1202,6 +1347,109 @@
         }
         function saveCards() {
             try { localStorage.setItem(STORAGE_KEYS.CARDS, JSON.stringify(appState.cards)); } catch (e) {}
+        }
+        function loadMonthlyBudget() {
+            try {
+                const b = parseFloat(localStorage.getItem(STORAGE_KEYS.BUDGET));
+                if (!isNaN(b) && b > 0) appState.monthlyBudget = b;
+            } catch (e) {}
+        }
+        function loadSavingsState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEYS.SAVINGS);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && typeof parsed === 'object') {
+                        appState.savings = {
+                            yatan: Number(parsed.yatan) || 0,
+                            kok: Number(parsed.kok) || 0,
+                            taksit: Number(parsed.taksit) || 0
+                        };
+                    }
+                }
+            } catch (e) {}
+            const yEl = document.getElementById('input-yatan-maas');
+            const kEl = document.getElementById('input-kok-maas');
+            const tEl = document.getElementById('input-aylik-taksit');
+            if (yEl) yEl.value = appState.savings.yatan || '';
+            if (kEl) kEl.value = appState.savings.kok || '';
+            if (tEl) tEl.value = appState.savings.taksit || '';
+        }
+        function saveSavingsState() {
+            try { localStorage.setItem(STORAGE_KEYS.SAVINGS, JSON.stringify(appState.savings)); } catch (e) {}
+        }
+        function onSavingsInputChange() {
+            appState.savings.yatan = Math.max(0, parseFloat(document.getElementById('input-yatan-maas')?.value) || 0);
+            appState.savings.kok = Math.max(0, parseFloat(document.getElementById('input-kok-maas')?.value) || 0);
+            appState.savings.taksit = Math.max(0, parseFloat(document.getElementById('input-aylik-taksit')?.value) || 0);
+            saveSavingsState();
+            renderSavingsModule();
+        }
+        function renderSavingsModule() {
+            const { yatan, kok, taksit } = appState.savings;
+            const isEqual = Math.abs(yatan - kok) < 0.005;
+            const tasarruf = isEqual ? (yatan * 0.10) : ((yatan - kok) + (kok * 0.10));
+            const kalan = Math.max(0, yatan - tasarruf);
+            const maxTaksit25 = kalan * 0.25;
+            const taksitOran = kalan > 0 ? (taksit / kalan) * 100 : (taksit > 0 ? 100 : 0);
+            const isOverLimit = taksit > maxTaksit25 && taksit > 0;
+            const yatanOran = yatan > 0 ? ((tasarruf / yatan) * 100).toFixed(1).replace('.', ',') : '0';
+
+            const badgeEl = document.getElementById('savings-formula-badge');
+            if (badgeEl) {
+                badgeEl.textContent = isEqual ? 'Kural: Yatan = Kök (%10)' : 'Kural: (Yatan - Kök) + Kök %10';
+            }
+            const amtEl = document.getElementById('sav-amount-text');
+            const rateEl = document.getElementById('sav-rate-text');
+            const remEl = document.getElementById('sav-remaining-text');
+            const maxEl = document.getElementById('sav-max-installment-text');
+            const pctEl = document.getElementById('sav-installment-pct-text');
+            const subEl = document.getElementById('sav-installment-status-sub');
+            const cardEl = document.getElementById('sav-status-card');
+            const warnEl = document.getElementById('sav-warning-banner');
+            const warnTxtEl = document.getElementById('sav-warning-text');
+
+            if (amtEl) amtEl.textContent = formatTRY(tasarruf);
+            if (rateEl) rateEl.textContent = `Yatan maaşın %${yatanOran}'i`;
+            if (remEl) remEl.textContent = formatTRY(kalan);
+            if (maxEl) maxEl.textContent = formatTRY(maxTaksit25);
+            if (pctEl) {
+                pctEl.textContent = `%${taksitOran.toFixed(1).replace('.', ',')}`;
+                pctEl.className = `font-mono text-base sm:text-lg font-extrabold mt-0.5 ${isOverLimit ? 'text-rose-400' : 'text-emerald-400'}`;
+            }
+            if (subEl) {
+                subEl.textContent = isOverLimit ? `Limit aşıldı (+${formatTRY(taksit - maxTaksit25)})` : 'Güvenli aralıkta (≤ %25)';
+                subEl.className = `text-[10px] mt-0.5 ${isOverLimit ? 'text-rose-300 font-bold' : 'text-emerald-300'}`;
+            }
+            if (cardEl) {
+                cardEl.className = isOverLimit
+                    ? 'rounded-2xl p-3 bg-rose-500/15 border border-rose-500/60'
+                    : 'sub-card rounded-2xl p-3 border border-emerald-500/35';
+            }
+            if (warnEl && warnTxtEl) {
+                warnEl.classList.toggle('hidden', !isOverLimit);
+                if (isOverLimit) {
+                    warnTxtEl.textContent = `Dikkat: Aylık taksit tutarınız (${formatTRY(taksit)}), tasarruftan sonra kalan tutarın %25 sınırını (${formatTRY(maxTaksit25)}) ${formatTRY(taksit - maxTaksit25)} aşıyor!`;
+                }
+            }
+        }
+        function toggleBudgetEdit() {
+            const w = document.getElementById('budget-edit-wrap');
+            w.classList.toggle('hidden');
+            if (!w.classList.contains('hidden')) {
+                const inp = document.getElementById('input-monthly-budget');
+                inp.value = appState.monthlyBudget;
+                inp.focus();
+            }
+        }
+        function saveMonthlyBudget() {
+            const val = parseFloat(document.getElementById('input-monthly-budget').value);
+            if (isNaN(val) || val <= 0) return;
+            appState.monthlyBudget = val;
+            try { localStorage.setItem(STORAGE_KEYS.BUDGET, String(val)); } catch (e) {}
+            document.getElementById('budget-edit-wrap').classList.add('hidden');
+            renderFinance();
+            showToast(`Aylık bütçe limiti ${formatTRY(val)} olarak güncellendi.`, 'success');
         }
         function populateCardControls() {
             const opts = appState.cards.map(c => `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).join('');
@@ -1791,6 +2039,20 @@
             document.getElementById('split-meal-bar').style.width = `${total > 0 ? mp : 33}%`;
             document.getElementById('split-cash-bar').style.width = `${total > 0 ? kp : 33}%`;
 
+            const curYm = new Date().toISOString().slice(0, 7);
+            const curMonthSpent = appState.expenses.filter(x => x.date.startsWith(curYm)).reduce((s, x) => s + x.amount, 0);
+            const bLimit = appState.monthlyBudget || 15000;
+            const bPct = Math.round((curMonthSpent / bLimit) * 100);
+            const bLabelEl = document.getElementById('budget-target-label');
+            const bTextEl = document.getElementById('budget-usage-text');
+            const bBarEl = document.getElementById('budget-progress-bar');
+            if (bLabelEl) bLabelEl.textContent = formatTRY(bLimit);
+            if (bTextEl) bTextEl.textContent = `${formatTRY(curMonthSpent)} / %${bPct} kullanıldı`;
+            if (bBarEl) {
+                bBarEl.style.width = `${Math.min(100, bPct)}%`;
+                bBarEl.className = `h-full transition-all duration-300 ${bPct >= 100 ? 'bg-rose-500' : (bPct >= 80 ? 'bg-amber-500' : 'bg-emerald-500')}`;
+            }
+
             const cardMap = {};
             appState.cards.forEach(c => cardMap[c] = 0);
             expenses.filter(x => x.method === 'Kart').forEach(x => {
@@ -2072,6 +2334,56 @@
             showToast('Harcamalar, görevler, Kuran yer imi ve ayarlar yedeklendi.', 'success');
         }
         function downloadJSON() { downloadFullBackup(); }
+        function buildBackupObject() {
+            loadQuranBookmarkOnly();
+            return {
+                backupVersion: 2,
+                exportedAt: new Date().toISOString(),
+                expenses: appState.expenses,
+                categories: CATEGORIES,
+                cards: appState.cards,
+                monthlyBudget: appState.monthlyBudget,
+                savings: appState.savings,
+                tasks: appState.tasks,
+                quranBookmark: appState.quran.bookmark,
+                location: appState.location,
+                alarms: appState.alarms,
+                alarmLeads: appState.alarmLeads
+            };
+        }
+        function openSyncModal() {
+            const payload = buildBackupObject();
+            const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+            document.getElementById('sync-export-text').value = encoded;
+            document.getElementById('sync-import-text').value = '';
+            document.getElementById('sync-modal').classList.remove('hidden');
+        }
+        function closeSyncModal() { document.getElementById('sync-modal').classList.add('hidden'); }
+        function copySyncCode() {
+            const ta = document.getElementById('sync-export-text');
+            ta.select();
+            document.execCommand('copy');
+            showToast('Aktarım kodu kopyalandı! WhatsApp veya e-posta ile diğer cihaza gönderip yapıştırabilirsiniz.', 'success');
+        }
+        function applySyncCode() {
+            const rawCode = document.getElementById('sync-import-text').value.trim();
+            if (!rawCode) { showToast('Lütfen önce diğer cihazdan gelen kodu yapıştırın.', 'warning'); return; }
+            try {
+                const jsonStr = rawCode.startsWith('{') ? rawCode : decodeURIComponent(escape(atob(rawCode)));
+                const parsed = JSON.parse(jsonStr);
+                if (parsed.categories) { Object.assign(CATEGORIES, parsed.categories); try { localStorage.setItem(STORAGE_KEYS.CUSTOM_CATS, JSON.stringify(CATEGORIES)); } catch (e) {} populateCategoryControls(); }
+                if (Array.isArray(parsed.cards) && parsed.cards.length) { appState.cards = parsed.cards; saveCards(); populateCardControls(); }
+                if (parsed.monthlyBudget) { appState.monthlyBudget = parsed.monthlyBudget; try { localStorage.setItem(STORAGE_KEYS.BUDGET, String(parsed.monthlyBudget)); } catch (e) {} }
+                if (parsed.savings) { appState.savings = parsed.savings; saveSavingsState(); loadSavingsState(); renderSavingsModule(); }
+                if (Array.isArray(parsed.expenses)) { appState.expenses = parsed.expenses; saveExpenses(); }
+                if (Array.isArray(parsed.tasks)) { appState.tasks = parsed.tasks; saveTasks(); }
+                if (parsed.quranBookmark) { appState.quran.bookmark = parsed.quranBookmark; try { localStorage.setItem(STORAGE_KEYS.QURAN_BOOKMARK, JSON.stringify(parsed.quranBookmark)); } catch (e) {} updateBookmarkLabel(); }
+                if (parsed.location) syncLocationModules(parsed.location);
+                updateSubcategoryDropdown(); updateFilterSubcategoryOptions(); renderFinance(); renderTasks();
+                closeSyncModal();
+                showToast('Tüm harcamalar, görevler ve Kuran yer imi bu cihaza aktarıldı!', 'success');
+            } catch (e) { showToast('Geçersiz aktarım kodu. Lütfen kodun tamamını yapıştırın.', 'error'); }
+        }
         function triggerDownload(c, n, m) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([c], { type: m })); a.download = n; a.click(); }
 
         function setActiveSection(tab) {
@@ -2087,6 +2399,8 @@
             document.getElementById('card-qibla')?.classList.toggle('hidden', tab !== 'prayer');
 
             document.getElementById('section-kpi').classList.toggle('hidden', tab === 'prayer' || tab === 'tasks');
+            document.getElementById('section-budget-sync')?.classList.toggle('hidden', tab === 'prayer' || tab === 'tasks');
+            document.getElementById('section-savings')?.classList.toggle('hidden', tab !== 'finance');
             document.getElementById('section-finance-entry').classList.toggle('hidden', tab === 'prayer');
 
             const expForm = document.getElementById('card-expense-form');
