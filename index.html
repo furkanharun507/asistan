@@ -1144,6 +1144,13 @@
                 const exp = localStorage.getItem(STORAGE_KEYS.EXPENSES);
                 appState.expenses = exp ? JSON.parse(exp) : [...SAMPLE_EXPENSES];
                 if (!Array.isArray(appState.expenses) || !appState.expenses.length) appState.expenses = [...SAMPLE_EXPENSES];
+                appState.expenses = appState.expenses.map(item => ({
+                    ...item,
+                    category: cleanCSVText(item.category) || 'Gıda',
+                    subcategory: cleanCSVText(item.subcategory) || 'Genel',
+                    method: cleanCSVText(item.method) || 'Kart',
+                    note: cleanCSVText(item.note) || 'Harcama'
+                }));
                 const tsk = localStorage.getItem(STORAGE_KEYS.TASKS);
                 appState.tasks = tsk ? JSON.parse(tsk) : [
                     { id: 1, title: 'Günlük harcama fişlerini kontrol et', priority: 'urgent', dueAt: formatDateTimeLocal(new Date(Date.now() + 20 * 60000)), leadMinutes: 15, daily: true, completed: false, alerted: false },
@@ -1617,6 +1624,30 @@
             doughnutChartInstance = new Chart(ctx, { type: 'doughnut', data: { labels: rows.map(r=>r[0]), datasets: [{ data: rows.map(r=>r[1]), backgroundColor: rows.map(r=>r[2]), borderColor: '#0f172a', borderWidth: 2 }] }, options: { responsive: true, maintainAspectRatio: false, cutout: '66%', plugins: { legend: { display: false } } } });
         }
 
+        function cleanCSVText(val) {
+            return String(val || '').replace(/^"+|"+$/g, '').replace(/""/g, '"').trim();
+        }
+
+        function parseCSVLine(line, delimiter) {
+            const result = [];
+            let cur = '';
+            let inQuotes = false;
+            for (let i = 0; i < line.length; i++) {
+                const ch = line[i];
+                if (ch === '"') {
+                    if (inQuotes && line[i + 1] === '"') { cur += '"'; i++; }
+                    else { inQuotes = !inQuotes; }
+                } else if (ch === delimiter && !inQuotes) {
+                    result.push(cur.trim());
+                    cur = '';
+                } else {
+                    cur += ch;
+                }
+            }
+            result.push(cur.trim());
+            return result.map(cleanCSVText);
+        }
+
         function handleImportFile(event) {
             const file = event.target.files[0]; if (!file) return;
             const r = new FileReader();
@@ -1676,7 +1707,7 @@
                             return;
                         }
                         let items = Array.isArray(parsed) ? parsed : [];
-                        items = items.map((it, i) => ({ id: it.id || Date.now()+i, date: it.date || it.Tarih || '2026-12-18', category: it.category || it.Kategori || 'Gıda', subcategory: it.subcategory || 'Genel', method: it.method || 'Kart', note: it.note || 'İçe Aktarılan', amount: parseFloat(it.amount || 0) })).filter(x => x.amount > 0);
+                        items = items.map((it, i) => ({ id: it.id || Date.now()+i, date: cleanCSVText(it.date || it.Tarih) || '2026-12-18', category: cleanCSVText(it.category || it.Kategori) || 'Gıda', subcategory: cleanCSVText(it.subcategory) || 'Genel', method: cleanCSVText(it.method) || 'Kart', note: cleanCSVText(it.note) || 'İçe Aktarılan', amount: parseFloat(it.amount || 0) })).filter(x => x.amount > 0);
                         if (!items.length) { showToast('Geçerli kayıt bulunamadı.', 'warning'); return; }
                         appState.expenses = [...items, ...appState.expenses]; saveExpenses(); renderFinance();
                         showToast(`${items.length} harcama kaydı aktarıldı.`, 'success');
@@ -1685,14 +1716,25 @@
                     }
                     let items = [];
                     const lines = raw.replace(/^\uFEFF/,'').split(/\r?\n/).filter(Boolean);
+                    const delimiter = lines[0].includes(';') ? ';' : (lines[0].includes('\t') ? '\t' : ',');
                     for (let i = 1; i < lines.length; i++) {
-                        const c = lines[i].split(lines[0].includes(';') ? ';' : ',').map(s => s.replace(/^"|"$/g,'').trim());
-                        const amt = parseFloat(String(c[c.length-1]).replace(',','.'));
-                        if (!isNaN(amt) && amt > 0) items.push({ id: Date.now()+i, date: c[0] || '2026-12-18', category: c[1] || 'Gıda', subcategory: c.length>=6?c[2]:'Genel', method: c.length>=6?c[3]:'Kart', note: c.length>=6?c[4]:c[1], amount: amt });
+                        const c = parseCSVLine(lines[i], delimiter);
+                        const amt = parseFloat(String(c[c.length-1]).replace(/[^\d.,-]/g,'').replace(',','.'));
+                        if (!isNaN(amt) && amt > 0) {
+                            items.push({
+                                id: Date.now() + i,
+                                date: c[0] || '2026-12-18',
+                                category: c[1] || 'Gıda',
+                                subcategory: c.length >= 6 ? (c[2] || 'Genel') : 'Genel',
+                                method: c.length >= 6 ? (c[3] || 'Kart') : 'Kart',
+                                note: c.length >= 6 ? (c[4] || c[1]) : (c[2] || c[1]),
+                                amount: amt
+                            });
+                        }
                     }
                     if (!items.length) { showToast('Geçerli kayıt bulunamadı.', 'warning'); return; }
                     appState.expenses = [...items, ...appState.expenses]; saveExpenses(); renderFinance();
-                    showToast(`${items.length} kayıt aktarıldı.`, 'success');
+                    showToast(`${items.length} kayıt temiz şekilde aktarıldı.`, 'success');
                 } catch (err) { showToast('Dosya okunamadı.', 'error'); }
                 event.target.value = '';
             };
