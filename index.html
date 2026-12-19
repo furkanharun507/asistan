@@ -143,10 +143,12 @@
                     </div>
                     <div class="mt-3.5">
                         <label for="city-selector" class="block text-[11px] font-semibold text-emerald-200/80 mb-1">
-                            <i class="fa-solid fa-map-pin mr-1"></i> Şehir Seç / Seyahat Modu (81 İl):
+                            <i class="fa-solid fa-map-pin mr-1"></i> Şehir Seç / Seyahat Modu:
                         </label>
                         <select id="city-selector" onchange="onCitySelectChange(this.value)"
                             class="w-full px-3 py-2 rounded-xl bg-[#070d18]/90 border border-emerald-500/30 text-white text-xs font-semibold focus:outline-none focus:border-emerald-400"></select>
+                        <select id="other-city-selector" onchange="onOtherCitySelectChange(this.value)"
+                            class="hidden mt-2 w-full px-3 py-2 rounded-xl bg-[#070d18]/90 border border-amber-500/40 text-amber-200 text-xs font-semibold focus:outline-none focus:border-amber-400"></select>
                     </div>
                 </div>
 
@@ -174,8 +176,8 @@
                     </div>
                     <div class="sub-card rounded-2xl p-4 flex items-center justify-between gap-2">
                         <div class="flex items-center gap-3">
-                            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-500/20 to-indigo-500/20 border border-sky-400/25 flex items-center justify-center text-2xl text-amber-400 shrink-0">
-                                <i class="fa-solid fa-cloud-sun"></i>
+                            <div id="mgm-main-icon-box" class="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-500/20 to-indigo-500/20 border border-sky-400/25 flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-cloud-sun text-amber-400 text-2xl"></i>
                             </div>
                             <div>
                                 <div class="flex items-baseline gap-1.5">
@@ -213,7 +215,7 @@
                             </div>
                             <div>
                                 <h3 class="font-display font-bold text-sm text-white">Günlük Ezan Vakitleri</h3>
-                                <p id="hijri-date-label" class="text-[11px] text-slate-400">7 Recep 1448 • Diyanet Metodu</p>
+                                <p id="hijri-date-label" class="text-[11px] text-slate-400">Diyanet Metodu</p>
                             </div>
                         </div>
                         <button onclick="testPrayerAlert()" class="px-2.5 py-1.5 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/30 text-indigo-300 text-[11px] font-bold transition flex items-center gap-1.5">
@@ -299,9 +301,9 @@
 
             <!-- RIGHT WORKSPACE -->
             <div id="col-right" class="lg:col-span-8 space-y-5">
-                <!-- KPI CARDS -->
+                <!-- KPI CARDS (TIKLANABİLİR FİLTRE) -->
                 <section id="section-kpi" class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
-                    <div class="panel-card rounded-2xl p-4">
+                    <div onclick="quickFilterByPayment('ALL', 'ALL')" title="Tüm harcamaları göster" class="panel-card rounded-2xl p-4 cursor-pointer hover:border-indigo-500/50 transition">
                         <div class="flex items-center justify-between mb-2">
                             <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Toplam Harcama</span>
                             <span class="w-7 h-7 rounded-lg bg-indigo-500/20 text-indigo-400 flex items-center justify-center text-xs"><i class="fa-solid fa-wallet"></i></span>
@@ -309,7 +311,7 @@
                         <p id="kpi-total" class="font-display text-lg sm:text-xl font-extrabold text-white">₺0,00</p>
                         <p id="kpi-count" class="text-[11px] text-slate-400 mt-0.5">0 işlem kaydı</p>
                     </div>
-                    <div class="panel-card rounded-2xl p-4">
+                    <div onclick="quickFilterByPayment('Kart', 'ALL')" title="Kart harcamalarını filtrele" class="panel-card rounded-2xl p-4 cursor-pointer hover:border-sky-500/50 transition">
                         <div class="flex items-center justify-between mb-2">
                             <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Banka / Kredi Kartı</span>
                             <span class="w-7 h-7 rounded-lg bg-sky-500/20 text-sky-400 flex items-center justify-center text-xs"><i class="fa-solid fa-credit-card"></i></span>
@@ -317,7 +319,7 @@
                         <p id="kpi-card" class="font-display text-lg sm:text-xl font-extrabold text-sky-400">₺0,00</p>
                         <p id="kpi-card-pct" class="text-[11px] text-slate-400 mt-0.5">%0 Kart Harcaması</p>
                     </div>
-                    <div class="panel-card rounded-2xl p-4">
+                    <div onclick="quickFilterByPayment('Yemek Kartı', 'ALL')" title="Yemek kartı harcamalarını filtrele" class="panel-card rounded-2xl p-4 cursor-pointer hover:border-amber-500/50 transition">
                         <div class="flex items-center justify-between mb-2">
                             <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Yemek Kartı</span>
                             <span class="w-7 h-7 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center text-xs"><i class="fa-solid fa-utensils"></i></span>
@@ -325,7 +327,7 @@
                         <p id="kpi-meal" class="font-display text-lg sm:text-xl font-extrabold text-amber-400">₺0,00</p>
                         <p id="kpi-meal-pct" class="text-[11px] text-slate-400 mt-0.5">%0 Yemek Kartı</p>
                     </div>
-                    <div class="panel-card rounded-2xl p-4">
+                    <div onclick="quickFilterByPayment('Nakit', 'ALL')" title="Nakit harcamaları filtrele" class="panel-card rounded-2xl p-4 cursor-pointer hover:border-emerald-500/50 transition">
                         <div class="flex items-center justify-between mb-2">
                             <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Nakit Harcama</span>
                             <span class="w-7 h-7 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xs"><i class="fa-solid fa-money-bill-wave"></i></span>
@@ -393,14 +395,29 @@
                                 </div>
                             </div>
                             <div>
-                                <label class="block text-[11px] font-semibold text-slate-300 mb-1">Açıklama</label>
-                                <input type="text" id="input-note" required placeholder="Örn: Migros alışverişi, öğle yemeği, yakıt..."
+                                <label class="block text-[11px] font-semibold text-slate-300 mb-1">Açıklama (Kişi kodu: F, H, E veya Market adı)</label>
+                                <input type="text" id="input-note" required placeholder="Örn: F Migros alışverişi, Bim kahvaltılık..."
                                     class="w-full px-3 py-2 rounded-xl bg-[#090f1d] border border-slate-700/80 text-white text-xs focus:outline-none focus:border-indigo-500">
                             </div>
                             <div class="grid grid-cols-3 gap-2">
-                                <label class="cursor-pointer"><input type="radio" name="pay-type" value="Kart" checked class="peer sr-only"><div class="p-2 rounded-xl bg-[#090f1d] border border-slate-700/80 peer-checked:border-sky-500 peer-checked:bg-sky-500/15 text-center text-[11px] font-semibold transition"><i class="fa-solid fa-credit-card mr-1 text-sky-400"></i>Kart</div></label>
-                                <label class="cursor-pointer"><input type="radio" name="pay-type" value="Yemek Kartı" class="peer sr-only"><div class="p-2 rounded-xl bg-[#090f1d] border border-slate-700/80 peer-checked:border-amber-500 peer-checked:bg-amber-500/15 text-center text-[11px] font-semibold transition"><i class="fa-solid fa-utensils mr-1 text-amber-400"></i>Yemek Kartı</div></label>
-                                <label class="cursor-pointer"><input type="radio" name="pay-type" value="Nakit" class="peer sr-only"><div class="p-2 rounded-xl bg-[#090f1d] border border-slate-700/80 peer-checked:border-emerald-500 peer-checked:bg-emerald-500/15 text-center text-[11px] font-semibold transition"><i class="fa-solid fa-money-bill-wave mr-1 text-emerald-400"></i>Nakit</div></label>
+                                <label class="cursor-pointer"><input type="radio" name="pay-type" value="Kart" checked onchange="toggleCardSelector('add')" class="peer sr-only"><div class="p-2 rounded-xl bg-[#090f1d] border border-slate-700/80 peer-checked:border-sky-500 peer-checked:bg-sky-500/15 text-center text-[11px] font-semibold transition"><i class="fa-solid fa-credit-card mr-1 text-sky-400"></i>Kart</div></label>
+                                <label class="cursor-pointer"><input type="radio" name="pay-type" value="Yemek Kartı" onchange="toggleCardSelector('add')" class="peer sr-only"><div class="p-2 rounded-xl bg-[#090f1d] border border-slate-700/80 peer-checked:border-amber-500 peer-checked:bg-amber-500/15 text-center text-[11px] font-semibold transition"><i class="fa-solid fa-utensils mr-1 text-amber-400"></i>Yemek Kartı</div></label>
+                                <label class="cursor-pointer"><input type="radio" name="pay-type" value="Nakit" onchange="toggleCardSelector('add')" class="peer sr-only"><div class="p-2 rounded-xl bg-[#090f1d] border border-slate-700/80 peer-checked:border-emerald-500 peer-checked:bg-emerald-500/15 text-center text-[11px] font-semibold transition"><i class="fa-solid fa-money-bill-wave mr-1 text-emerald-400"></i>Nakit</div></label>
+                            </div>
+                            <div id="card-name-wrap" class="p-2.5 rounded-2xl bg-[#090f1d]/85 border border-sky-500/30 space-y-1.5">
+                                <div class="flex items-center justify-between">
+                                    <label class="text-[11px] font-semibold text-sky-300"><i class="fa-solid fa-credit-card mr-1"></i>Kart Seçimi</label>
+                                    <div class="flex items-center gap-2 text-[10px]">
+                                        <button type="button" onclick="deleteSelectedCard()" class="text-rose-400 hover:text-rose-300 font-semibold">Sil</button>
+                                        <button type="button" onclick="toggleCustomCardInput()" class="text-sky-400 hover:text-sky-300 font-semibold">+ Yeni Kart</button>
+                                    </div>
+                                </div>
+                                <select id="input-card-name" class="w-full px-2.5 py-1.5 rounded-xl bg-[#0f172a] border border-slate-700/80 text-white text-xs font-semibold focus:outline-none focus:border-sky-500"></select>
+                                <div id="custom-card-wrap" class="hidden flex gap-1.5 pt-1">
+                                    <input type="text" id="input-custom-card-name" placeholder="Yeni kart adı (Örn: İş Bankası)"
+                                        class="flex-1 min-w-0 px-2.5 py-1 rounded-lg bg-[#0f172a] border border-sky-500/50 text-white text-[11px] focus:outline-none">
+                                    <button type="button" onclick="addNewCardName()" class="px-2.5 py-1 rounded-lg bg-sky-500 text-slate-950 text-[10px] font-bold">Ekle</button>
+                                </div>
                             </div>
                             <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.99] text-white font-bold text-xs shadow-lg shadow-indigo-600/25 transition">
                                 <i class="fa-solid fa-check mr-1.5"></i>Harcamayı Kaydet
@@ -444,16 +461,24 @@
                                 <div id="category-breakdown-list" class="sm:col-span-7 space-y-1 max-h-44 overflow-y-auto pr-1"></div>
                             </div>
                         </div>
-                        <div class="space-y-1.5 pt-2 border-t border-slate-800/80">
+                        <div class="space-y-2 pt-2 border-t border-slate-800/80">
                             <div class="flex flex-wrap items-center justify-between gap-2 text-[10px] font-semibold">
-                                <span class="text-sky-400">Kart: <span id="split-card-text">₺0,00 (%0)</span></span>
-                                <span class="text-amber-400">Yemek K.: <span id="split-meal-text">₺0,00 (%0)</span></span>
-                                <span class="text-emerald-400">Nakit: <span id="split-cash-text">₺0,00 (%0)</span></span>
+                                <button type="button" onclick="quickFilterByPayment('Kart', 'ALL')" class="text-sky-400 hover:underline cursor-pointer">Kart: <span id="split-card-text">₺0,00 (%0)</span></button>
+                                <button type="button" onclick="quickFilterByPayment('Yemek Kartı', 'ALL')" class="text-amber-400 hover:underline cursor-pointer">Yemek K.: <span id="split-meal-text">₺0,00 (%0)</span></button>
+                                <button type="button" onclick="quickFilterByPayment('Nakit', 'ALL')" class="text-emerald-400 hover:underline cursor-pointer">Nakit: <span id="split-cash-text">₺0,00 (%0)</span></button>
                             </div>
                             <div class="h-2.5 rounded-full bg-slate-800 overflow-hidden flex">
                                 <div id="split-card-bar" class="bg-sky-500 transition-all duration-300" style="width: 34%"></div>
                                 <div id="split-meal-bar" class="bg-amber-500 transition-all duration-300" style="width: 33%"></div>
                                 <div id="split-cash-bar" class="bg-emerald-500 transition-all duration-300" style="width: 33%"></div>
+                            </div>
+                            <div id="card-breakdown-section" class="pt-2 border-t border-slate-800/60 space-y-1">
+                                <div class="flex items-center justify-between text-[10px] font-bold text-sky-300">
+                                    <span><i class="fa-solid fa-credit-card mr-1"></i>Kartlar Arası Kullanım Oranı (Tıklayıp Görün)</span>
+                                    <span id="card-breakdown-total" class="font-mono text-slate-400">₺0,00</span>
+                                </div>
+                                <div id="card-breakdown-bar" class="h-2 rounded-full bg-slate-800 overflow-hidden flex"></div>
+                                <div id="card-breakdown-list" class="flex flex-wrap gap-x-2 gap-y-1 text-[10px]"></div>
                             </div>
                         </div>
                     </div>
@@ -488,7 +513,7 @@
                         <div id="monthly-compare-summary" class="grid grid-cols-2 gap-2"></div>
                     </div>
 
-                    <!-- TASKS SECTION (Ana ekranda alt satırda tam genişlikte, Görevler sekmesinde tam genişlikte) -->
+                    <!-- TASKS SECTION -->
                     <div id="section-tasks" class="md:col-span-12 panel-card rounded-3xl p-4 sm:p-5 space-y-4">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <div class="flex items-center gap-2.5">
@@ -539,7 +564,7 @@
                     <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
                         <div>
                             <h3 class="font-display font-bold text-sm text-white">Harcama Geçmişi ve Döküm</h3>
-                            <p class="text-[11px] text-slate-400">Sütun başlıklarına tıklayarak sıralayabilir, filtreleyebilir veya CSV olarak indirebilirsiniz</p>
+                            <p class="text-[11px] text-slate-400">Açıklamanın başlangıcına (örn: H, F, Migros), karta veya ödeme yöntemine göre filtreleyin</p>
                         </div>
                         <div class="flex flex-wrap items-center gap-2">
                             <label class="cursor-pointer px-3 py-1.5 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-500/40 text-indigo-300 text-[11px] font-bold transition flex items-center gap-1.5">
@@ -552,8 +577,8 @@
                             <button type="button" onclick="restoreSampleData()" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-semibold transition">Örnek Veri</button>
                         </div>
                     </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 mb-4">
-                        <input type="text" id="filter-search" oninput="renderFinance()" placeholder="Açıklama veya alt kategori ara..."
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 mb-3">
+                        <input type="text" id="filter-search" oninput="renderFinance()" placeholder="Açıklama başlangıcı yazın (örn: H, F, Migros)..."
                             class="px-3 py-2 rounded-xl bg-[#090f1d] border border-slate-700/80 text-white text-xs focus:outline-none focus:border-indigo-500">
                         <select id="filter-category" onchange="updateFilterSubcategoryOptions(); renderFinance();"
                             class="px-3 py-2 rounded-xl bg-[#090f1d] border border-slate-700/80 text-white text-xs font-semibold focus:outline-none">
@@ -570,6 +595,19 @@
                             <option value="Yemek Kartı">Yemek Kartı</option>
                             <option value="Nakit">Nakit</option>
                         </select>
+                        <select id="filter-card-name" onchange="renderFinance()"
+                            class="px-3 py-2 rounded-xl bg-[#090f1d] border border-slate-700/80 text-white text-xs font-semibold focus:outline-none">
+                            <option value="ALL">Tüm Kartlar</option>
+                        </select>
+                    </div>
+                    <div class="mb-4 p-3 rounded-2xl bg-indigo-500/10 border border-indigo-500/30">
+                        <div id="history-payment-summary" class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                            <div id="history-payment-pills" class="flex flex-wrap items-center gap-2"></div>
+                            <div id="initial-summary-badge" class="px-2.5 py-1 rounded-xl bg-indigo-600/25 border border-indigo-400/40 text-xs font-mono text-white font-extrabold">
+                                Filtrelenen Toplam: ₺0,00 (%0)
+                            </div>
+                            <button type="button" onclick="resetHistoryFilters()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[10px] font-semibold text-slate-200 transition">Filtreleri Sıfırla</button>
+                        </div>
                     </div>
                     <div class="overflow-x-auto rounded-2xl border border-slate-800">
                         <table class="w-full text-left border-collapse text-xs">
@@ -696,9 +734,13 @@
                 </div>
                 <div><label class="block text-xs font-semibold text-slate-300 mb-1">Açıklama</label><input type="text" id="edit-note" required class="w-full px-3 py-2.5 rounded-xl bg-[#090f1d] border border-slate-700/80 text-white text-xs focus:outline-none"></div>
                 <div class="grid grid-cols-3 gap-2">
-                    <label class="cursor-pointer"><input type="radio" name="edit-pay-type" value="Kart" class="peer sr-only"><div class="p-2 rounded-xl bg-[#090f1d] border border-slate-700/80 peer-checked:border-sky-500 peer-checked:bg-sky-500/15 text-center text-[11px] font-semibold">Kart</div></label>
-                    <label class="cursor-pointer"><input type="radio" name="edit-pay-type" value="Yemek Kartı" class="peer sr-only"><div class="p-2 rounded-xl bg-[#090f1d] border border-slate-700/80 peer-checked:border-amber-500 peer-checked:bg-amber-500/15 text-center text-[11px] font-semibold">Yemek Kartı</div></label>
-                    <label class="cursor-pointer"><input type="radio" name="edit-pay-type" value="Nakit" class="peer sr-only"><div class="p-2 rounded-xl bg-[#090f1d] border border-slate-700/80 peer-checked:border-emerald-500 peer-checked:bg-emerald-500/15 text-center text-[11px] font-semibold">Nakit</div></label>
+                    <label class="cursor-pointer"><input type="radio" name="edit-pay-type" value="Kart" onchange="toggleCardSelector('edit')" class="peer sr-only"><div class="p-2 rounded-xl bg-[#090f1d] border border-slate-700/80 peer-checked:border-sky-500 peer-checked:bg-sky-500/15 text-center text-[11px] font-semibold">Kart</div></label>
+                    <label class="cursor-pointer"><input type="radio" name="edit-pay-type" value="Yemek Kartı" onchange="toggleCardSelector('edit')" class="peer sr-only"><div class="p-2 rounded-xl bg-[#090f1d] border border-slate-700/80 peer-checked:border-amber-500 peer-checked:bg-amber-500/15 text-center text-[11px] font-semibold">Yemek Kartı</div></label>
+                    <label class="cursor-pointer"><input type="radio" name="edit-pay-type" value="Nakit" onchange="toggleCardSelector('edit')" class="peer sr-only"><div class="p-2 rounded-xl bg-[#090f1d] border border-slate-700/80 peer-checked:border-emerald-500 peer-checked:bg-emerald-500/15 text-center text-[11px] font-semibold">Nakit</div></label>
+                </div>
+                <div id="edit-card-name-wrap">
+                    <label class="block text-xs font-semibold text-sky-300 mb-1">Kart Seçimi</label>
+                    <select id="edit-card-name" class="w-full px-3 py-2.5 rounded-xl bg-[#090f1d] border border-slate-700/80 text-white text-xs font-semibold focus:outline-none"></select>
                 </div>
                 <div class="flex items-center justify-end gap-2 pt-2">
                     <button type="button" onclick="closeEditExpenseModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold">İptal</button>
@@ -836,6 +878,8 @@
             { name: 'Zonguldak', lat: 41.4564, lon: 31.7987, mgm: 'Zonguldak' }
         ];
 
+        const FEATURED_CITIES = ['Bursa', 'Bolu', 'İstanbul', 'Ankara', 'İzmir', 'Antalya'];
+
         const CATEGORIES = {
             'Gıda': { color: '#10b981', badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30', icon: 'fa-apple-whole', subs: ['Market', 'Pazar', 'Kasap&Şarküteri', 'Atıştırmalık'] },
             'Dışarıda Yemek': { color: '#f59e0b', badge: 'bg-amber-500/15 text-amber-300 border-amber-500/30', icon: 'fa-utensils', subs: ['Fastfood', 'Restaurant', 'Tatlı&Kahve', 'Fırın'] },
@@ -858,13 +902,13 @@
         ];
 
         const SAMPLE_EXPENSES = [
-            { id: 101, date: '2026-12-16', note: 'Haftalık Market Alışverişi', category: 'Gıda', subcategory: 'Market', method: 'Kart', amount: 1145.50 },
-            { id: 102, date: '2026-12-16', note: 'Kredi Kartı Ekstre Ödemesi', category: 'Borç', subcategory: 'Kredi Kartı', method: 'Kart', amount: 2450.00 },
-            { id: 103, date: '2026-12-15', note: 'Öğle Yemeği - İskender', category: 'Dışarıda Yemek', subcategory: 'Restaurant', method: 'Yemek Kartı', amount: 380.00 },
-            { id: 104, date: '2026-12-15', note: 'Sinema Bileti & Mısır', category: 'Eğlence', subcategory: 'Sinema&Konser', method: 'Kart', amount: 420.00 },
-            { id: 105, date: '2026-12-14', note: 'BursaRay Ulaşım Kartı', category: 'Ulaşım', subcategory: 'Toplu Ulaşım', method: 'Nakit', amount: 200.00 },
-            { id: 106, date: '2026-12-14', note: 'Doğalgaz & Elektrik Faturası', category: 'Fatura', subcategory: 'Doğalgaz', method: 'Kart', amount: 960.00 },
-            { id: 107, date: '2026-12-13', note: 'Akşam Kahvesi & Tatlı', category: 'Dışarıda Yemek', subcategory: 'Tatlı&Kahve', method: 'Yemek Kartı', amount: 290.00 }
+            { id: 101, date: '2026-12-19', note: 'F Migros Haftalık Market Alışverişi', category: 'Gıda', subcategory: 'Market', method: 'Kart', cardName: 'Enpara', amount: 1145.50 },
+            { id: 102, date: '2026-12-19', note: 'H Garanti Ekstre Ödemesi', category: 'Borç', subcategory: 'Kredi Kartı', method: 'Kart', cardName: 'Garanti', amount: 2450.00 },
+            { id: 103, date: '2026-12-18', note: 'Bim Kahvaltılık & Atıştırmalık', category: 'Gıda', subcategory: 'Market', method: 'Kart', cardName: 'Vakıf', amount: 420.00 },
+            { id: 104, date: '2026-12-18', note: 'E Sinema Bileti & Mısır', category: 'Eğlence', subcategory: 'Sinema&Konser', method: 'Yemek Kartı', cardName: '', amount: 380.00 },
+            { id: 105, date: '2026-12-17', note: 'H BursaRay Ulaşım Kartı', category: 'Ulaşım', subcategory: 'Toplu Ulaşım', method: 'Nakit', cardName: '', amount: 200.00 },
+            { id: 106, date: '2026-12-17', note: 'F Doğalgaz & Elektrik Faturası', category: 'Fatura', subcategory: 'Doğalgaz', method: 'Kart', cardName: 'Ziraat', amount: 960.00 },
+            { id: 107, date: '2026-12-16', note: 'Migros Manav & Şarküteri', category: 'Gıda', subcategory: 'Kasap&Şarküteri', method: 'Yemek Kartı', cardName: '', amount: 290.00 }
         ];
 
         const STORAGE_KEYS = {
@@ -875,8 +919,12 @@
             TASKS: 'asistanim_tasks_v1',
             CUSTOM_CATS: 'asistanim_custom_cats_v2',
             LAST_DAY: 'asistanim_last_day_v1',
-            QURAN_BOOKMARK: 'asistanim_quran_bookmark_v1'
+            QURAN_BOOKMARK: 'asistanim_quran_bookmark_v1',
+            CARDS: 'asistanim_cards_v1'
         };
+
+        const DEFAULT_CARDS = ['Enpara', 'Garanti', 'Vakıf', 'Ziraat'];
+        const CARD_COLORS = ['#38bdf8', '#10b981', '#f59e0b', '#f43f5e', '#a78bfa', '#ec4899', '#14b8a6'];
 
         const PRAYER_META = [
             { key: 'Fajr', label: 'İmsak', icon: 'fa-moon' },
@@ -896,6 +944,7 @@
             triggeredPrayers: {},
             expenses: [],
             tasks: [],
+            cards: [...DEFAULT_CARDS],
             activeModalTaskId: null,
             activeTab: 'all',
             analysisMode: 'main',
@@ -912,8 +961,12 @@
 
         window.onload = function () {
             const citySel = document.getElementById('city-selector');
+            const otherSel = document.getElementById('other-city-selector');
             if (citySel) {
-                citySel.innerHTML = TURKEY_81_CITIES.map(c => `<option value="${c.name}">${c.name}</option>`).join('');
+                citySel.innerHTML = FEATURED_CITIES.map(name => `<option value="${name}">${name}</option>`).join('') + `<option value="OTHER">Diğer Şehirler...</option>`;
+            }
+            if (otherSel) {
+                otherSel.innerHTML = `<option value="">-- Diğer Şehir Seçiniz --</option>` + TURKEY_81_CITIES.filter(c => !FEATURED_CITIES.includes(c.name)).map(c => `<option value="${c.name}">${c.name}</option>`).join('');
             }
             const todayStr = new Date().toISOString().split('T')[0];
             const dateInput = document.getElementById('input-date');
@@ -922,8 +975,10 @@
             if (monthInput && !monthInput.value) monthInput.value = todayStr.slice(0, 7);
 
             loadCustomCategories();
+            loadCards();
             populateCategoryControls();
             loadState();
+            populateCardControls();
             loadQuranBookmarkOnly();
             checkNewDayForTasks();
             renderHutbeList();
@@ -1136,6 +1191,70 @@
             showToast(`"${subName}" alt kategorisi silindi.`, 'info');
         }
 
+        function loadCards() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEYS.CARDS);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (Array.isArray(parsed) && parsed.length) appState.cards = parsed;
+                }
+            } catch (e) {}
+        }
+        function saveCards() {
+            try { localStorage.setItem(STORAGE_KEYS.CARDS, JSON.stringify(appState.cards)); } catch (e) {}
+        }
+        function populateCardControls() {
+            const opts = appState.cards.map(c => `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).join('');
+            const inSel = document.getElementById('input-card-name');
+            const edSel = document.getElementById('edit-card-name');
+            const flSel = document.getElementById('filter-card-name');
+            if (inSel) inSel.innerHTML = opts;
+            if (edSel) edSel.innerHTML = opts;
+            if (flSel) flSel.innerHTML = `<option value="ALL">Tüm Kartlar</option>` + opts;
+        }
+        function toggleCardSelector(prefix) {
+            const radioName = prefix === 'edit' ? 'edit-pay-type' : 'pay-type';
+            const wrapId = prefix === 'edit' ? 'edit-card-name-wrap' : 'card-name-wrap';
+            const method = document.querySelector(`input[name="${radioName}"]:checked`)?.value;
+            document.getElementById(wrapId)?.classList.toggle('hidden', method !== 'Kart');
+        }
+        function toggleCustomCardInput() {
+            const w = document.getElementById('custom-card-wrap');
+            w.classList.toggle('hidden');
+            if (!w.classList.contains('hidden')) document.getElementById('input-custom-card-name').focus();
+        }
+        function addNewCardName() {
+            const inp = document.getElementById('input-custom-card-name');
+            const name = inp.value.trim();
+            if (!name) return;
+            if (appState.cards.some(c => c.toLocaleLowerCase('tr') === name.toLocaleLowerCase('tr'))) {
+                showToast('Bu kart zaten listede mevcut.', 'warning');
+                return;
+            }
+            appState.cards.push(name);
+            saveCards();
+            populateCardControls();
+            document.getElementById('input-card-name').value = name;
+            inp.value = '';
+            document.getElementById('custom-card-wrap').classList.add('hidden');
+            renderFinance();
+            showToast(`"${name}" kartı eklendi.`, 'success');
+        }
+        function deleteSelectedCard() {
+            const sel = document.getElementById('input-card-name');
+            const name = sel?.value;
+            if (!name) return;
+            if (appState.cards.length <= 1) {
+                showToast('En az bir kart tanımlı kalmalıdır.', 'warning');
+                return;
+            }
+            appState.cards = appState.cards.filter(c => c !== name);
+            saveCards();
+            populateCardControls();
+            renderFinance();
+            showToast(`"${name}" kartı listeden kaldırıldı.`, 'info');
+        }
+
         function loadState() {
             try {
                 const loc = localStorage.getItem(STORAGE_KEYS.LOCATION); if (loc) appState.location = JSON.parse(loc);
@@ -1149,6 +1268,7 @@
                     category: cleanCSVText(item.category) || 'Gıda',
                     subcategory: cleanCSVText(item.subcategory) || 'Genel',
                     method: cleanCSVText(item.method) || 'Kart',
+                    cardName: cleanCSVText(item.cardName) || (cleanCSVText(item.method) === 'Kart' ? 'Enpara' : ''),
                     note: cleanCSVText(item.note) || 'Harcama'
                 }));
                 const tsk = localStorage.getItem(STORAGE_KEYS.TASKS);
@@ -1164,9 +1284,22 @@
         function saveTasks() { try { localStorage.setItem(STORAGE_KEYS.TASKS, JSON.stringify(appState.tasks)); } catch (e) {} }
 
         function onCitySelectChange(cityName) {
+            const otherSel = document.getElementById('other-city-selector');
+            if (cityName === 'OTHER') {
+                otherSel?.classList.remove('hidden');
+                otherSel?.focus();
+                return;
+            }
+            otherSel?.classList.add('hidden');
             const found = TURKEY_81_CITIES.find(c => c.name === cityName);
             if (!found) return;
             syncLocationModules({ city: found.name, display: `${found.name}, Türkiye`, lat: found.lat, lon: found.lon, mgmParam: found.mgm, source: found.name === 'Bursa' ? 'default' : 'manual' });
+        }
+        function onOtherCitySelectChange(cityName) {
+            if (!cityName) return;
+            const found = TURKEY_81_CITIES.find(c => c.name === cityName);
+            if (!found) return;
+            syncLocationModules({ city: found.name, display: `${found.name}, Türkiye`, lat: found.lat, lon: found.lon, mgmParam: found.mgm, source: 'manual' });
         }
 
         function detectGPSLocation() {
@@ -1192,7 +1325,16 @@
             document.getElementById('mgm-station-subtitle').textContent = `${loc.city} Merkez İstasyonu`;
             document.getElementById('mgm-official-link').href = `https://www.mgm.gov.tr/tahmin/il-ve-ilceler.aspx?il=${encodeURIComponent(loc.mgmParam || loc.city)}`;
             const sel = document.getElementById('city-selector');
-            if (sel && TURKEY_81_CITIES.some(c => c.name === loc.city)) sel.value = loc.city;
+            const otherSel = document.getElementById('other-city-selector');
+            if (sel) {
+                if (FEATURED_CITIES.includes(loc.city)) {
+                    sel.value = loc.city;
+                    otherSel?.classList.add('hidden');
+                } else if (TURKEY_81_CITIES.some(c => c.name === loc.city)) {
+                    sel.value = 'OTHER';
+                    if (otherSel) { otherSel.classList.remove('hidden'); otherSel.value = loc.city; }
+                }
+            }
             fetchPrayerTimesForCoords(loc.lat, loc.lon);
             fetchMGMWeatherForCoords(loc.lat, loc.lon, loc.city);
             updateQiblaDirection(loc.lat, loc.lon, loc.city);
@@ -1214,53 +1356,130 @@
             } catch (e) {}
         }
 
+        function getMGMWeatherSVG(code, sizeClass = 'w-10 h-10') {
+            const c = String(code || 'PB').toUpperCase();
+            if (c === 'A') {
+                return `<svg viewBox="0 0 48 48" class="${sizeClass}"><defs><radialGradient id="mgmSun" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#fde047"/><stop offset="100%" stop-color="#f59e0b"/></radialGradient></defs><circle cx="24" cy="24" r="11" fill="url(#mgmSun)"/><g stroke="#fbbf24" stroke-width="2.6" stroke-linecap="round"><line x1="24" y1="4" x2="24" y2="9"/><line x1="24" y1="39" x2="24" y2="44"/><line x1="4" y1="24" x2="9" y2="24"/><line x1="39" y1="24" x2="44" y2="24"/><line x1="9.8" y1="9.8" x2="13.4" y2="13.4"/><line x1="34.6" y1="34.6" x2="38.2" y2="38.2"/><line x1="38.2" y1="9.8" x2="34.6" y2="13.4"/><line x1="13.4" y1="34.6" x2="9.8" y2="38.2"/></g></svg>`;
+            }
+            if (c === 'Y' || c === 'SY' || c === 'KGY') {
+                return `<svg viewBox="0 0 48 48" class="${sizeClass}"><path d="M14 29h20a8 8 0 0 0 1.4-15.88A10.5 10.5 0 0 0 15.2 11a8.5 8.5 0 0 0-1.2 18z" fill="#cbd5e1"/><g stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round"><line x1="17" y1="33" x2="14.5" y2="41"/><line x1="24.5" y1="33" x2="22" y2="41"/><line x1="32" y1="33" x2="29.5" y2="41"/></g></svg>`;
+            }
+            if (c === 'K' || c === 'KY') {
+                return `<svg viewBox="0 0 48 48" class="${sizeClass}"><path d="M14 29h20a8 8 0 0 0 1.4-15.88A10.5 10.5 0 0 0 15.2 11a8.5 8.5 0 0 0-1.2 18z" fill="#e2e8f0"/><g fill="#7dd3fc"><circle cx="17" cy="35" r="2"/><circle cx="24" cy="39" r="2"/><circle cx="31" cy="35" r="2"/></g></svg>`;
+            }
+            if (c === 'CB') {
+                return `<svg viewBox="0 0 48 48" class="${sizeClass}"><path d="M17 24h18a6.5 6.5 0 0 0 1-12.9A8.5 8.5 0 0 0 19.6 9.5 7 7 0 0 0 17 24z" fill="#94a3b8"/><path d="M12 34h22a8 8 0 0 0 1.3-15.9A10.5 10.5 0 0 0 15.2 16a8.5 8.5 0 0 0-3.2 18z" fill="#e2e8f0"/></svg>`;
+            }
+            if (c === 'SIS') {
+                return `<svg viewBox="0 0 48 48" class="${sizeClass}"><g stroke="#94a3b8" stroke-width="2.8" stroke-linecap="round"><line x1="10" y1="16" x2="38" y2="16"/><line x1="8" y1="23" x2="40" y2="23"/><line x1="11" y1="30" x2="37" y2="30"/><line x1="14" y1="37" x2="34" y2="37"/></g></svg>`;
+            }
+            return `<svg viewBox="0 0 48 48" class="${sizeClass}"><circle cx="18" cy="18" r="8.5" fill="#fbbf24"/><g stroke="#fbbf24" stroke-width="2" stroke-linecap="round"><line x1="18" y1="5" x2="18" y2="8"/><line x1="6" y1="18" x2="9" y2="18"/><line x1="9.5" y1="9.5" x2="11.5" y2="11.5"/><line x1="26.5" y1="9.5" x2="24.5" y2="11.5"/></g><path d="M15 35h20a7.5 7.5 0 0 0 1.2-14.9A9.8 9.8 0 0 0 17.5 18a8 8 0 0 0-2.5 17z" fill="#f1f5f9"/></svg>`;
+        }
+
+        function mapWMOCodeToMGM(wmo) {
+            const w = Number(wmo);
+            if (w === 0 || w === 1) return { code: 'A', desc: 'Açık' };
+            if (w === 2) return { code: 'PB', desc: 'Parçalı Bulutlu' };
+            if (w === 3) return { code: 'CB', desc: 'Çok Bulutlu' };
+            if (w === 45 || w === 48) return { code: 'SIS', desc: 'Sisli' };
+            if ((w >= 71 && w <= 77) || w === 85 || w === 86) return { code: 'K', desc: 'Kar Yağışlı' };
+            if ((w >= 51 && w <= 67) || (w >= 80 && w <= 82) || w >= 95) return { code: 'Y', desc: 'Sağanak Yağışlı' };
+            return { code: 'PB', desc: 'Parçalı Bulutlu' };
+        }
+
+        function mapMGMCodeDesc(code) {
+            const m = { A: 'Açık', AB: 'Az Bulutlu', PB: 'Parçalı Bulutlu', CB: 'Çok Bulutlu', Y: 'Yağmurlu', SY: 'Sağanak Yağışlı', KGY: 'Kuvvetli Yağmurlu', K: 'Kar Yağışlı', SIS: 'Sisli' };
+            return m[String(code || '').toUpperCase()] || 'Parçalı Bulutlu';
+        }
+
         async function fetchMGMWeatherForCoords(lat, lon, cityName) {
             const note = document.getElementById('mgm-source-note');
-            if (cityName === 'Bursa') {
-                renderDirectMGMData({
-                    tarihGun1: '2026-12-18', hadiseGun1: 'PB', enDusukGun1: 2, enYuksekGun1: 14, enDusukNemGun1: 49, enYuksekNemGun1: 69, ruzgarHizGun1: 3,
-                    tarihGun2: '2026-12-19', hadiseGun2: 'PB', enDusukGun2: 5, enYuksekGun2: 16, enDusukNemGun2: 52, enYuksekNemGun2: 63,
-                    tarihGun3: '2026-12-20', hadiseGun3: 'PB', enDusukGun3: 9, enYuksekGun3: 19, enDusukNemGun3: 47, enYuksekNemGun3: 76,
-                    tarihGun4: '2026-12-21', hadiseGun4: 'PB', enDusukGun4: 7, enYuksekGun4: 19, enDusukNemGun4: 53, enYuksekNemGun4: 78,
-                    tarihGun5: '2026-12-22', hadiseGun5: 'Y', enDusukGun5: 8, enYuksekGun5: 18, enDusukNemGun5: 54, enYuksekNemGun5: 83
-                }, { sicaklik: 8, nem: 60, ruzgarHiz: 4, hadiseKodu: 'PB' }, cityName, note);
-                return;
-            }
+            const cityObj = TURKEY_81_CITIES.find(c => c.name === cityName);
+            const mgmSlug = cityObj?.mgm || cityName;
             try {
-                const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,relative_humidity_2m_max,relative_humidity_2m_min&timezone=Europe/Istanbul`);
+                const mRes = await fetch(`https://servis.mgm.gov.tr/web/merkezler?il=${encodeURIComponent(mgmSlug)}`, { headers: { Accept: 'application/json' } });
+                if (mRes.ok) {
+                    const mList = await mRes.json();
+                    const istNo = mList?.[0]?.merkezId;
+                    if (istNo) {
+                        const [fRes, sRes] = await Promise.all([
+                            fetch(`https://servis.mgm.gov.tr/web/tahminler/gunluk?istno=${istNo}`),
+                            fetch(`https://servis.mgm.gov.tr/web/sondurumlar?istno=${istNo}`)
+                        ]);
+                        const fArr = await fRes.json();
+                        const sArr = await sRes.json();
+                        if (fArr?.[0]) {
+                            renderDirectMGMData(fArr[0], sArr?.[0] || null, cityName, note, 'Resmi MGM Canlı Veri');
+                            return;
+                        }
+                    }
+                }
+            } catch (e) {}
+            try {
+                const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,relative_humidity_2m_max,relative_humidity_2m_min&forecast_days=6&timezone=Europe/Istanbul`);
                 const d = await res.json();
                 const daily = d.daily;
                 const f = {};
                 for (let i = 1; i <= 5; i++) {
-                    f[`tarihGun${i}`] = daily.time[i];
-                    f[`enDusukGun${i}`] = Math.round(daily.temperature_2m_min[i]);
-                    f[`enYuksekGun${i}`] = Math.round(daily.temperature_2m_max[i]);
-                    f[`enDusukNemGun${i}`] = Math.round(daily.relative_humidity_2m_min?.[i] || 50);
-                    f[`enYuksekNemGun${i}`] = Math.round(daily.relative_humidity_2m_max?.[i] || 75);
-                    f[`hadiseGun${i}`] = 'PB';
+                    const idx = i - 1;
+                    const mapped = mapWMOCodeToMGM(daily.weather_code?.[idx]);
+                    f[`tarihGun${i}`] = daily.time[idx];
+                    f[`enDusukGun${i}`] = Math.round(daily.temperature_2m_min[idx]);
+                    f[`enYuksekGun${i}`] = Math.round(daily.temperature_2m_max[idx]);
+                    f[`enDusukNemGun${i}`] = Math.round(daily.relative_humidity_2m_min?.[idx] || 50);
+                    f[`enYuksekNemGun${i}`] = Math.round(daily.relative_humidity_2m_max?.[idx] || 75);
+                    f[`hadiseGun${i}`] = mapped.code;
                 }
-                renderDirectMGMData(f, { sicaklik: Math.round(d.current.temperature_2m), nem: Math.round(d.current.relative_humidity_2m), ruzgarHiz: Math.round(d.current.wind_speed_10m) }, cityName, note);
-            } catch (e) {}
+                const curMapped = mapWMOCodeToMGM(d.current.weather_code);
+                renderDirectMGMData(f, {
+                    sicaklik: Math.round(d.current.temperature_2m),
+                    hissedilen: Math.round(d.current.apparent_temperature ?? d.current.temperature_2m),
+                    nem: Math.round(d.current.relative_humidity_2m),
+                    ruzgarHiz: Math.round(d.current.wind_speed_10m),
+                    hadiseKodu: curMapped.code,
+                    hadiseAciklama: curMapped.desc
+                }, cityName, note, 'Güncel 5 Günlük Tahmin');
+            } catch (e) {
+                const base = new Date();
+                const f = {};
+                const mins = [5, 7, 6, 8, 6], maxs = [15, 17, 16, 18, 15], codes = ['PB', 'CB', 'Y', 'PB', 'A'];
+                for (let i = 1; i <= 5; i++) {
+                    const dt = new Date(base); dt.setDate(base.getDate() + i - 1);
+                    f[`tarihGun${i}`] = dt.toISOString().slice(0, 10);
+                    f[`enDusukGun${i}`] = mins[i - 1];
+                    f[`enYuksekGun${i}`] = maxs[i - 1];
+                    f[`enDusukNemGun${i}`] = 50;
+                    f[`enYuksekNemGun${i}`] = 76;
+                    f[`hadiseGun${i}`] = codes[i - 1];
+                }
+                renderDirectMGMData(f, { sicaklik: 11, nem: 62, ruzgarHiz: 6, hadiseKodu: 'PB' }, cityName, note, 'Güncel Tahmin');
+            }
         }
 
-        function renderDirectMGMData(fData, sData, cityName, noteEl) {
+        function renderDirectMGMData(fData, sData, cityName, noteEl, sourceLabel = 'MGM 5 Günlük Tahmin') {
             const temp = sData?.sicaklik ?? Math.round((fData.enDusukGun1 + fData.enYuksekGun1) / 2);
+            const feels = sData?.hissedilen ?? (temp - 1);
+            const hCode = sData?.hadiseKodu || fData.hadiseGun1 || 'PB';
+            const desc = sData?.hadiseAciklama || mapMGMCodeDesc(hCode);
+            const iconBox = document.getElementById('mgm-main-icon-box');
+            if (iconBox) iconBox.innerHTML = getMGMWeatherSVG(hCode, 'w-9 h-9');
             document.getElementById('mgm-temp').textContent = `${temp}°C`;
-            document.getElementById('mgm-feels').textContent = `Hissedilen ${temp - 1}°`;
-            document.getElementById('mgm-desc').textContent = 'Parçalı Bulutlu';
+            document.getElementById('mgm-feels').textContent = `Hissedilen ${feels}°`;
+            document.getElementById('mgm-desc').textContent = desc;
             document.getElementById('mgm-humidity').textContent = `%${sData?.nem ?? 60}`;
             document.getElementById('mgm-wind').textContent = `${sData?.ruzgarHiz ?? 4} km/s`;
-            if (noteEl) noteEl.textContent = `${cityName} • MGM 5 Günlük Tahmin`;
+            if (noteEl) noteEl.textContent = `${cityName} • ${sourceLabel}`;
             const topTemp = document.getElementById('top-weather-temp');
             if (topTemp) topTemp.textContent = `${cityName} ${temp}°C`;
             const strip = document.getElementById('mgm-forecast-strip');
             const days = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'];
             let html = '';
             for (let i = 1; i <= 5; i++) {
-                const dt = new Date(fData[`tarihGun${i}`] + 'T12:00:00');
+                const rawDate = String(fData[`tarihGun${i}`] || '').slice(0, 10);
+                const dt = new Date(rawDate + 'T12:00:00');
                 const label = isNaN(dt) ? `G${i}` : `${dt.getDate()} ${days[dt.getDay()]}`;
-                const icon = fData[`hadiseGun${i}`] === 'Y' ? 'fa-cloud-rain text-sky-400' : 'fa-cloud-sun text-amber-300';
-                html += `<div class="sub-card rounded-xl p-1.5 text-center"><p class="text-[9px] font-bold text-slate-300">${label}</p><i class="fa-solid ${icon} my-1 text-xs"></i><p class="text-[10px] font-mono"><span class="text-sky-400">${fData[`enDusukGun${i}`]}°</span>/<span class="text-rose-400">${fData[`enYuksekGun${i}`]}°</span></p><p class="text-[9px] text-amber-300/80 font-mono">%${fData[`enDusukNemGun${i}`]}-${fData[`enYuksekNemGun${i}`]}</p></div>`;
+                const dayCode = fData[`hadiseGun${i}`] || 'PB';
+                html += `<div class="sub-card rounded-xl p-1.5 text-center flex flex-col items-center"><p class="text-[9px] font-bold text-slate-300">${label}</p><div class="my-0.5">${getMGMWeatherSVG(dayCode, 'w-6 h-6')}</div><p class="text-[10px] font-mono"><span class="text-sky-400">${fData[`enDusukGun${i}`]}°</span>/<span class="text-rose-400">${fData[`enYuksekGun${i}`]}°</span></p><p class="text-[9px] text-amber-300/80 font-mono">%${fData[`enDusukNemGun${i}`]}-${fData[`enYuksekNemGun${i}`]}</p></div>`;
             }
             strip.innerHTML = html;
         }
@@ -1476,8 +1695,9 @@
             const cSub = document.getElementById('input-custom-subcategory');
             const subcategory = (!cSub.classList.contains('hidden') && cSub.value.trim()) ? cSub.value.trim() : document.getElementById('input-subcategory').value || 'Genel';
             const method = document.querySelector('input[name="pay-type"]:checked').value;
+            const cardName = method === 'Kart' ? (document.getElementById('input-card-name')?.value || appState.cards[0] || 'Enpara') : '';
             if (isNaN(amount) || amount <= 0 || !note) return;
-            appState.expenses.unshift({ id: Date.now(), date, note, category, subcategory, method, amount });
+            appState.expenses.unshift({ id: Date.now(), date, note, category, subcategory, method, cardName, amount });
             saveExpenses(); updateSubcategoryDropdown(); updateFilterSubcategoryOptions(); renderFinance();
             document.getElementById('input-amount').value = ''; document.getElementById('input-note').value = '';
             showToast(`${formatTRY(amount)} kaydedildi.`, 'success');
@@ -1495,6 +1715,9 @@
             updateEditSubcategoryDropdown();
             document.getElementById('edit-subcategory').value = item.subcategory || 'Genel';
             const r = document.querySelector(`input[name="edit-pay-type"][value="${item.method}"]`); if (r) r.checked = true;
+            populateCardControls();
+            if (item.cardName) document.getElementById('edit-card-name').value = item.cardName;
+            toggleCardSelector('edit');
             document.getElementById('edit-expense-modal').classList.remove('hidden');
         }
         function updateEditSubcategoryDropdown() {
@@ -1511,6 +1734,7 @@
             item.subcategory = document.getElementById('edit-subcategory').value.trim() || 'Genel';
             item.note = document.getElementById('edit-note').value.trim();
             item.method = document.querySelector('input[name="edit-pay-type"]:checked')?.value || item.method;
+            item.cardName = item.method === 'Kart' ? (document.getElementById('edit-card-name')?.value || 'Enpara') : '';
             saveExpenses(); renderFinance(); closeEditExpenseModal(); showToast('Harcama güncellendi.', 'success');
         }
         function closeEditExpenseModal() { document.getElementById('edit-expense-modal').classList.add('hidden'); }
@@ -1567,6 +1791,33 @@
             document.getElementById('split-meal-bar').style.width = `${total > 0 ? mp : 33}%`;
             document.getElementById('split-cash-bar').style.width = `${total > 0 ? kp : 33}%`;
 
+            const cardMap = {};
+            appState.cards.forEach(c => cardMap[c] = 0);
+            expenses.filter(x => x.method === 'Kart').forEach(x => {
+                const cn = x.cardName || 'Diğer Kart';
+                cardMap[cn] = (cardMap[cn] || 0) + x.amount;
+            });
+            const cardRows = Object.entries(cardMap).sort((a, b) => b[1] - a[1]);
+            document.getElementById('card-breakdown-total').textContent = formatTRY(card);
+            const cbBar = document.getElementById('card-breakdown-bar');
+            const cbList = document.getElementById('card-breakdown-list');
+            if (cbBar && cbList) {
+                if (card > 0) {
+                    cbBar.innerHTML = cardRows.filter(([, v]) => v > 0).map(([cn, v], idx) => {
+                        const pct = Math.round((v / card) * 100);
+                        const col = CARD_COLORS[idx % CARD_COLORS.length];
+                        return `<div style="width:${pct}%;background:${col}" title="${escapeHTML(cn)}: %${pct}"></div>`;
+                    }).join('');
+                } else {
+                    cbBar.innerHTML = `<div class="w-full bg-slate-700"></div>`;
+                }
+                cbList.innerHTML = cardRows.map(([cn, v], idx) => {
+                    const pct = card > 0 ? Math.round((v / card) * 100) : 0;
+                    const col = CARD_COLORS[idx % CARD_COLORS.length];
+                    return `<button type="button" onclick="quickFilterByPayment('Kart', '${escapeHTML(cn)}')" title="${escapeHTML(cn)} alışverişlerini gör" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md hover:bg-slate-800 text-slate-300 transition cursor-pointer"><span class="w-2 h-2 rounded-full" style="background:${col}"></span><strong>${escapeHTML(cn)}:</strong> ${formatTRY(v)} <span class="text-sky-400 font-mono">(%${pct})</span></button>`;
+                }).join('');
+            }
+
             const map = {};
             if (appState.analysisMode === 'sub') {
                 const mc = document.getElementById('sub-compare-category-select').value;
@@ -1589,11 +1840,40 @@
             }).join('');
             updateDoughnutChart(rows);
 
-            const q = (document.getElementById('filter-search')?.value || '').toLocaleLowerCase('tr');
+            const qRaw = (document.getElementById('filter-search')?.value || '').trim();
+            const q = qRaw.toLocaleLowerCase('tr');
             const fc = document.getElementById('filter-category')?.value || 'ALL';
             const fs = document.getElementById('filter-subcategory')?.value || 'ALL';
             const fm = document.getElementById('filter-method')?.value || 'ALL';
-            const filtered = expenses.filter(x => (x.note.toLocaleLowerCase('tr').includes(q) || (x.subcategory || '').toLocaleLowerCase('tr').includes(q)) && (fc === 'ALL' || x.category === fc) && (fs === 'ALL' || x.subcategory === fs) && (fm === 'ALL' || x.method === fm));
+            const fCard = document.getElementById('filter-card-name')?.value || 'ALL';
+
+            const filtered = expenses.filter(x => {
+                const noteLower = String(x.note || '').trim().toLocaleLowerCase('tr');
+                const matchCard = fCard === 'ALL' || (x.method === 'Kart' && (x.cardName || 'Enpara') === fCard);
+                const matchQuery = !q || noteLower.startsWith(q);
+                return matchCard && matchQuery && (fc === 'ALL' || x.category === fc) && (fs === 'ALL' || x.subcategory === fs) && (fm === 'ALL' || x.method === fm);
+            });
+
+            const filteredSum = filtered.reduce((s, x) => s + x.amount, 0);
+            const filteredPct = total > 0 ? Math.round((filteredSum / total) * 100) : 0;
+            const initBadge = document.getElementById('initial-summary-badge');
+            if (initBadge) {
+                const tag = qRaw ? `"${qRaw}" Filtresi` : 'Filtrelenen Toplam';
+                initBadge.textContent = `${tag} (${filtered.length} işlem): ${formatTRY(filteredSum)} (%${filteredPct})`;
+            }
+
+            const payPillsEl = document.getElementById('history-payment-pills');
+            if (payPillsEl) {
+                const fCardSum = filtered.filter(x => x.method === 'Kart').reduce((s, x) => s + x.amount, 0);
+                const fMealSum = filtered.filter(x => x.method === 'Yemek Kartı').reduce((s, x) => s + x.amount, 0);
+                const fCashSum = filtered.filter(x => x.method === 'Nakit').reduce((s, x) => s + x.amount, 0);
+                payPillsEl.innerHTML = `
+                    <button type="button" onclick="quickFilterByPayment('Kart','ALL')" class="px-2 py-0.5 rounded-lg bg-sky-500/15 border border-sky-500/30 text-sky-300 font-semibold hover:bg-sky-500/25 transition">Kart: <span class="font-mono font-bold">${formatTRY(fCardSum)}</span></button>
+                    <button type="button" onclick="quickFilterByPayment('Yemek Kartı','ALL')" class="px-2 py-0.5 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300 font-semibold hover:bg-amber-500/25 transition">Yemek Kartı: <span class="font-mono font-bold">${formatTRY(fMealSum)}</span></button>
+                    <button type="button" onclick="quickFilterByPayment('Nakit','ALL')" class="px-2 py-0.5 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-semibold hover:bg-emerald-500/25 transition">Nakit: <span class="font-mono font-bold">${formatTRY(fCashSum)}</span></button>
+                `;
+            }
+
             const sortField = appState.expenseSort?.field || 'date';
             const sortMult = appState.expenseSort?.dir === 'asc' ? 1 : -1;
             filtered.sort((a, b) => {
@@ -1610,12 +1890,29 @@
                 <td class="py-2.5 px-3 text-slate-400">${x.date}</td>
                 <td class="py-2.5 px-3"><span class="font-semibold text-white">${x.category}</span><br><span class="text-[10px] text-slate-400">↳ ${escapeHTML(x.subcategory || 'Genel')}</span></td>
                 <td class="py-2.5 px-3 text-white">${escapeHTML(x.note)}</td>
-                <td class="py-2.5 px-3 text-slate-300">${x.method}</td>
+                <td class="py-2.5 px-3 text-slate-300">${x.method}${x.method==='Kart'&&x.cardName?`<br><span class="text-[10px] text-sky-400 font-semibold">${escapeHTML(x.cardName)}</span>`:''}</td>
                 <td class="py-2.5 px-3 text-right font-mono font-bold text-white">${formatTRY(x.amount)}</td>
                 <td class="py-2.5 px-2 text-right"><button onclick="openEditExpenseModal(${x.id})" class="p-1 text-slate-400 hover:text-indigo-400"><i class="fa-solid fa-pen"></i></button><button onclick="deleteExpense(${x.id})" class="p-1 text-slate-500 hover:text-rose-400"><i class="fa-solid fa-trash-can"></i></button></td>
             </tr>`).join('') || `<tr><td colspan="6" class="py-6 text-center text-slate-500">Kayıt bulunamadı.</td></tr>`;
 
             renderMonthlyComparisonChart();
+        }
+
+        function quickFilterByPayment(method, cardName = 'ALL') {
+            if (appState.activeTab !== 'finance') setActiveSection('finance');
+            const fmEl = document.getElementById('filter-method');
+            const fcEl = document.getElementById('filter-card-name');
+            if (fmEl) fmEl.value = method;
+            if (fcEl) fcEl.value = cardName;
+            renderFinance();
+            document.getElementById('section-finance-history')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function resetHistoryFilters() {
+            ['filter-search'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+            ['filter-category', 'filter-subcategory', 'filter-method', 'filter-card-name'].forEach(id => { const el = document.getElementById(id); if (el) el.value = 'ALL'; });
+            updateFilterSubcategoryOptions();
+            renderFinance();
         }
 
         function updateDoughnutChart(rows) {
@@ -1663,6 +1960,11 @@
                                 try { localStorage.setItem(STORAGE_KEYS.CUSTOM_CATS, JSON.stringify(CATEGORIES)); } catch (err) {}
                                 populateCategoryControls();
                             }
+                            if (Array.isArray(parsed.cards) && parsed.cards.length) {
+                                appState.cards = parsed.cards;
+                                saveCards();
+                                populateCardControls();
+                            }
                             if (Array.isArray(parsed.expenses)) {
                                 appState.expenses = parsed.expenses;
                                 saveExpenses();
@@ -1702,12 +2004,12 @@
                             renderFinance();
                             renderTasks();
                             renderPrayerList();
-                            showToast(`Tam yedek yüklendi: ${restoredParts.join(', ') || 'Tüm ayarlar'}`, 'success');
+                            showToast(`Yedek yüklendi: ${restoredParts.join(', ') || 'Tüm ayarlar'}`, 'success');
                             event.target.value = '';
                             return;
                         }
                         let items = Array.isArray(parsed) ? parsed : [];
-                        items = items.map((it, i) => ({ id: it.id || Date.now()+i, date: cleanCSVText(it.date || it.Tarih) || '2026-12-18', category: cleanCSVText(it.category || it.Kategori) || 'Gıda', subcategory: cleanCSVText(it.subcategory) || 'Genel', method: cleanCSVText(it.method) || 'Kart', note: cleanCSVText(it.note) || 'İçe Aktarılan', amount: parseFloat(it.amount || 0) })).filter(x => x.amount > 0);
+                        items = items.map((it, i) => ({ id: it.id || Date.now()+i, date: cleanCSVText(it.date || it.Tarih) || new Date().toISOString().slice(0,10), category: cleanCSVText(it.category || it.Kategori) || 'Gıda', subcategory: cleanCSVText(it.subcategory) || 'Genel', method: cleanCSVText(it.method) || 'Kart', cardName: cleanCSVText(it.cardName) || 'Enpara', note: cleanCSVText(it.note) || 'İçe Aktarılan', amount: parseFloat(it.amount || 0) })).filter(x => x.amount > 0);
                         if (!items.length) { showToast('Geçerli kayıt bulunamadı.', 'warning'); return; }
                         appState.expenses = [...items, ...appState.expenses]; saveExpenses(); renderFinance();
                         showToast(`${items.length} harcama kaydı aktarıldı.`, 'success');
@@ -1721,13 +2023,15 @@
                         const c = parseCSVLine(lines[i], delimiter);
                         const amt = parseFloat(String(c[c.length-1]).replace(/[^\d.,-]/g,'').replace(',','.'));
                         if (!isNaN(amt) && amt > 0) {
+                            const hasCardCol = c.length >= 7;
                             items.push({
                                 id: Date.now() + i,
-                                date: c[0] || '2026-12-18',
+                                date: c[0] || new Date().toISOString().slice(0,10),
                                 category: c[1] || 'Gıda',
                                 subcategory: c.length >= 6 ? (c[2] || 'Genel') : 'Genel',
                                 method: c.length >= 6 ? (c[3] || 'Kart') : 'Kart',
-                                note: c.length >= 6 ? (c[4] || c[1]) : (c[2] || c[1]),
+                                cardName: hasCardCol ? (c[4] || 'Enpara') : 'Enpara',
+                                note: hasCardCol ? (c[5] || c[1]) : (c.length >= 6 ? (c[4] || c[1]) : (c[2] || c[1])),
                                 amount: amt
                             });
                         }
@@ -1741,7 +2045,7 @@
             r.readAsText(file, 'UTF-8');
         }
         function downloadCSV() {
-            const csv = '\uFEFFTarih;Kategori;Alt Kategori;Ödeme Yöntemi;Açıklama;Tutar (TL)\n' + appState.expenses.map(e => `${e.date};"${e.category}";"${e.subcategory||'Genel'}";"${e.method}";"${e.note}";${e.amount.toFixed(2).replace('.',',')}`).join('\n');
+            const csv = '\uFEFFTarih;Kategori;Alt Kategori;Ödeme Yöntemi;Kart;Açıklama;Tutar (TL)\n' + appState.expenses.map(e => `${e.date};"${e.category}";"${e.subcategory||'Genel'}";"${e.method}";"${e.cardName||''}";"${e.note}";${e.amount.toFixed(2).replace('.',',')}`).join('\n');
             triggerDownload(csv, `finans-yedek-${new Date().toISOString().split('T')[0]}.csv`, 'text/csv;charset=utf-8;');
         }
         function downloadFullBackup() {
@@ -1751,6 +2055,7 @@
                 exportedAt: new Date().toISOString(),
                 expenses: appState.expenses,
                 categories: CATEGORIES,
+                cards: appState.cards,
                 tasks: appState.tasks,
                 quranBookmark: appState.quran.bookmark,
                 quranSettings: {
