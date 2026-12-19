@@ -898,11 +898,26 @@
                         <button type="button" onclick="downloadFullBackup()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-semibold transition"><i class="fa-solid fa-download mr-1"></i>Dosya İndir</button>
                     </div>
                 </div>
+                <div id="sync-device-meta" class="px-3 py-1.5 rounded-xl bg-sky-500/10 border border-sky-500/25 text-[11px] text-sky-200 flex items-center justify-between">
+                    <span>Kaynak Cihaz: <strong id="sync-current-device">-</strong></span>
+                    <span id="sync-current-timestamp" class="font-mono text-[10px] text-slate-300">-</span>
+                </div>
                 <textarea id="sync-export-text" readonly rows="3" class="w-full px-3 py-2 rounded-xl bg-[#090f1d] border border-slate-700/80 text-slate-300 text-[11px] font-mono focus:outline-none"></textarea>
             </div>
             <div class="space-y-2 pt-2 border-t border-slate-800">
                 <label class="block text-[11px] font-bold text-emerald-300">2. Diğer Cihazdan Gelen Kodu Buraya Yapıştırın</label>
-                <textarea id="sync-import-text" rows="3" placeholder="Diğer cihazdan kopyaladığınız aktarım kodunu buraya yapıştırın..." class="w-full px-3 py-2 rounded-xl bg-[#090f1d] border border-emerald-500/40 text-white text-[11px] font-mono focus:outline-none"></textarea>
+                <textarea id="sync-import-text" oninput="inspectIncomingSyncCode()" rows="3" placeholder="Diğer cihazdan kopyaladığınız aktarım kodunu buraya yapıştırın..." class="w-full px-3 py-2 rounded-xl bg-[#090f1d] border border-emerald-500/40 text-white text-[11px] font-mono focus:outline-none"></textarea>
+                <div id="sync-incoming-preview" class="hidden px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-700 text-[11px] text-slate-200"></div>
+                <div id="sync-warning-box" class="hidden p-3 rounded-2xl bg-amber-500/15 border border-amber-500/50 text-amber-200 text-xs space-y-2">
+                    <div class="flex items-start gap-2 font-semibold">
+                        <i class="fa-solid fa-triangle-exclamation text-amber-400 mt-0.5 shrink-0"></i>
+                        <span id="sync-warning-message">Doğru aktarımı yapıyor musunuz?</span>
+                    </div>
+                    <div class="flex items-center justify-end gap-2">
+                        <button type="button" onclick="cancelSyncWarning()" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-semibold">Vazgeç</button>
+                        <button type="button" onclick="confirmApplySyncCode()" class="px-3 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px] font-bold">Evet, Yine de Yükle</button>
+                    </div>
+                </div>
                 <div class="flex items-center justify-end gap-2">
                     <button type="button" onclick="closeSyncModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold">Kapat</button>
                     <button type="button" onclick="applySyncCode()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold"><i class="fa-solid fa-check mr-1"></i>Verileri Bu Cihaza Yükle</button>
@@ -986,7 +1001,7 @@
             { name: 'Malatya', lat: 38.3552, lon: 38.3095, mgm: 'Malatya' },
             { name: 'Manisa', lat: 38.6191, lon: 27.4289, mgm: 'Manisa' },
             { name: 'Mardin', lat: 37.3212, lon: 40.7245, mgm: 'Mardin' },
-            { name: 'Mersin', lat: 36.8000, lon: 34.6333, mgm: 'Mersin' },
+            { name: 'Mersin', lat: 36.8121, lon: 34.6415, mgm: 'Mersin' },
             { name: 'Muğla', lat: 37.2153, lon: 28.3636, mgm: 'Mugla' },
             { name: 'Muş', lat: 38.9462, lon: 41.7539, mgm: 'Mus' },
             { name: 'Nevşehir', lat: 38.6939, lon: 34.6857, mgm: 'Nevsehir' },
@@ -995,15 +1010,15 @@
             { name: 'Osmaniye', lat: 37.0742, lon: 36.2478, mgm: 'Osmaniye' },
             { name: 'Rize', lat: 41.0201, lon: 40.5234, mgm: 'Rize' },
             { name: 'Sakarya', lat: 40.7569, lon: 30.3783, mgm: 'Sakarya' },
-            { name: 'Samsun', lat: 41.2928, lon: 36.3313, mgm: 'Samsun' },
+            { name: 'Samsun', lat: 41.2867, lon: 36.3300, mgm: 'Samsun' },
+            { name: 'Şanlıurfa', lat: 37.1591, lon: 38.7969, mgm: 'Sanliurfa' },
             { name: 'Siirt', lat: 37.9333, lon: 41.9500, mgm: 'Siirt' },
             { name: 'Sinop', lat: 42.0231, lon: 35.1531, mgm: 'Sinop' },
-            { name: 'Sivas', lat: 39.7477, lon: 37.0179, mgm: 'Sivas' },
-            { name: 'Şanlıurfa', lat: 37.1591, lon: 38.7969, mgm: 'Sanliurfa' },
             { name: 'Şırnak', lat: 37.5164, lon: 42.4611, mgm: 'Sirnak' },
+            { name: 'Sivas', lat: 39.7477, lon: 37.0179, mgm: 'Sivas' },
             { name: 'Tekirdağ', lat: 40.9833, lon: 27.5167, mgm: 'Tekirdag' },
             { name: 'Tokat', lat: 40.3167, lon: 36.5500, mgm: 'Tokat' },
-            { name: 'Trabzon', lat: 41.0015, lon: 39.7178, mgm: 'Trabzon' },
+            { name: 'Trabzon', lat: 41.0027, lon: 39.7168, mgm: 'Trabzon' },
             { name: 'Tunceli', lat: 39.1079, lon: 39.5401, mgm: 'Tunceli' },
             { name: 'Uşak', lat: 38.6823, lon: 29.4082, mgm: 'Usak' },
             { name: 'Van', lat: 38.4891, lon: 43.4089, mgm: 'Van' },
@@ -1015,25 +1030,27 @@
         const FEATURED_CITIES = ['Bursa', 'Bolu', 'İstanbul', 'Ankara', 'İzmir', 'Antalya'];
 
         const CATEGORIES = {
-            'Gıda': { color: '#10b981', badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30', icon: 'fa-apple-whole', subs: ['Market', 'Pazar', 'Kasap&Şarküteri', 'Atıştırmalık'] },
-            'Dışarıda Yemek': { color: '#f59e0b', badge: 'bg-amber-500/15 text-amber-300 border-amber-500/30', icon: 'fa-utensils', subs: ['Fastfood', 'Restaurant', 'Tatlı&Kahve', 'Fırın'] },
-            'Kişisel Bakım': { color: '#f472b6', badge: 'bg-pink-500/15 text-pink-200 border-pink-500/30', icon: 'fa-spa', subs: ['Berber&Kuaför', 'Kozmetik&Parfüm', 'Cilt&Saç Bakımı', 'Hijyen'] },
-            'Fatura': { color: '#8b5cf6', badge: 'bg-violet-500/15 text-violet-300 border-violet-500/30', icon: 'fa-file-invoice', subs: ['Elektrik', 'Doğalgaz', 'Su', 'İnternet', 'Cep', 'Abonelikler'] },
-            'Ev&Yaşam': { color: '#14b8a6', badge: 'bg-teal-500/15 text-teal-300 border-teal-500/30', icon: 'fa-house-chimney', subs: ['Kira&Aidat', 'Ev Eşyası', 'Temizlik', 'Tadilat'] },
-            'Sağlık': { color: '#f43f5e', badge: 'bg-rose-500/15 text-rose-300 border-rose-500/30', icon: 'fa-heart-pulse', subs: ['Eczane', 'Muayene', 'Diş', 'Tahlil&Gözlük'] },
-            'Giyim': { color: '#a78bfa', badge: 'bg-purple-500/15 text-purple-200 border-purple-500/30', icon: 'fa-shirt', subs: ['Kıyafet', 'Ayakkabı', 'Aksesuar'] },
-            'Eğitim': { color: '#3b82f6', badge: 'bg-blue-500/15 text-blue-300 border-blue-500/30', icon: 'fa-graduation-cap', subs: ['Kitap&Kırtasiye', 'Özel Ders', 'Sınav', 'Harç'] },
-            'Eğlence': { color: '#ec4899', badge: 'bg-pink-500/15 text-pink-300 border-pink-500/30', icon: 'fa-film', subs: ['Sinema&Konser', 'Oyun&Dijital Abonelik', 'Kitap&Dergi', 'Gezi&Piknik'] },
-            'Borç': { color: '#ef4444', badge: 'bg-red-500/15 text-red-300 border-red-500/30', icon: 'fa-building-columns', subs: ['Kredi Kartı', 'Kredi Taksiti', 'Vergi', 'Elden Borç'] },
-            'Ulaşım': { color: '#06b6d4', badge: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30', icon: 'fa-bus', subs: ['Akaryakıt', 'Toplu Ulaşım', 'Bakım'] }
+            'Gıda': { color: '#10b981', badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30', icon: 'fa-basket-shopping', subs: ['Market', 'Manav', 'Kasap&Şarküteri', 'Fırın&Pastane', 'Kuruyemiş'] },
+            'Dışarıda Yemek': { color: '#f59e0b', badge: 'bg-amber-500/15 text-amber-300 border-amber-500/30', icon: 'fa-utensils', subs: ['Fast Food', 'Restaurant', 'Tatlı&Kahve', 'Kahvaltı&Börek'] },
+            'Giyim': { color: '#ec4899', badge: 'bg-pink-500/15 text-pink-300 border-pink-500/30', icon: 'fa-shirt', subs: ['Kıyafet', 'Ayakkabı&Çanta', 'Spor Giyim'] },
+            'Ulaşım': { color: '#0ea5e9', badge: 'bg-sky-500/15 text-sky-300 border-sky-500/30', icon: 'fa-car', subs: ['Yakıt', 'Toplu Ulaşım', 'Araç Bakım', 'Otopark&HGS'] },
+            'Fatura': { color: '#6366f1', badge: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30', icon: 'fa-file-invoice', subs: ['Elektrik', 'Su', 'Doğalgaz', 'İnternet&TV', 'Telefon', 'Abonelikler'] },
+            'Sağlık': { color: '#ef4444', badge: 'bg-red-500/15 text-red-300 border-red-500/30', icon: 'fa-heart-pulse', subs: ['İlaç&Eczane', 'Muayene', 'Diş', 'Tahlil&Gözlük'] },
+            'Eğlence': { color: '#a855f7', badge: 'bg-purple-500/15 text-purple-300 border-purple-500/30', icon: 'fa-film', subs: ['Sinema&Konser', 'Oyun&Hobi', 'Kitap&Dergi', 'Gezi&Tatil'] },
+            'Ev&Yaşam': { color: '#14b8a6', badge: 'bg-teal-500/15 text-teal-300 border-teal-500/30', icon: 'fa-house', subs: ['Kira&Aidat', 'Mobilya&Dekor', 'Temizlik', 'Tadilat', 'Küçük Ev Aletleri'] },
+            'Kişisel Bakım': { color: '#f97316', badge: 'bg-orange-500/15 text-orange-300 border-orange-500/30', icon: 'fa-spa', subs: ['Berber&Kuaför', 'Kozmetik&Parfüm', 'Cilt&Saç Bakımı', 'Hijyen'] },
+            'Eğitim': { color: '#3b82f6', badge: 'bg-blue-500/15 text-blue-300 border-blue-500/30', icon: 'fa-graduation-cap', subs: ['Kurs&Seminer', 'Kitap&Kırtasiye', 'Okul&Harç'] },
+            'Borç': { color: '#f43f5e', badge: 'bg-rose-500/15 text-rose-300 border-rose-500/30', icon: 'fa-hand-holding-dollar', subs: ['Kredi Kartı', 'Kredi Taksiti', 'Elden Borç', 'Taksit Ödemesi'] }
         };
 
+        const SUB_PALETTE = ['#10b981', '#0ea5e9', '#f59e0b', '#a855f7', '#ec4899', '#6366f1', '#14b8a6', '#f43f5e', '#84cc16', '#38bdf8'];
+
         const LATEST_HUTBELER = [
-            { date: '18/12/2026', title: 'Söz Sorumluluğu', url: 'https://www.turkiye.gov.tr/diyanet-isleri-cuma-ve-bayram-hutbeleri' },
-            { date: '11/12/2026', title: 'Rağbetin Sabahında', url: 'https://www.turkiye.gov.tr/diyanet-isleri-cuma-ve-bayram-hutbeleri' },
-            { date: '04/12/2026', title: 'Üç Aylar', url: 'https://www.turkiye.gov.tr/diyanet-isleri-cuma-ve-bayram-hutbeleri' },
-            { date: '27/11/2026', title: 'Yetim', url: 'https://www.turkiye.gov.tr/diyanet-isleri-cuma-ve-bayram-hutbeleri' },
-            { date: '20/11/2026', title: 'Merhamet', url: 'https://www.turkiye.gov.tr/diyanet-isleri-cuma-ve-bayram-hutbeleri' }
+            { title: 'Aile Huzuru ve Merhamet Dili', date: '18 Ara 2026', url: 'https://www.turkiye.gov.tr/diyanet-isleri-cuma-ve-bayram-hutbeleri' },
+            { title: 'Zamanı ve Ömrü Bereketlendirmek', date: '11 Ara 2026', url: 'https://www.turkiye.gov.tr/diyanet-isleri-cuma-ve-bayram-hutbeleri' },
+            { title: 'Helal Kazanç ve Kul Hakkı Hassasiyeti', date: '04 Ara 2026', url: 'https://www.turkiye.gov.tr/diyanet-isleri-cuma-ve-bayram-hutbeleri' },
+            { title: 'Komşuluk Hukuku ve Toplumsal Dayanışma', date: '27 Kas 2026', url: 'https://www.turkiye.gov.tr/diyanet-isleri-cuma-ve-bayram-hutbeleri' },
+            { title: 'İsraftan Kaçınmak ve Şükür Bilinci', date: '20 Kas 2026', url: 'https://www.turkiye.gov.tr/diyanet-isleri-cuma-ve-bayram-hutbeleri' }
         ];
 
         const SAMPLE_EXPENSES = [
@@ -1047,7 +1064,7 @@
         ];
 
         const STORAGE_KEYS = {
-            LOCATION: 'asistanim_location_v1',
+            LOCATION: 'asistanim_loc_v1',
             ALARMS: 'asistanim_alarms_v1',
             ALARM_LEADS: 'asistanim_alarm_leads_v1',
             EXPENSES: 'asistanim_expenses_v2',
@@ -1056,7 +1073,7 @@
             LAST_DAY: 'asistanim_last_day_v1',
             QURAN_BOOKMARK: 'asistanim_quran_bookmark_v1',
             CARDS: 'asistanim_cards_v1',
-            BUDGET: 'asistanim_monthly_budget_v1',
+            BUDGET: 'asistanim_budget_v1',
             SAVINGS: 'asistanim_savings_v1'
         };
 
@@ -1067,23 +1084,22 @@
             { key: 'Fajr', label: 'İmsak', icon: 'fa-moon' },
             { key: 'Sunrise', label: 'Güneş', icon: 'fa-sun' },
             { key: 'Dhuhr', label: 'Öğle', icon: 'fa-cloud-sun' },
-            { key: 'Asr', label: 'İkindi', icon: 'fa-sun-plant-wilt' },
-            { key: 'Maghrib', label: 'Akşam', icon: 'fa-sunset' },
+            { key: 'Asr', label: 'İkindi', icon: 'fa-sun' },
+            { key: 'Maghrib', label: 'Akşam', icon: 'fa-moon' },
             { key: 'Isha', label: 'Yatsı', icon: 'fa-star-and-crescent' }
         ];
-        const SUB_PALETTE = ['#6366f1', '#10b981', '#f59e0b', '#ec4899', '#06b6d4', '#8b5cf6', '#f43f5e', '#14b8a6'];
 
-        let appState = {
+        const appState = {
             location: { city: 'Bursa', display: 'Bursa, Türkiye', lat: 40.1885, lon: 29.0610, mgmParam: 'Bursa', source: 'default' },
-            timings: { Fajr: '06:42', Sunrise: '08:13', Dhuhr: '13:04', Asr: '15:26', Maghrib: '17:46', Isha: '19:11' },
+            timings: { Fajr: '06:42', Sunrise: '08:13', Dhuhr: '13:06', Asr: '15:27', Maghrib: '17:47', Isha: '19:13' },
             alarms: { Fajr: true, Sunrise: false, Dhuhr: true, Asr: true, Maghrib: true, Isha: true },
-            alarmLeads: { Fajr: 0, Sunrise: 0, Dhuhr: 10, Asr: 10, Maghrib: 10, Isha: 0 },
+            alarmLeads: { Fajr: 0, Sunrise: 0, Dhuhr: 0, Asr: 0, Maghrib: 0, Isha: 0 },
             triggeredPrayers: {},
             expenses: [],
             tasks: [],
             cards: [...DEFAULT_CARDS],
             monthlyBudget: 15000,
-            savings: { yatan: 45000, kok: 45000, taksit: 8500 },
+            savings: { yatan: 0, kok: 0, taksit: 0 },
             activeModalTaskId: null,
             activeTab: 'all',
             analysisMode: 'main',
@@ -1130,6 +1146,127 @@
             setActiveSection('all');
             setInterval(tickClock, 1000);
         };
+
+        function detectCurrentPlatform() {
+            const ua = navigator.userAgent || '';
+            const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua) || (navigator.maxTouchPoints > 1 && window.innerWidth < 1024);
+            return isMobile ? 'Mobil' : 'PC';
+        }
+        function buildBackupObject() {
+            loadQuranBookmarkOnly();
+            const now = new Date();
+            return {
+                backupVersion: 3,
+                sourcePlatform: detectCurrentPlatform(),
+                exportedAt: now.toISOString(),
+                exportedDateLocal: now.toISOString().slice(0, 10),
+                exportedReadable: now.toLocaleString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+                expenses: appState.expenses,
+                categories: CATEGORIES,
+                cards: appState.cards,
+                monthlyBudget: appState.monthlyBudget,
+                savings: appState.savings,
+                tasks: appState.tasks,
+                quranBookmark: appState.quran.bookmark,
+                location: appState.location,
+                alarms: appState.alarms,
+                alarmLeads: appState.alarmLeads
+            };
+        }
+        let pendingSyncParsedData = null;
+        function openSyncModal() {
+            const payload = buildBackupObject();
+            const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+            document.getElementById('sync-current-device').textContent = payload.sourcePlatform === 'Mobil' ? '📱 Mobil Cihaz' : '💻 PC (Masaüstü)';
+            document.getElementById('sync-current-timestamp').textContent = payload.exportedReadable;
+            document.getElementById('sync-export-text').value = encoded;
+            document.getElementById('sync-import-text').value = '';
+            document.getElementById('sync-incoming-preview').classList.add('hidden');
+            document.getElementById('sync-warning-box').classList.add('hidden');
+            pendingSyncParsedData = null;
+            document.getElementById('sync-modal').classList.remove('hidden');
+        }
+        function closeSyncModal() {
+            pendingSyncParsedData = null;
+            document.getElementById('sync-modal').classList.add('hidden');
+        }
+        function copySyncCode() {
+            const ta = document.getElementById('sync-export-text');
+            ta.select();
+            document.execCommand('copy');
+            showToast('Tarih damgalı aktarım kodu kopyalandı!', 'success');
+        }
+        function parseIncomingSyncPayload(rawCode) {
+            const jsonStr = rawCode.startsWith('{') ? rawCode : decodeURIComponent(escape(atob(rawCode)));
+            return JSON.parse(jsonStr);
+        }
+        function inspectIncomingSyncCode() {
+            const rawCode = document.getElementById('sync-import-text').value.trim();
+            const prevEl = document.getElementById('sync-incoming-preview');
+            document.getElementById('sync-warning-box').classList.add('hidden');
+            pendingSyncParsedData = null;
+            if (!rawCode) { prevEl.classList.add('hidden'); return; }
+            try {
+                const parsed = parseIncomingSyncPayload(rawCode);
+                const srcPlat = parsed.sourcePlatform || 'Bilinmiyor';
+                const expDate = parsed.exportedReadable || (parsed.exportedAt ? new Date(parsed.exportedAt).toLocaleString('tr-TR') : 'Tarihsiz');
+                const expCount = Array.isArray(parsed.expenses) ? parsed.expenses.length : 0;
+                prevEl.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-1"><span>Kaynak: <strong>${srcPlat === 'Mobil' ? '📱 Mobil' : (srcPlat === 'PC' ? '💻 PC' : srcPlat)}</strong> (${expCount} harcama)</span><span class="font-mono text-[10px] text-emerald-300">Tarih: ${escapeHTML(expDate)}</span></div>`;
+                prevEl.classList.remove('hidden');
+            } catch (e) {
+                prevEl.classList.add('hidden');
+            }
+        }
+        function cancelSyncWarning() {
+            pendingSyncParsedData = null;
+            document.getElementById('sync-warning-box').classList.add('hidden');
+        }
+        function confirmApplySyncCode() {
+            if (!pendingSyncParsedData) return;
+            executeSyncRestore(pendingSyncParsedData);
+            pendingSyncParsedData = null;
+        }
+        function applySyncCode() {
+            const rawCode = document.getElementById('sync-import-text').value.trim();
+            if (!rawCode) { showToast('Lütfen önce diğer cihazdan gelen kodu yapıştırın.', 'warning'); return; }
+            try {
+                const parsed = parseIncomingSyncPayload(rawCode);
+                const targetPlatform = detectCurrentPlatform();
+                const sourcePlatform = parsed.sourcePlatform || 'Bilinmiyor';
+                const todayLocal = new Date().toISOString().slice(0, 10);
+                const sourceDateLocal = parsed.exportedDateLocal || (parsed.exportedAt ? String(parsed.exportedAt).slice(0, 10) : '');
+                const warnings = [];
+
+                if (sourcePlatform !== 'Bilinmiyor' && sourcePlatform === targetPlatform) {
+                    warnings.push(`Aynı platform (${sourcePlatform} → ${targetPlatform}) aktarımı yapıyorsunuz.`);
+                }
+                if (sourceDateLocal && sourceDateLocal !== todayLocal) {
+                    warnings.push(`Kodun oluşturulduğu tarih (${parsed.exportedReadable || sourceDateLocal}), mevcut cihaz tarihi (${todayLocal}) ile uyuşmuyor.`);
+                }
+
+                if (warnings.length > 0) {
+                    pendingSyncParsedData = parsed;
+                    document.getElementById('sync-warning-message').textContent = `${warnings.join(' ')} Doğru aktarımı yapıyor musunuz?`;
+                    document.getElementById('sync-warning-box').classList.remove('hidden');
+                    return;
+                }
+
+                executeSyncRestore(parsed);
+            } catch (e) { showToast('Geçersiz aktarım kodu. Lütfen kodun tamamını yapıştırın.', 'error'); }
+        }
+        function executeSyncRestore(parsed) {
+            if (parsed.categories) { Object.assign(CATEGORIES, parsed.categories); try { localStorage.setItem(STORAGE_KEYS.CUSTOM_CATS, JSON.stringify(CATEGORIES)); } catch (e) {} populateCategoryControls(); }
+            if (Array.isArray(parsed.cards) && parsed.cards.length) { appState.cards = parsed.cards; saveCards(); populateCardControls(); }
+            if (parsed.monthlyBudget) { appState.monthlyBudget = parsed.monthlyBudget; try { localStorage.setItem(STORAGE_KEYS.BUDGET, String(parsed.monthlyBudget)); } catch (e) {} }
+            if (parsed.savings) { appState.savings = parsed.savings; saveSavingsState(); loadSavingsState(); renderSavingsModule(); }
+            if (Array.isArray(parsed.expenses)) { appState.expenses = parsed.expenses; saveExpenses(); }
+            if (Array.isArray(parsed.tasks)) { appState.tasks = parsed.tasks; saveTasks(); }
+            if (parsed.quranBookmark) { appState.quran.bookmark = parsed.quranBookmark; try { localStorage.setItem(STORAGE_KEYS.QURAN_BOOKMARK, JSON.stringify(parsed.quranBookmark)); } catch (e) {} updateBookmarkLabel(); }
+            if (parsed.location) syncLocationModules(parsed.location);
+            updateSubcategoryDropdown(); updateFilterSubcategoryOptions(); renderFinance(); renderTasks();
+            closeSyncModal();
+            showToast(`Veriler aktarıldı (${parsed.sourcePlatform || 'Cihaz'} • ${parsed.exportedReadable || 'Güncel'}).`, 'success');
+        }
 
         function setMonthlyPeriodCount(count) {
             appState.monthlyPeriodCount = count;
