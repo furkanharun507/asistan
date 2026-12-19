@@ -1197,7 +1197,11 @@
             showToast('Tarih damgalı aktarım kodu kopyalandı!', 'success');
         }
         function parseIncomingSyncPayload(rawCode) {
-            const jsonStr = rawCode.startsWith('{') ? rawCode : decodeURIComponent(escape(atob(rawCode)));
+            const trimmed = String(rawCode || '').trim();
+            if (trimmed.startsWith('{')) return JSON.parse(trimmed);
+            const cleanedB64 = trimmed.replace(/\s+/g, '').replace(/-/g, '+').replace(/_/g, '/');
+            const paddedB64 = cleanedB64 + '='.repeat((4 - (cleanedB64.length % 4)) % 4);
+            const jsonStr = decodeURIComponent(escape(atob(paddedB64)));
             return JSON.parse(jsonStr);
         }
         function inspectIncomingSyncCode() {
@@ -1735,6 +1739,17 @@
                 if (data?.code === 200 && data.data?.timings) {
                     const t = data.data.timings;
                     appState.timings = { Fajr: t.Fajr.slice(0,5), Sunrise: t.Sunrise.slice(0,5), Dhuhr: t.Dhuhr.slice(0,5), Asr: t.Asr.slice(0,5), Maghrib: t.Maghrib.slice(0,5), Isha: t.Isha.slice(0,5) };
+                    const hijri = data.data?.date?.hijri;
+                    const hijriLabelEl = document.getElementById('hijri-date-label');
+                    if (hijri && hijriLabelEl) {
+                        const trMonths = {
+                            1: 'Muharrem', 2: 'Safer', 3: 'Rebiülevvel', 4: 'Rebiülahir',
+                            5: 'Cemaziyelevvel', 6: 'Cemaziyelahir', 7: 'Recep', 8: 'Şaban',
+                            9: 'Ramazan', 10: 'Şevval', 11: 'Zilkade', 12: 'Zilhicce'
+                        };
+                        const mName = trMonths[Number(hijri.month?.number)] || hijri.month?.en || '';
+                        hijriLabelEl.textContent = `${hijri.day} ${mName} ${hijri.year} • Diyanet Metodu`;
+                    }
                     renderPrayerList();
                     tickClock();
                 }
@@ -2471,56 +2486,6 @@
             showToast('Harcamalar, görevler, Kuran yer imi ve ayarlar yedeklendi.', 'success');
         }
         function downloadJSON() { downloadFullBackup(); }
-        function buildBackupObject() {
-            loadQuranBookmarkOnly();
-            return {
-                backupVersion: 2,
-                exportedAt: new Date().toISOString(),
-                expenses: appState.expenses,
-                categories: CATEGORIES,
-                cards: appState.cards,
-                monthlyBudget: appState.monthlyBudget,
-                savings: appState.savings,
-                tasks: appState.tasks,
-                quranBookmark: appState.quran.bookmark,
-                location: appState.location,
-                alarms: appState.alarms,
-                alarmLeads: appState.alarmLeads
-            };
-        }
-        function openSyncModal() {
-            const payload = buildBackupObject();
-            const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
-            document.getElementById('sync-export-text').value = encoded;
-            document.getElementById('sync-import-text').value = '';
-            document.getElementById('sync-modal').classList.remove('hidden');
-        }
-        function closeSyncModal() { document.getElementById('sync-modal').classList.add('hidden'); }
-        function copySyncCode() {
-            const ta = document.getElementById('sync-export-text');
-            ta.select();
-            document.execCommand('copy');
-            showToast('Aktarım kodu kopyalandı! WhatsApp veya e-posta ile diğer cihaza gönderip yapıştırabilirsiniz.', 'success');
-        }
-        function applySyncCode() {
-            const rawCode = document.getElementById('sync-import-text').value.trim();
-            if (!rawCode) { showToast('Lütfen önce diğer cihazdan gelen kodu yapıştırın.', 'warning'); return; }
-            try {
-                const jsonStr = rawCode.startsWith('{') ? rawCode : decodeURIComponent(escape(atob(rawCode)));
-                const parsed = JSON.parse(jsonStr);
-                if (parsed.categories) { Object.assign(CATEGORIES, parsed.categories); try { localStorage.setItem(STORAGE_KEYS.CUSTOM_CATS, JSON.stringify(CATEGORIES)); } catch (e) {} populateCategoryControls(); }
-                if (Array.isArray(parsed.cards) && parsed.cards.length) { appState.cards = parsed.cards; saveCards(); populateCardControls(); }
-                if (parsed.monthlyBudget) { appState.monthlyBudget = parsed.monthlyBudget; try { localStorage.setItem(STORAGE_KEYS.BUDGET, String(parsed.monthlyBudget)); } catch (e) {} }
-                if (parsed.savings) { appState.savings = parsed.savings; saveSavingsState(); loadSavingsState(); renderSavingsModule(); }
-                if (Array.isArray(parsed.expenses)) { appState.expenses = parsed.expenses; saveExpenses(); }
-                if (Array.isArray(parsed.tasks)) { appState.tasks = parsed.tasks; saveTasks(); }
-                if (parsed.quranBookmark) { appState.quran.bookmark = parsed.quranBookmark; try { localStorage.setItem(STORAGE_KEYS.QURAN_BOOKMARK, JSON.stringify(parsed.quranBookmark)); } catch (e) {} updateBookmarkLabel(); }
-                if (parsed.location) syncLocationModules(parsed.location);
-                updateSubcategoryDropdown(); updateFilterSubcategoryOptions(); renderFinance(); renderTasks();
-                closeSyncModal();
-                showToast('Tüm harcamalar, görevler ve Kuran yer imi bu cihaza aktarıldı!', 'success');
-            } catch (e) { showToast('Geçersiz aktarım kodu. Lütfen kodun tamamını yapıştırın.', 'error'); }
-        }
         function triggerDownload(c, n, m) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([c], { type: m })); a.download = n; a.click(); }
 
         function setActiveSection(tab) {
