@@ -100,7 +100,7 @@
                         <i class="fa-solid fa-mosque text-[11px]"></i><span>Vakitler & Kuran</span>
                     </button>
                     <button onclick="setActiveSection('tasks')" id="nav-tasks" class="px-3 py-1.5 rounded-lg text-slate-400 hover:text-white transition flex items-center gap-1.5">
-                        <i class="fa-solid fa-list-check text-[11px]"></i><span>Görevler</span>
+                        <i class="fa-solid fa-list-check text-[11px]"></i><span>Görevler & İş</span>
                     </button>
                 </nav>
                 <button type="button" onclick="openSyncModal()" title="Mobil ↔ PC Veri Aktar" class="px-2.5 py-1.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/35 text-sky-300 text-xs font-bold transition flex items-center gap-1.5">
@@ -207,6 +207,34 @@
                         <span>En Düşük / En Yüksek • Nem</span>
                     </div>
                     <div id="mgm-forecast-strip" class="grid grid-cols-5 gap-1 sm:gap-1.5 mt-1.5"></div>
+                </div>
+
+                <!-- 2.5 GÜNÜN DUASI (ANA SAYFA & VAKİTLER MODÜLÜ) -->
+                <div id="card-gunun-duasi" class="panel-card rounded-3xl p-4 sm:p-5 border border-emerald-500/25 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center">
+                                <i class="fa-solid fa-hands-praying"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-display font-bold text-sm text-white">Günün Duası</h3>
+                                <p id="dua-source-label" class="text-[11px] text-emerald-300/80">Kur'an & Sahih Kaynaklar</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="nextDailyDua()" title="Farklı Dua Göster" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 text-[11px] font-bold transition flex items-center gap-1">
+                                <i class="fa-solid fa-shuffle"></i><span>Yeni Dua</span>
+                            </button>
+                            <button type="button" onclick="copyDailyDua()" title="Duayı Kopyala" class="px-2 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-semibold transition">
+                                <i class="fa-regular fa-copy"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="sub-card rounded-2xl p-3.5 space-y-2">
+                        <p id="dua-arabic-text" dir="rtl" class="text-right font-serif text-lg sm:text-xl text-amber-100 leading-loose">رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ</p>
+                        <p id="dua-translit-text" class="text-[11px] text-sky-300/90 italic">"Rabbenâ âtinâ fid-dünyâ haseneten ve fil-âhireti haseneten ve kınâ azâben-nâr."</p>
+                        <p id="dua-turkish-text" class="text-xs text-slate-200 leading-relaxed font-medium">"Rabbimiz! Bize dünyada da iyilik ver, ahirette de iyilik ver ve bizi ateş azabından koru."</p>
+                    </div>
                 </div>
 
                 <!-- 3. EZAN VAKİTLERİ -->
@@ -375,7 +403,7 @@
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <div class="flex items-center gap-2.5">
                             <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center">
-                                <i class="fa-solid fa-piggy-bank"></i>
+                                <i class="fa-solid fa-vault"></i>
                             </div>
                             <div>
                                 <h3 class="font-display font-bold text-sm text-white">Tasarruf & Aylık Taksit Kontrolü</h3>
@@ -654,6 +682,37 @@
                         </form>
                         <div id="tasks-list-container" class="grid grid-cols-1 gap-2.5"></div>
                     </div>
+
+                    <!-- ANA SAYFA ÖZETİ: ALACAK TAKİP DEFTERİ & EVRAK BİTİŞ TARİHLERİ -->
+                    <div id="home-work-highlights" class="md:col-span-12 grid grid-cols-1 md:grid-cols-2 gap-5 hidden">
+                        <div id="home-receivables-card" class="hidden panel-card rounded-3xl p-4 sm:p-5 border border-emerald-500/30 space-y-3">
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-8 h-8 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center text-xs"><i class="fa-solid fa-hand-holding-dollar"></i></span>
+                                    <div>
+                                        <h4 class="font-display font-bold text-sm text-white">Açık Alacak Takibi</h4>
+                                        <p class="text-[10px] text-slate-400">Tahsil edilmeyi bekleyen kayıtlar</p>
+                                    </div>
+                                </div>
+                                <span id="home-receivables-total" class="px-2.5 py-1 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-mono text-xs font-extrabold">₺0,00</span>
+                            </div>
+                            <div id="home-receivables-list" class="space-y-2"></div>
+                        </div>
+
+                        <div id="home-impdates-card" class="hidden panel-card rounded-3xl p-4 sm:p-5 border border-rose-500/30 space-y-3">
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-8 h-8 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-400 flex items-center justify-center text-xs"><i class="fa-solid fa-calendar-check"></i></span>
+                                    <div>
+                                        <h4 class="font-display font-bold text-sm text-white">Önemli Evrak & Sigorta Tarihleri</h4>
+                                        <p class="text-[10px] text-slate-400">Yaklaşan bitiş ve yenileme tarihleri</p>
+                                    </div>
+                                </div>
+                                <button type="button" onclick="setActiveSection('tasks')" class="text-[11px] font-semibold text-rose-300 hover:text-rose-200">Tümü</button>
+                            </div>
+                            <div id="home-impdates-list" class="space-y-2"></div>
+                        </div>
+                    </div>
                 </section>
 
                 <!-- EXPENSE HISTORY -->
@@ -800,16 +859,203 @@
                         <button type="button" onclick="changeQuranPage(1)" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold transition flex items-center gap-1.5">Sonraki Sayfa <i class="fa-solid fa-chevron-right text-[10px]"></i></button>
                     </div>
                 </section>
+
+                <!-- İŞ & ÜRETKENLİK MODÜLLERİ -->
+                <section id="section-work-hub" class="hidden space-y-5">
+                    <!-- 1. İŞ & TOPLANTI NOTLARI + KARAR TAKİBİ -->
+                    <div class="panel-card rounded-3xl p-4 sm:p-5 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-9 h-9 rounded-xl bg-indigo-500/15 border border-indigo-500/30 text-indigo-400 flex items-center justify-center">
+                                    <i class="fa-solid fa-note-sticky"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-display font-bold text-sm text-white">1. İş & Toplantı Notları + Karar Takibi</h3>
+                                    <p class="text-[11px] text-slate-400">Notlarınızı kaydedin, tek tıkla "Göreve Dönüştür" ile takibe alın</p>
+                                </div>
+                            </div>
+                            <span id="work-notes-count" class="px-2.5 py-1 rounded-xl bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 text-[10px] font-bold">0 Not</span>
+                        </div>
+                        <form onsubmit="addWorkNote(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                            <select id="work-note-cat" class="sm:col-span-3 px-2.5 py-2 rounded-xl bg-[#090f1d] border border-slate-700/80 text-white text-xs font-semibold focus:outline-none">
+                                <option value="Toplantı">Toplantı</option>
+                                <option value="Müşteri Görüşmesi">Müşteri Görüşmesi</option>
+                                <option value="Proje / Karar">Proje / Karar</option>
+                                <option value="Genel İş Notu">Genel İş Notu</option>
+                            </select>
+                            <input type="text" id="work-note-title" required placeholder="Konu / Başlık..." class="sm:col-span-4 px-3 py-2 rounded-xl bg-[#090f1d] border border-slate-700/80 text-white text-xs focus:outline-none focus:border-indigo-500">
+                            <input type="text" id="work-note-body" required placeholder="Alınan karar veya aksiyon notu..." class="sm:col-span-4 px-3 py-2 rounded-xl bg-[#090f1d] border border-slate-700/80 text-white text-xs focus:outline-none focus:border-indigo-500">
+                            <button type="submit" class="sm:col-span-1 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs transition flex items-center justify-center"><i class="fa-solid fa-plus"></i></button>
+                        </form>
+                        <div id="work-notes-list" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+                    </div>
+
+                    <!-- 2. MÜŞTERİ / KİŞİ & BORÇ-ALACAK TAKİP DEFTERİ -->
+                    <div class="panel-card rounded-3xl p-4 sm:p-5 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center">
+                                    <i class="fa-solid fa-handshake"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-display font-bold text-sm text-white">2. Müşteri / Kişi & Borç-Alacak Takip Defteri</h3>
+                                    <p class="text-[11px] text-slate-400">Cari alacak ve ödemelerinizi vade tarihiyle yönetin</p>
+                                </div>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono font-bold">
+                                <span id="ledger-total-receivable" class="px-2.5 py-1 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300">Alacak: ₺0,00</span>
+                                <span id="ledger-total-payable" class="px-2.5 py-1 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300">Borç: ₺0,00</span>
+                                <span id="ledger-net-balance" class="px-2.5 py-1 rounded-xl bg-slate-800 text-white">Net: ₺0,00</span>
+                            </div>
+                        </div>
+                        <form onsubmit="addLedgerEntry(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                            <select id="ledger-type" class="sm:col-span-2 px-2.5 py-2 rounded-xl bg-[#090f1d] border border-slate-700/80 text-white text-xs font-semibold focus:outline-none">
+                                <option value="receivable">Alacak (+)</option>
+                                <option value="payable">Borç (-)</option>
+                            </select>
+                            <input type="text" id="ledger-person" required placeholder="Kişi / Firma adı..." class="sm:col-span-3 px-3 py-2 rounded-xl bg-[#090f1d] border border-slate-700/80 text-white text-xs focus:outline-none">
+                            <input type="text" id="ledger-desc" required placeholder="Açıklama / İş..." class="sm:col-span-3 px-3 py-2 rounded-xl bg-[#090f1d] border border-slate-700/80 text-white text-xs focus:outline-none">
+                            <input type="number" id="ledger-amount" step="0.01" min="0.01" required placeholder="Tutar (₺)" class="sm:col-span-2 px-2.5 py-2 rounded-xl bg-[#090f1d] border border-slate-700/80 text-white text-xs font-mono font-bold focus:outline-none">
+                            <input type="date" id="ledger-due" class="sm:col-span-2 px-2 py-2 rounded-xl bg-[#090f1d] border border-slate-700/80 text-white text-[11px] focus:outline-none">
+                            <button type="submit" class="sm:col-span-12 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition"><i class="fa-solid fa-plus mr-1.5"></i>Cari Kaydı Ekle</button>
+                        </form>
+                        <div class="overflow-x-auto rounded-2xl border border-slate-800">
+                            <table class="w-full text-left border-collapse text-xs">
+                                <thead class="bg-[#090f1d] text-slate-400 uppercase text-[10px] tracking-wider border-b border-slate-800">
+                                    <tr>
+                                        <th class="py-2.5 px-3">Tür</th>
+                                        <th class="py-2.5 px-3">Kişi / Firma</th>
+                                        <th class="py-2.5 px-3">Açıklama</th>
+                                        <th class="py-2.5 px-3">Vade</th>
+                                        <th class="py-2.5 px-3 text-right">Tutar</th>
+                                        <th class="py-2.5 px-3 text-right">Durum</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="ledger-tbody" class="divide-y divide-slate-800/70"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- 3. VARDİYA / MESAİ & EK KAZANÇ HESAPLAYICI -->
+                    <div class="panel-card rounded-3xl p-4 sm:p-5 space-y-4 border border-sky-500/30">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-9 h-9 rounded-xl bg-sky-500/15 border border-sky-500/30 text-sky-400 flex items-center justify-center">
+                                    <i class="fa-solid fa-business-time"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-display font-bold text-sm text-white">3. Vardiya / Mesai & Ek Kazanç Hesaplayıcı</h3>
+                                    <p class="text-[11px] text-slate-400">Fazla mesai ve ek kazancınızı hesaplayıp Tasarruf Modülüne aktarın</p>
+                                </div>
+                            </div>
+                            <button type="button" onclick="transferOvertimeToSavings()" class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-vault"></i><span>Tasarruf Modülüne Aktar</span>
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-300 mb-1">Saatlik Ücret (₺)</label>
+                                <input type="number" id="ot-hourly-rate" step="0.01" min="0" oninput="calculateOvertimePay()" placeholder="0.00" class="w-full px-3 py-2 rounded-xl bg-[#090f1d] border border-slate-700/80 text-white text-xs font-mono font-bold focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-300 mb-1">Hafta İçi Mesai (Saat)</label>
+                                <input type="number" id="ot-weekday-hours" step="0.5" min="0" oninput="calculateOvertimePay()" placeholder="0" class="w-full px-3 py-2 rounded-xl bg-[#090f1d] border border-slate-700/80 text-white text-xs font-mono font-bold focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-300 mb-1">Hafta Sonu / Tatil (Saat)</label>
+                                <input type="number" id="ot-weekend-hours" step="0.5" min="0" oninput="calculateOvertimePay()" placeholder="0" class="w-full px-3 py-2 rounded-xl bg-[#090f1d] border border-slate-700/80 text-white text-xs font-mono font-bold focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-300 mb-1">Prim / Ek İş Geliri (₺)</label>
+                                <input type="number" id="ot-extra-bonus" step="0.01" min="0" oninput="calculateOvertimePay()" placeholder="0.00" class="w-full px-3 py-2 rounded-xl bg-[#090f1d] border border-slate-700/80 text-white text-xs font-mono font-bold focus:outline-none">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                            <div class="sub-card rounded-2xl p-3">
+                                <p class="text-[10px] font-bold uppercase text-slate-400">Hafta İçi Mesai (×1.5)</p>
+                                <p id="ot-weekday-total" class="font-mono text-base font-extrabold text-sky-400 mt-0.5">₺0,00</p>
+                            </div>
+                            <div class="sub-card rounded-2xl p-3">
+                                <p class="text-[10px] font-bold uppercase text-slate-400">Hafta Sonu Mesai (×2.0)</p>
+                                <p id="ot-weekend-total" class="font-mono text-base font-extrabold text-indigo-400 mt-0.5">₺0,00</p>
+                            </div>
+                            <div class="sub-card rounded-2xl p-3 border border-emerald-500/35">
+                                <p class="text-[10px] font-bold uppercase text-slate-400">Toplam Ek Kazanç</p>
+                                <p id="ot-grand-total" class="font-mono text-base font-extrabold text-emerald-400 mt-0.5">₺0,00</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4. HIZLI ŞABLONLAR, KDV/YÜZDE HESAPLAYICI & EVRAK/SİGORTA HATIRLATICISI -->
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                        <!-- Hızlı Mesaj Şablonları -->
+                        <div class="lg:col-span-6 panel-card rounded-3xl p-4 sm:p-5 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <h3 class="font-display font-bold text-sm text-white flex items-center gap-2"><i class="fa-solid fa-paper-plane text-amber-400"></i>4A. Hızlı Mesaj & E-Posta Şablonları</h3>
+                            </div>
+                            <form onsubmit="addQuickTemplate(event)" class="flex gap-2">
+                                <input type="text" id="tpl-title" required placeholder="Şablon adı..." class="w-1/3 px-2.5 py-1.5 rounded-xl bg-[#090f1d] border border-slate-700/80 text-white text-xs focus:outline-none">
+                                <input type="text" id="tpl-body" required placeholder="Kopyalanacak mesaj metni..." class="flex-1 px-2.5 py-1.5 rounded-xl bg-[#090f1d] border border-slate-700/80 text-white text-xs focus:outline-none">
+                                <button type="submit" class="px-3 py-1.5 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs">+</button>
+                            </form>
+                            <div id="quick-templates-list" class="space-y-2 max-h-56 overflow-y-auto pr-1"></div>
+                        </div>
+
+                        <!-- KDV / Yüzde Hesaplayıcı -->
+                        <div class="lg:col-span-6 panel-card rounded-3xl p-4 sm:p-5 space-y-3">
+                            <h3 class="font-display font-bold text-sm text-white flex items-center gap-2"><i class="fa-solid fa-calculator text-purple-400"></i>4B. KDV & Yüzde Hesaplayıcı</h3>
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <div>
+                                    <label class="block text-[11px] text-slate-400 mb-1">Tutar (₺)</label>
+                                    <input type="number" id="calc-vat-amount" step="0.01" oninput="calculateQuickVAT()" placeholder="1000" class="w-full px-3 py-2 rounded-xl bg-[#090f1d] border border-slate-700/80 text-white text-xs font-mono font-bold focus:outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] text-slate-400 mb-1">KDV / Oran (%)</label>
+                                    <select id="calc-vat-rate" onchange="calculateQuickVAT()" class="w-full px-3 py-2 rounded-xl bg-[#090f1d] border border-slate-700/80 text-white text-xs font-bold focus:outline-none">
+                                        <option value="1">%1 KDV</option>
+                                        <option value="10">%10 KDV</option>
+                                        <option value="20" selected>%20 KDV</option>
+                                        <option value="15">%15 Stopaj / Oran</option>
+                                        <option value="25">%25 Oran</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2.5 text-xs">
+                                <div class="sub-card rounded-2xl p-3">
+                                    <p class="text-[10px] text-slate-400">KDV Hariç → Dahil</p>
+                                    <p id="vat-excl-res" class="font-mono font-bold text-emerald-300 mt-1">₺0,00 (KDV: ₺0,00)</p>
+                                </div>
+                                <div class="sub-card rounded-2xl p-3">
+                                    <p class="text-[10px] text-slate-400">KDV Dahil → Hariç</p>
+                                    <p id="vat-incl-res" class="font-mono font-bold text-sky-300 mt-1">₺0,00 (KDV: ₺0,00)</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Evrak / Muayene / Sigorta Takipçisi -->
+                        <div class="lg:col-span-12 panel-card rounded-3xl p-4 sm:p-5 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <h3 class="font-display font-bold text-sm text-white flex items-center gap-2"><i class="fa-solid fa-calendar-check text-rose-400"></i>4C. Önemli Evrak, Muayene & Sigorta Tarih Takipçisi</h3>
+                            </div>
+                            <form onsubmit="addImportantDate(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                                <input type="text" id="imp-date-title" required placeholder="Örn: Araç Muayenesi, Trafik Sigortası, Pasaport..." class="sm:col-span-6 px-3 py-2 rounded-xl bg-[#090f1d] border border-slate-700/80 text-white text-xs focus:outline-none">
+                                <input type="date" id="imp-date-val" required class="sm:col-span-4 px-3 py-2 rounded-xl bg-[#090f1d] border border-slate-700/80 text-white text-xs focus:outline-none">
+                                <button type="submit" class="sm:col-span-2 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs transition">Tarih Ekle</button>
+                            </form>
+                            <div id="important-dates-list" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
+                        </div>
+                    </div>
+                </section>
             </div>
         </div>
     </main>
 
     <!-- MOBILE BOTTOM NAV -->
-    <nav class="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-[#070b14]/95 backdrop-blur-xl border-t border-slate-800 flex items-center justify-around py-1.5 px-2">
-        <button onclick="setActiveSection('all')" id="mnav-all" class="flex flex-col items-center gap-1 py-1 px-3 rounded-xl text-indigo-400 font-bold text-[10px]"><i class="fa-solid fa-house text-sm"></i><span>Tümü</span></button>
-        <button onclick="setActiveSection('finance')" id="mnav-finance" class="flex flex-col items-center gap-1 py-1 px-3 rounded-xl text-slate-400 font-semibold text-[10px]"><i class="fa-solid fa-wallet text-sm"></i><span>Harcama</span></button>
-        <button onclick="setActiveSection('prayer')" id="mnav-prayer" class="flex flex-col items-center gap-1 py-1 px-3 rounded-xl text-slate-400 font-semibold text-[10px]"><i class="fa-solid fa-mosque text-sm"></i><span>Kuran</span></button>
-        <button onclick="setActiveSection('tasks')" id="mnav-tasks" class="flex flex-col items-center gap-1 py-1 px-3 rounded-xl text-slate-400 font-semibold text-[10px]"><i class="fa-solid fa-list-check text-sm"></i><span>Görevler</span></button>
+    <nav class="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-[#070b14]/95 backdrop-blur-xl border-t border-slate-800 flex items-center justify-around py-1.5 px-1">
+        <button onclick="setActiveSection('all')" id="mnav-all" class="flex flex-col items-center gap-1 py-1 px-2 rounded-xl text-indigo-400 font-bold text-[10px]"><i class="fa-solid fa-house text-sm"></i><span>Tümü</span></button>
+        <button onclick="setActiveSection('finance')" id="mnav-finance" class="flex flex-col items-center gap-1 py-1 px-2 rounded-xl text-slate-400 font-semibold text-[10px]"><i class="fa-solid fa-wallet text-sm"></i><span>Harcama</span></button>
+        <button onclick="setActiveSection('prayer')" id="mnav-prayer" class="flex flex-col items-center gap-1 py-1 px-2 rounded-xl text-slate-400 font-semibold text-[10px]"><i class="fa-solid fa-mosque text-sm"></i><span>Kuran</span></button>
+        <button onclick="setActiveSection('tasks')" id="mnav-tasks" class="flex flex-col items-center gap-1 py-1 px-2 rounded-xl text-slate-400 font-semibold text-[10px]"><i class="fa-solid fa-list-check text-sm"></i><span>Görev & İş</span></button>
     </nav>
 
     <!-- EDIT EXPENSE MODAL -->
@@ -1053,28 +1299,93 @@
             { title: 'İsraftan Kaçınmak ve Şükür Bilinci', date: '20 Kas 2026', url: 'https://www.turkiye.gov.tr/diyanet-isleri-cuma-ve-bayram-hutbeleri' }
         ];
 
+        const DAILY_DUALAR = [
+            {
+                source: 'Bakara Suresi, 201. Ayet',
+                arabic: 'رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ',
+                translit: 'Rabbenâ âtinâ fid-dünyâ haseneten ve fil-âhireti haseneten ve kınâ azâben-nâr.',
+                turkish: 'Rabbimiz! Bize dünyada da iyilik ver, ahirette de iyilik ver ve bizi ateş azabından koru.'
+            },
+            {
+                source: 'Tâhâ Suresi, 25-28. Ayetler',
+                arabic: 'رَبِّ اشْرَحْ لِي صَدْرِي وَيَسِّرْ لِي أَمْرِي وَاحْلُلْ عُقْدَةً مِنْ لِسَانِي يَفْقَهُوا قَوْلِي',
+                translit: 'Rabbişrah lî sadrî ve yessir lî emrî vahlul ukdeten min lisânî yefkahû kavlî.',
+                turkish: 'Rabbim! Göğsüme genişlik ver, işimi bana kolaylaştır, dilimdeki düğümü çöz ki sözümü iyi anlasınlar.'
+            },
+            {
+                source: 'Âl-i İmrân Suresi, 8. Ayet',
+                arabic: 'رَبَّنَا لَا تُزِغْ قُلُوبَنَا بَعْدَ إِذْ هَدَيْتَنَا وَهَبْ لَنَا مِنْ لَدُنْكَ رَحْمَةً إِنَّكَ أَنْتَ الْوَهَّابُ',
+                translit: 'Rabbenâ lâ tüziğ kulûbenâ ba’de iz hedeytenâ ve heb lenâ min ledünke rahmeh, inneke entel-vehhâb.',
+                turkish: 'Rabbimiz! Bizi hidayete erdirdikten sonra kalplerimizi eğriltme. Bize katından bir rahmet bahşet. Şüphesiz sen çok bahşedensin.'
+            },
+            {
+                source: 'Tâhâ Suresi, 114. Ayet',
+                arabic: 'رَبِّ زِدْنِي عِلْمًا',
+                translit: 'Rabbi zidnî ilmâ.',
+                turkish: 'Rabbim! İlmimi artır.'
+            },
+            {
+                source: 'Hadis-i Şerif • Tirmizî, Deavât',
+                arabic: 'اللَّهُمَّ اكْفِنِي بِحَلَالِكَ عَنْ حَرَامِكَ وَأَغْنِنِي بِفَضْلِكَ عَمَّنْ سِوَاكَ',
+                translit: 'Allâhümmekfinî bi-halâlike an harâmike ve ağninî bi-fadlike ammen sivâk.',
+                turkish: 'Allah’ım! Helal kıldıklarınla beni yetindirip haramlarından koru ve lütfunla beni senden başkasına muhtaç etme.'
+            },
+            {
+                source: 'İbrâhîm Suresi, 40-41. Ayetler',
+                arabic: 'رَبِّ اجْعَلْنِي مُقِيمَ الصَّلَاةِ وَمِنْ ذُرِّيَّتِي رَبَّنَا وَتَقَبَّلْ دُعَاءِ رَبَّنَا اغْفِرْ لِي وَلِوَالِدَيَّ وَلِلْمُؤْمِنِينَ يَوْمَ يَقُومُ الْحِسَابُ',
+                translit: 'Rabbic’alnî mukîmes-salâti ve min zürriyyetî rabbenâ ve tekabbel duâ. Rabbenağfir lî ve li-vâlideyye ve lil-mü’minîne yevme yekûmül-hisâb.',
+                turkish: 'Rabbim! Beni ve soyumdan gelecekleri namazı dosdoğru kılanlardan eyle. Rabbimiz! Duamı kabul buyur. Hesabın görüleceği günde beni, anne-babamı ve tüm müminleri bağışla.'
+            },
+            {
+                source: 'Hadis-i Şerif • Buhârî & Müslim',
+                arabic: 'اللَّهُمَّ إِنِّي أَسْأَلُكَ الْهُدَى وَالتُّقَى وَالْعَفَافَ وَالْغِنَى',
+                translit: 'Allâhümme innî es’elükel-hüdâ vet-tükâ vel-afâfe vel-ğınâ.',
+                turkish: 'Allah’ım! Senden hidayet, takva, iffet ve gönül zenginliği isterim.'
+            },
+            {
+                source: 'Enbiyâ Suresi, 89. Ayet',
+                arabic: 'رَبِّ لَا تَذَرْنِي فَرْدًا وَأَنْتَ خَيْرُ الْوَارِثِينَ',
+                translit: 'Rabbi lâ tezernî ferden ve ente hayrul-vârisîn.',
+                turkish: 'Rabbim! Beni tek başıma bırakma; sen varislerin en hayırlısısın.'
+            },
+            {
+                source: 'Mü’minûn Suresi, 29. Ayet',
+                arabic: 'رَبِّ أَنْزِلْنِي مُنْزَلًا مُبَارَكًا وَأَنْتَ خَيْرُ الْمُنْزِلِينَ',
+                translit: 'Rabbi enzilnî münzelen mübâreken ve ente hayrul-münzilîn.',
+                turkish: 'Rabbim! Beni bereketli bir yere indir; sen konuk ağırlayanların en hayırlısısın.'
+            },
+            {
+                source: 'Hadis-i Şerif • Ebû Dâvûd',
+                arabic: 'اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ وَالْعَجْزِ وَالْكَسَلِ',
+                translit: 'Allâhümme innî eûzü bike minel-hemmi vel-hazen, vel-aczi vel-kesel.',
+                turkish: 'Allah’ım! Kederden, üzüntüden, acizlikten ve tembellikten sana sığınırım.'
+            }
+        ];
+        let currentDuaIndex = 0;
+
         const SAMPLE_EXPENSES = [
             { id: 101, date: '2026-12-19', note: 'F Migros Haftalık Market Alışverişi', category: 'Gıda', subcategory: 'Market', method: 'Kart', cardName: 'Enpara', amount: 1145.50 },
             { id: 102, date: '2026-12-19', note: 'H Garanti Ekstre Ödemesi', category: 'Borç', subcategory: 'Kredi Kartı', method: 'Kart', cardName: 'Garanti', amount: 2450.00 },
-            { id: 103, date: '2026-12-18', note: 'Bim Kahvaltılık & Atıştırmalık', category: 'Gıda', subcategory: 'Market', method: 'Kart', cardName: 'Vakıf', amount: 420.00 },
-            { id: 104, date: '2026-12-18', note: 'E Sinema Bileti & Mısır', category: 'Eğlence', subcategory: 'Sinema&Konser', method: 'Yemek Kartı', cardName: '', amount: 380.00 },
+            { id: 103, date: '2026-12-18', note: 'F Öğle Yemeği - İskender', category: 'Dışarıda Yemek', subcategory: 'Restaurant', method: 'Yemek Kartı', cardName: '', amount: 380.00 },
+            { id: 104, date: '2026-12-18', note: 'E Sinema Bileti & Mısır', category: 'Eğlence', subcategory: 'Sinema&Konser', method: 'Kart', cardName: 'Vakıf', amount: 420.00 },
             { id: 105, date: '2026-12-17', note: 'H BursaRay Ulaşım Kartı', category: 'Ulaşım', subcategory: 'Toplu Ulaşım', method: 'Nakit', cardName: '', amount: 200.00 },
             { id: 106, date: '2026-12-17', note: 'F Doğalgaz & Elektrik Faturası', category: 'Fatura', subcategory: 'Doğalgaz', method: 'Kart', cardName: 'Ziraat', amount: 960.00 },
-            { id: 107, date: '2026-12-16', note: 'Migros Manav & Şarküteri', category: 'Gıda', subcategory: 'Kasap&Şarküteri', method: 'Yemek Kartı', cardName: '', amount: 290.00 }
+            { id: 107, date: '2026-12-16', note: 'E Akşam Kahvesi & Tatlı', category: 'Dışarıda Yemek', subcategory: 'Tatlı&Kahve', method: 'Yemek Kartı', cardName: '', amount: 290.00 }
         ];
 
         const STORAGE_KEYS = {
-            LOCATION: 'asistanim_loc_v1',
+            LOCATION: 'asistanim_location_v1',
             ALARMS: 'asistanim_alarms_v1',
             ALARM_LEADS: 'asistanim_alarm_leads_v1',
-            EXPENSES: 'asistanim_expenses_v2',
+            EXPENSES: 'asistanim_expenses_v1',
             TASKS: 'asistanim_tasks_v1',
             CUSTOM_CATS: 'asistanim_custom_cats_v2',
             LAST_DAY: 'asistanim_last_day_v1',
             QURAN_BOOKMARK: 'asistanim_quran_bookmark_v1',
             CARDS: 'asistanim_cards_v1',
-            BUDGET: 'asistanim_budget_v1',
-            SAVINGS: 'asistanim_savings_v1'
+            BUDGET: 'asistanim_monthly_budget_v1',
+            SAVINGS: 'asistanim_savings_v1',
+            WORK_HUB: 'asistanim_work_hub_v1'
         };
 
         const DEFAULT_CARDS = ['Enpara', 'Garanti', 'Vakıf', 'Ziraat'];
@@ -1091,7 +1402,7 @@
 
         const appState = {
             location: { city: 'Bursa', display: 'Bursa, Türkiye', lat: 40.1885, lon: 29.0610, mgmParam: 'Bursa', source: 'default' },
-            timings: { Fajr: '06:42', Sunrise: '08:13', Dhuhr: '13:06', Asr: '15:27', Maghrib: '17:47', Isha: '19:13' },
+            timings: { Fajr: '06:42', Sunrise: '08:13', Dhuhr: '13:05', Asr: '15:26', Maghrib: '17:46', Isha: '19:12' },
             alarms: { Fajr: true, Sunrise: false, Dhuhr: true, Asr: true, Maghrib: true, Isha: true },
             alarmLeads: { Fajr: 0, Sunrise: 0, Dhuhr: 0, Asr: 0, Maghrib: 0, Isha: 0 },
             triggeredPrayers: {},
@@ -1107,7 +1418,17 @@
             monthlyChartType: 'bar',
             monthlyGridLayout: 'one',
             expenseSort: { field: 'date', dir: 'desc' },
-            quran: { surahList: [], currentSurah: 1, currentPage: 1, displayMode: 'split', ayahs: [], fontSize: 28, bookmark: null, playingIndex: -1, isPlaying: false }
+            quran: { surahList: [], currentSurah: 1, currentPage: 1, displayMode: 'split', ayahs: [], fontSize: 28, bookmark: null, playingIndex: -1, isPlaying: false },
+            workHub: {
+                notes: [],
+                ledger: [],
+                overtime: { rate: 0, weekday: 0, weekend: 0, bonus: 0 },
+                templates: [
+                    { id: 1, title: 'Toplantı Teyit', body: 'Merhaba, bugünkü toplantımız planlandığı saatte gerçekleşecektir. Bilginize sunarım.' },
+                    { id: 2, title: 'Ödeme Hatırlatma', body: 'Merhaba, vadesi gelen cari ödememizi bilgilerinize sunar, iyi çalışmalar dilerim.' }
+                ],
+                importantDates: []
+            }
         };
         let doughnutChartInstance = null;
         let monthlyChartInstance = null;
@@ -1133,13 +1454,16 @@
             loadCards();
             loadMonthlyBudget();
             loadSavingsState();
+            loadWorkHubState();
             populateCategoryControls();
             loadState();
             populateCardControls();
             loadQuranBookmarkOnly();
             checkNewDayForTasks();
+            initDailyDua();
             renderHutbeList();
             renderSavingsModule();
+            renderWorkHub();
             renderFinance();
             renderTasks();
             syncLocationModules(appState.location);
@@ -1166,6 +1490,7 @@
                 cards: appState.cards,
                 monthlyBudget: appState.monthlyBudget,
                 savings: appState.savings,
+                workHub: appState.workHub,
                 tasks: appState.tasks,
                 quranBookmark: appState.quran.bookmark,
                 location: appState.location,
@@ -1263,6 +1588,7 @@
             if (Array.isArray(parsed.cards) && parsed.cards.length) { appState.cards = parsed.cards; saveCards(); populateCardControls(); }
             if (parsed.monthlyBudget) { appState.monthlyBudget = parsed.monthlyBudget; try { localStorage.setItem(STORAGE_KEYS.BUDGET, String(parsed.monthlyBudget)); } catch (e) {} }
             if (parsed.savings) { appState.savings = parsed.savings; saveSavingsState(); loadSavingsState(); renderSavingsModule(); }
+            if (parsed.workHub) { appState.workHub = parsed.workHub; saveWorkHubState(); renderWorkHub(); }
             if (Array.isArray(parsed.expenses)) { appState.expenses = parsed.expenses; saveExpenses(); }
             if (Array.isArray(parsed.tasks)) { appState.tasks = parsed.tasks; saveTasks(); }
             if (parsed.quranBookmark) { appState.quran.bookmark = parsed.quranBookmark; try { localStorage.setItem(STORAGE_KEYS.QURAN_BOOKMARK, JSON.stringify(parsed.quranBookmark)); } catch (e) {} updateBookmarkLabel(); }
@@ -1890,24 +2216,79 @@
             el.innerHTML = LATEST_HUTBELER.map(h => `<a href="${h.url}" target="_blank" rel="noopener noreferrer" class="sub-card rounded-xl px-3 py-2 flex items-center justify-between text-xs hover:border-amber-500/40 transition"><span class="text-slate-200 truncate font-medium">${escapeHTML(h.title)}</span><span class="font-mono text-[10px] text-amber-400 shrink-0 ml-2">${h.date}</span></a>`).join('');
         }
 
+        function initDailyDua() {
+            const now = new Date();
+            const start = new Date(now.getFullYear(), 0, 0);
+            const dayOfYear = Math.floor((now - start) / 86400000);
+            currentDuaIndex = dayOfYear % DAILY_DUALAR.length;
+            renderDailyDua();
+        }
+        function nextDailyDua() {
+            currentDuaIndex = (currentDuaIndex + 1) % DAILY_DUALAR.length;
+            renderDailyDua();
+        }
+        function renderDailyDua() {
+            const d = DAILY_DUALAR[currentDuaIndex] || DAILY_DUALAR[0];
+            const srcEl = document.getElementById('dua-source-label');
+            const arEl = document.getElementById('dua-arabic-text');
+            const trEl = document.getElementById('dua-translit-text');
+            const tkEl = document.getElementById('dua-turkish-text');
+            if (srcEl) srcEl.textContent = d.source;
+            if (arEl) arEl.textContent = d.arabic;
+            if (trEl) trEl.textContent = `"${d.translit}"`;
+            if (tkEl) tkEl.textContent = `"${d.turkish}"`;
+        }
+        function copyDailyDua() {
+            const d = DAILY_DUALAR[currentDuaIndex] || DAILY_DUALAR[0];
+            const txt = `${d.arabic}\n${d.translit}\n"${d.turkish}" (${d.source})`;
+            const ta = document.createElement('textarea');
+            ta.value = txt;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            ta.remove();
+            showToast('Günün duası panoya kopyalandı.', 'success');
+        }
+
         function renderPrayerList() {
-            const el = document.getElementById('prayer-list-container');
-            if (!el) return;
-            el.innerHTML = PRAYER_META.map(p => {
-                const timeStr = appState.timings[p.key] || '--:--';
-                const isOn = !!appState.alarms[p.key];
-                const lead = appState.alarmLeads[p.key] || 0;
-                return `<div class="sub-card rounded-2xl px-3 py-2 flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-2.5"><i class="fa-solid ${p.icon} text-emerald-400 w-4 text-center text-xs"></i><span class="text-xs font-bold text-white">${p.label}</span></div>
+            const container = document.getElementById('prayer-list-container');
+            if (!container) return;
+            container.innerHTML = PRAYER_META.map(p => {
+                const timeStr = appState.timings?.[p.key] || '--:--';
+                const active = !!appState.alarms[p.key];
+                const lead = Number(appState.alarmLeads[p.key] || 0);
+                return `<div class="sub-card rounded-2xl px-3 py-2.5 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-7 h-7 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center text-xs"><i class="fa-solid ${p.icon}"></i></span>
+                        <div>
+                            <p class="text-xs font-bold text-white">${p.label}</p>
+                            <p class="text-[10px] text-slate-400">${active ? (lead > 0 ? `${lead} dk önce uyar` : 'Tam vaktinde uyar') : 'Uyarı kapalı'}</p>
+                        </div>
+                    </div>
                     <div class="flex items-center gap-2">
-                        <select onchange="appState.alarmLeads['${p.key}']=Number(this.value);localStorage.setItem(STORAGE_KEYS.ALARM_LEADS,JSON.stringify(appState.alarmLeads));" class="bg-[#090f1d] border border-slate-700 rounded-lg text-[10px] text-slate-300 px-1.5 py-0.5 focus:outline-none">
-                            ${[0,5,10,15,30,45,60].map(m => `<option value="${m}" ${lead===m?'selected':''}>${m===0?'Tam':m+' dk'}</option>`).join('')}
+                        <select onchange="updatePrayerLead('${p.key}', this.value)" class="px-1.5 py-1 rounded-lg bg-[#0f172a] border border-slate-700 text-[10px] text-slate-300 focus:outline-none">
+                            <option value="0" ${lead === 0 ? 'selected' : ''}>Vaktinde</option>
+                            <option value="5" ${lead === 5 ? 'selected' : ''}>5 dk önce</option>
+                            <option value="15" ${lead === 15 ? 'selected' : ''}>15 dk önce</option>
+                            <option value="30" ${lead === 30 ? 'selected' : ''}>30 dk önce</option>
                         </select>
-                        <span class="font-mono text-xs font-bold text-emerald-300 w-11 text-right">${timeStr}</span>
-                        <button onclick="appState.alarms['${p.key}']=!appState.alarms['${p.key}'];localStorage.setItem(STORAGE_KEYS.ALARMS,JSON.stringify(appState.alarms));renderPrayerList();" class="w-8 h-4 rounded-full relative transition ${isOn?'bg-emerald-500':'bg-slate-700'}"><span class="w-3 h-3 rounded-full bg-white absolute top-0.5 transition ${isOn?'right-0.5':'left-0.5'}"></span></button>
+                        <span class="font-mono text-sm font-extrabold text-emerald-300 w-12 text-right">${timeStr}</span>
+                        <button type="button" onclick="togglePrayerAlarm('${p.key}')" class="w-8 h-5 rounded-full transition relative ${active ? 'bg-emerald-500' : 'bg-slate-700'}">
+                            <span class="block w-3.5 h-3.5 rounded-full bg-white transition-transform ${active ? 'translate-x-4' : 'translate-x-0.5'}"></span>
+                        </button>
                     </div>
                 </div>`;
             }).join('');
+        }
+        function togglePrayerAlarm(key) {
+            appState.alarms[key] = !appState.alarms[key];
+            try { localStorage.setItem(STORAGE_KEYS.ALARMS, JSON.stringify(appState.alarms)); } catch (e) {}
+            renderPrayerList();
+        }
+        function updatePrayerLead(key, val) {
+            appState.alarmLeads[key] = parseInt(val, 10) || 0;
+            try { localStorage.setItem(STORAGE_KEYS.ALARM_LEADS, JSON.stringify(appState.alarmLeads)); } catch (e) {}
+            renderPrayerList();
         }
 
         function toggleAllAlarms() {
@@ -2489,11 +2870,12 @@
         function triggerDownload(c, n, m) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([c], { type: m })); a.download = n; a.click(); }
 
         function setActiveSection(tab) {
+            if (tab === 'work') tab = 'tasks';
             appState.activeTab = tab;
             ['all','finance','prayer','tasks'].forEach(k => {
                 const b = document.getElementById(`nav-${k}`), mb = document.getElementById(`mnav-${k}`);
                 if (b) b.className = k === tab ? 'px-3 py-1.5 rounded-lg bg-indigo-600 text-white shadow transition flex items-center gap-1.5' : 'px-3 py-1.5 rounded-lg text-slate-400 hover:text-white transition flex items-center gap-1.5';
-                if (mb) mb.className = k === tab ? 'flex flex-col items-center gap-1 py-1 px-3 rounded-xl text-indigo-400 font-bold text-[10px]' : 'flex flex-col items-center gap-1 py-1 px-3 rounded-xl text-slate-400 font-semibold text-[10px]';
+                if (mb) mb.className = k === tab ? 'flex flex-col items-center gap-1 py-1 px-2 rounded-xl text-indigo-400 font-bold text-[10px]' : 'flex flex-col items-center gap-1 py-1 px-2 rounded-xl text-slate-400 font-semibold text-[10px]';
             });
             document.getElementById('col-left').classList.toggle('hidden', tab === 'finance' || tab === 'tasks');
             document.getElementById('card-prayer-times')?.classList.toggle('hidden', tab !== 'prayer');
@@ -2504,6 +2886,7 @@
             document.getElementById('section-budget-sync')?.classList.toggle('hidden', tab === 'prayer' || tab === 'tasks');
             document.getElementById('section-savings')?.classList.toggle('hidden', tab !== 'finance');
             document.getElementById('section-finance-entry').classList.toggle('hidden', tab === 'prayer');
+            document.getElementById('section-work-hub')?.classList.toggle('hidden', tab !== 'tasks');
 
             const expForm = document.getElementById('card-expense-form');
             const catPanel = document.getElementById('card-category-analysis');
@@ -2530,7 +2913,314 @@
             const q = document.getElementById('section-quran');
             q.classList.toggle('hidden', tab !== 'prayer');
             if (tab === 'prayer' && !appState.quran.surahList.length) initQuranModule();
+            renderWorkHub();
             renderTasks();
+        }
+
+        function loadWorkHubState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEYS.WORK_HUB);
+                if (raw) {
+                    const p = JSON.parse(raw);
+                    if (p && typeof p === 'object') {
+                        appState.workHub.notes = Array.isArray(p.notes) ? p.notes : [];
+                        appState.workHub.ledger = Array.isArray(p.ledger) ? p.ledger : [];
+                        if (p.overtime) appState.workHub.overtime = p.overtime;
+                        if (Array.isArray(p.templates) && p.templates.length) appState.workHub.templates = p.templates;
+                        appState.workHub.importantDates = Array.isArray(p.importantDates) ? p.importantDates : [];
+                    }
+                }
+            } catch (e) {}
+            const ot = appState.workHub.overtime || {};
+            if (document.getElementById('ot-hourly-rate')) document.getElementById('ot-hourly-rate').value = ot.rate || '';
+            if (document.getElementById('ot-weekday-hours')) document.getElementById('ot-weekday-hours').value = ot.weekday || '';
+            if (document.getElementById('ot-weekend-hours')) document.getElementById('ot-weekend-hours').value = ot.weekend || '';
+            if (document.getElementById('ot-extra-bonus')) document.getElementById('ot-extra-bonus').value = ot.bonus || '';
+        }
+        function saveWorkHubState() {
+            try { localStorage.setItem(STORAGE_KEYS.WORK_HUB, JSON.stringify(appState.workHub)); } catch (e) {}
+        }
+        function renderWorkHub() {
+            renderWorkNotes();
+            renderLedger();
+            calculateOvertimePay();
+            renderQuickTemplates();
+            renderImportantDates();
+            renderHomeWorkHighlights();
+        }
+
+        function renderHomeWorkHighlights() {
+            const wrap = document.getElementById('home-work-highlights');
+            const recCard = document.getElementById('home-receivables-card');
+            const impCard = document.getElementById('home-impdates-card');
+            if (!wrap || !recCard || !impCard) return;
+
+            const openReceivables = (appState.workHub.ledger || []).filter(x => !x.settled && x.type === 'receivable');
+            const impDates = appState.workHub.importantDates || [];
+            const showAny = appState.activeTab === 'all' && (openReceivables.length > 0 || impDates.length > 0);
+
+            wrap.classList.toggle('hidden', !showAny);
+            if (!showAny) return;
+
+            if (openReceivables.length > 0) {
+                recCard.classList.remove('hidden');
+                const sum = openReceivables.reduce((s, x) => s + x.amount, 0);
+                document.getElementById('home-receivables-total').textContent = formatTRY(sum);
+                document.getElementById('home-receivables-list').innerHTML = openReceivables.map(x => `
+                    <div class="sub-card rounded-2xl px-3 py-2 flex items-center justify-between gap-2 text-xs">
+                        <div class="min-w-0">
+                            <p class="font-bold text-white truncate">${escapeHTML(x.person)}</p>
+                            <p class="text-[11px] text-slate-400 truncate">${escapeHTML(x.desc)}${x.due ? ` • Vade: ${x.due}` : ''}</p>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <span class="font-mono font-bold text-emerald-300">${formatTRY(x.amount)}</span>
+                            <button type="button" onclick="toggleLedgerSettled(${x.id})" title="Tahsil Edildi Yap" class="px-2 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 text-[10px] font-bold transition">Tahsil Et</button>
+                        </div>
+                    </div>`).join('');
+            } else {
+                recCard.classList.add('hidden');
+            }
+
+            if (impDates.length > 0) {
+                impCard.classList.remove('hidden');
+                const today = new Date(); today.setHours(0, 0, 0, 0);
+                document.getElementById('home-impdates-list').innerHTML = impDates.map(item => {
+                    const target = new Date(item.date + 'T00:00:00');
+                    const diffDays = Math.ceil((target - today) / 86400000);
+                    const urgent = diffDays <= 15;
+                    return `<div class="sub-card rounded-2xl px-3 py-2 flex items-center justify-between gap-2 text-xs ${urgent ? 'border-rose-500/45' : ''}">
+                        <div class="min-w-0">
+                            <p class="font-bold text-white truncate">${escapeHTML(item.title)}</p>
+                            <p class="text-[10px] font-mono text-slate-400">Bitiş Tarihi: ${item.date}</p>
+                        </div>
+                        <span class="px-2 py-0.5 rounded-lg text-[10px] font-mono font-bold shrink-0 ${diffDays < 0 ? 'bg-rose-500/20 text-rose-300' : (urgent ? 'bg-amber-500/20 text-amber-300' : 'bg-emerald-500/15 text-emerald-300')}">
+                            ${diffDays < 0 ? `${Math.abs(diffDays)} gün geçti` : `${diffDays} gün kaldı`}
+                        </span>
+                    </div>`;
+                }).join('');
+            } else {
+                impCard.classList.add('hidden');
+            }
+
+            recCard.classList.toggle('md:col-span-2', openReceivables.length > 0 && impDates.length === 0);
+            impCard.classList.toggle('md:col-span-2', impDates.length > 0 && openReceivables.length === 0);
+        }
+
+        function addWorkNote(e) {
+            e.preventDefault();
+            const cat = document.getElementById('work-note-cat').value;
+            const title = document.getElementById('work-note-title').value.trim();
+            const body = document.getElementById('work-note-body').value.trim();
+            if (!title || !body) return;
+            appState.workHub.notes.unshift({ id: Date.now(), cat, title, body, date: new Date().toLocaleDateString('tr-TR') });
+            saveWorkHubState();
+            renderWorkNotes();
+            document.getElementById('work-note-title').value = '';
+            document.getElementById('work-note-body').value = '';
+            showToast('Toplantı / iş notu kaydedildi.', 'success');
+        }
+        function convertNoteToTask(id) {
+            const n = appState.workHub.notes.find(x => x.id === id);
+            if (!n) return;
+            appState.tasks.unshift({ id: Date.now(), title: `[${n.cat}] ${n.title}: ${n.body}`, priority: 'urgent', dueAt: '', leadMinutes: 15, daily: false, completed: false, alerted: false });
+            saveTasks();
+            renderTasks();
+            showToast('Not doğrudan Acil Görevler listesine dönüştürüldü!', 'success');
+        }
+        function deleteWorkNote(id) {
+            appState.workHub.notes = appState.workHub.notes.filter(x => x.id !== id);
+            saveWorkHubState();
+            renderWorkNotes();
+        }
+        function renderWorkNotes() {
+            const el = document.getElementById('work-notes-list');
+            const cnt = document.getElementById('work-notes-count');
+            if (cnt) cnt.textContent = `${appState.workHub.notes.length} Not`;
+            if (!el) return;
+            el.innerHTML = appState.workHub.notes.map(n => `<div class="sub-card rounded-2xl p-3 flex flex-col justify-between gap-2">
+                <div>
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                        <span class="px-2 py-0.5 rounded-md bg-indigo-500/20 text-indigo-300 text-[10px] font-bold">${escapeHTML(n.cat)}</span>
+                        <span class="text-[10px] font-mono text-slate-500">${escapeHTML(n.date)}</span>
+                    </div>
+                    <p class="text-xs font-bold text-white">${escapeHTML(n.title)}</p>
+                    <p class="text-[11px] text-slate-300 mt-0.5">${escapeHTML(n.body)}</p>
+                </div>
+                <div class="flex items-center justify-end gap-2 pt-1.5 border-t border-slate-800/70">
+                    <button type="button" onclick="convertNoteToTask(${n.id})" class="px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-amber-300 text-[10px] font-bold transition"><i class="fa-solid fa-list-check mr-1"></i>Göreve Dönüştür</button>
+                    <button type="button" onclick="deleteWorkNote(${n.id})" class="p-1 text-slate-500 hover:text-rose-400 text-xs"><i class="fa-solid fa-trash-can"></i></button>
+                </div>
+            </div>`).join('') || '<p class="text-xs text-slate-500 sm:col-span-2">Henüz iş veya toplantı notu eklenmedi.</p>';
+        }
+
+        function addLedgerEntry(e) {
+            e.preventDefault();
+            const type = document.getElementById('ledger-type').value;
+            const person = document.getElementById('ledger-person').value.trim();
+            const desc = document.getElementById('ledger-desc').value.trim();
+            const amount = parseFloat(document.getElementById('ledger-amount').value);
+            const due = document.getElementById('ledger-due').value;
+            if (!person || isNaN(amount) || amount <= 0) return;
+            appState.workHub.ledger.unshift({ id: Date.now(), type, person, desc, amount, due, settled: false });
+            saveWorkHubState();
+            renderLedger();
+            document.getElementById('ledger-person').value = '';
+            document.getElementById('ledger-desc').value = '';
+            document.getElementById('ledger-amount').value = '';
+            showToast('Cari kayıt eklendi.', 'success');
+        }
+        function toggleLedgerSettled(id) {
+            const item = appState.workHub.ledger.find(x => x.id === id);
+            if (!item) return;
+            item.settled = !item.settled;
+            saveWorkHubState();
+            renderLedger();
+        }
+        function deleteLedgerEntry(id) {
+            appState.workHub.ledger = appState.workHub.ledger.filter(x => x.id !== id);
+            saveWorkHubState();
+            renderLedger();
+        }
+        function renderLedger() {
+            const tbody = document.getElementById('ledger-tbody');
+            const list = appState.workHub.ledger;
+            const openRec = list.filter(x => !x.settled && x.type === 'receivable').reduce((s, x) => s + x.amount, 0);
+            const openPay = list.filter(x => !x.settled && x.type === 'payable').reduce((s, x) => s + x.amount, 0);
+            const net = openRec - openPay;
+            if (document.getElementById('ledger-total-receivable')) document.getElementById('ledger-total-receivable').textContent = `Alacak: ${formatTRY(openRec)}`;
+            if (document.getElementById('ledger-total-payable')) document.getElementById('ledger-total-payable').textContent = `Borç: ${formatTRY(openPay)}`;
+            if (document.getElementById('ledger-net-balance')) document.getElementById('ledger-net-balance').textContent = `Net: ${formatTRY(net)}`;
+            if (!tbody) return;
+            tbody.innerHTML = list.map(x => `<tr class="${x.settled ? 'opacity-50' : 'hover:bg-slate-800/35'}">
+                <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${x.type === 'receivable' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">${x.type === 'receivable' ? 'Alacak' : 'Borç'}</span></td>
+                <td class="py-2.5 px-3 font-semibold text-white">${escapeHTML(x.person)}</td>
+                <td class="py-2.5 px-3 text-slate-300">${escapeHTML(x.desc)}</td>
+                <td class="py-2.5 px-3 font-mono text-slate-400">${x.due || '-'}</td>
+                <td class="py-2.5 px-3 text-right font-mono font-bold ${x.type === 'receivable' ? 'text-emerald-300' : 'text-rose-300'}">${formatTRY(x.amount)}</td>
+                <td class="py-2.5 px-3 text-right space-x-1">
+                    <button type="button" onclick="toggleLedgerSettled(${x.id})" class="px-2 py-0.5 rounded text-[10px] font-bold ${x.settled ? 'bg-slate-700 text-slate-300' : 'bg-emerald-600/30 text-emerald-300'}">${x.settled ? 'Kapandı' : 'Ödendi Yap'}</button>
+                    <button type="button" onclick="deleteLedgerEntry(${x.id})" class="p-1 text-slate-500 hover:text-rose-400"><i class="fa-solid fa-trash-can"></i></button>
+                </td>
+            </tr>`).join('') || '<tr><td colspan="6" class="py-5 text-center text-slate-500">Cari kayıt bulunmuyor.</td></tr>';
+        }
+
+        function calculateOvertimePay() {
+            const rate = Math.max(0, parseFloat(document.getElementById('ot-hourly-rate')?.value) || 0);
+            const weekday = Math.max(0, parseFloat(document.getElementById('ot-weekday-hours')?.value) || 0);
+            const weekend = Math.max(0, parseFloat(document.getElementById('ot-weekend-hours')?.value) || 0);
+            const bonus = Math.max(0, parseFloat(document.getElementById('ot-extra-bonus')?.value) || 0);
+            appState.workHub.overtime = { rate, weekday, weekend, bonus };
+            saveWorkHubState();
+            const wdTotal = rate * 1.5 * weekday;
+            const weTotal = rate * 2.0 * weekend;
+            const grand = wdTotal + weTotal + bonus;
+            if (document.getElementById('ot-weekday-total')) document.getElementById('ot-weekday-total').textContent = formatTRY(wdTotal);
+            if (document.getElementById('ot-weekend-total')) document.getElementById('ot-weekend-total').textContent = formatTRY(weTotal);
+            if (document.getElementById('ot-grand-total')) document.getElementById('ot-grand-total').textContent = formatTRY(grand);
+            return grand;
+        }
+        function transferOvertimeToSavings() {
+            const extra = calculateOvertimePay();
+            if (extra <= 0) { showToast('Aktarılacak ek kazanç tutarı giriniz.', 'warning'); return; }
+            const baseKok = appState.savings.kok || appState.savings.yatan || 0;
+            appState.savings.kok = baseKok;
+            appState.savings.yatan = Number((baseKok + extra).toFixed(2));
+            saveSavingsState();
+            loadSavingsState();
+            renderSavingsModule();
+            setActiveSection('finance');
+            showToast(`${formatTRY(extra)} ek kazanç Tasarruf Modülündeki Yatan Maaşa eklendi!`, 'success');
+        }
+
+        function addQuickTemplate(e) {
+            e.preventDefault();
+            const title = document.getElementById('tpl-title').value.trim();
+            const body = document.getElementById('tpl-body').value.trim();
+            if (!title || !body) return;
+            appState.workHub.templates.unshift({ id: Date.now(), title, body });
+            saveWorkHubState();
+            renderQuickTemplates();
+            document.getElementById('tpl-title').value = '';
+            document.getElementById('tpl-body').value = '';
+        }
+        function copyQuickTemplate(id) {
+            const t = appState.workHub.templates.find(x => x.id === id);
+            if (!t) return;
+            const ta = document.createElement('textarea');
+            ta.value = t.body;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            ta.remove();
+            showToast(`"${t.title}" şablonu kopyalandı.`, 'success');
+        }
+        function deleteQuickTemplate(id) {
+            appState.workHub.templates = appState.workHub.templates.filter(x => x.id !== id);
+            saveWorkHubState();
+            renderQuickTemplates();
+        }
+        function renderQuickTemplates() {
+            const el = document.getElementById('quick-templates-list');
+            if (!el) return;
+            el.innerHTML = appState.workHub.templates.map(t => `<div class="sub-card rounded-xl p-2.5 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                    <p class="text-xs font-bold text-amber-300">${escapeHTML(t.title)}</p>
+                    <p class="text-[11px] text-slate-300 truncate">${escapeHTML(t.body)}</p>
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                    <button type="button" onclick="copyQuickTemplate(${t.id})" class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 text-[10px] font-bold">Kopyala</button>
+                    <button type="button" onclick="deleteQuickTemplate(${t.id})" class="p-1 text-slate-500 hover:text-rose-400 text-xs"><i class="fa-solid fa-trash-can"></i></button>
+                </div>
+            </div>`).join('');
+        }
+
+        function calculateQuickVAT() {
+            const amt = parseFloat(document.getElementById('calc-vat-amount')?.value) || 0;
+            const rate = parseFloat(document.getElementById('calc-vat-rate')?.value) || 20;
+            const vatFromExcl = amt * (rate / 100);
+            const inclTotal = amt + vatFromExcl;
+            const exclFromIncl = amt / (1 + rate / 100);
+            const vatFromIncl = amt - exclFromIncl;
+            if (document.getElementById('vat-excl-res')) document.getElementById('vat-excl-res').textContent = `${formatTRY(inclTotal)} (KDV: ${formatTRY(vatFromExcl)})`;
+            if (document.getElementById('vat-incl-res')) document.getElementById('vat-incl-res').textContent = `${formatTRY(exclFromIncl)} (KDV: ${formatTRY(vatFromIncl)})`;
+        }
+
+        function addImportantDate(e) {
+            e.preventDefault();
+            const title = document.getElementById('imp-date-title').value.trim();
+            const date = document.getElementById('imp-date-val').value;
+            if (!title || !date) return;
+            appState.workHub.importantDates.push({ id: Date.now(), title, date });
+            appState.workHub.importantDates.sort((a, b) => a.date.localeCompare(b.date));
+            saveWorkHubState();
+            renderImportantDates();
+            document.getElementById('imp-date-title').value = '';
+            showToast('Evrak / sigorta tarihi eklendi.', 'success');
+        }
+        function deleteImportantDate(id) {
+            appState.workHub.importantDates = appState.workHub.importantDates.filter(x => x.id !== id);
+            saveWorkHubState();
+            renderImportantDates();
+        }
+        function renderImportantDates() {
+            const el = document.getElementById('important-dates-list');
+            if (!el) return;
+            const today = new Date(); today.setHours(0,0,0,0);
+            el.innerHTML = appState.workHub.importantDates.map(item => {
+                const target = new Date(item.date + 'T00:00:00');
+                const diffDays = Math.ceil((target - today) / 86400000);
+                const urgent = diffDays <= 15;
+                return `<div class="sub-card rounded-2xl p-3 flex items-center justify-between gap-2 ${urgent ? 'border-rose-500/45' : ''}">
+                    <div class="min-w-0">
+                        <p class="text-xs font-bold text-white truncate">${escapeHTML(item.title)}</p>
+                        <p class="text-[10px] font-mono text-slate-400">${item.date}</p>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <span class="px-2 py-0.5 rounded-lg text-[10px] font-mono font-bold ${diffDays < 0 ? 'bg-rose-500/20 text-rose-300' : (urgent ? 'bg-amber-500/20 text-amber-300' : 'bg-emerald-500/15 text-emerald-300')}">${diffDays < 0 ? `${Math.abs(diffDays)} gün geçti` : `${diffDays} gün kaldı`}</span>
+                        <button type="button" onclick="deleteImportantDate(${item.id})" class="p-1 text-slate-500 hover:text-rose-400 text-xs"><i class="fa-solid fa-trash-can"></i></button>
+                    </div>
+                </div>`;
+            }).join('') || '<p class="text-xs text-slate-500 sm:col-span-3">Henüz evrak, muayene veya sigorta tarihi eklenmedi.</p>';
         }
 
         function updateQiblaDirection(lat, lon, city) {
